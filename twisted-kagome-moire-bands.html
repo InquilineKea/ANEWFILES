@@ -72,6 +72,7 @@ canvas{display:block;width:100%}
 .tbl th{font-weight:400;color:var(--muted);text-align:right;padding:2px 6px;border-bottom:1px solid var(--line)}
 .tbl td{font-family:var(--f-mono);text-align:right;padding:2px 6px;border-bottom:1px solid var(--soft)}
 .tbl th:first-child,.tbl td:first-child{text-align:left}
+.mat td,.mat th{text-align:left!important;white-space:normal}.mat td:last-child{font-family:inherit}.cap a{color:var(--accent)}
 .tbl tr[data-e]{cursor:pointer}.tbl tr[data-e]:hover td{background:var(--soft)}
 .tbl .c{color:var(--accent);font-weight:500}.tbl .q{color:var(--muted)}
 .scroll{overflow:auto;max-height:250px}
@@ -232,21 +233,38 @@ canvas{display:block;width:100%}
     </section>
 
     <section class="card wide">
+      <h2>The material behind the numbers <small>kagome graphene, C₆ per cell</small></h2>
+      <p class="cap">Carbon triangles joined corner to corner. Its flat band lives on the bonds that join them, and those bonds form a kagome lattice, so one “site” on this page is a bond of two carbon atoms. In the real sheet the flat band is at the bottom of its group, not the top: read energies upside down, with electrons and holes swapped.</p>
+      <div class="scroll" style="max-height:none"><table class="tbl mat"><thead><tr><th>input</th><th>value</th><th>where it comes from</th></tr></thead><tbody>
+        <tr><td>lattice constant a</td><td>5.20 Å</td><td>published DFT</td></tr>
+        <tr><td>spacing at AB, AA</td><td>3.07, 3.20 Å</td><td>published DFT; sets d = 0.59 a and the extra 0.025 a</td></tr>
+        <tr><td>AA energy above AB</td><td>1 meV per atom</td><td>published DFT, rounded, so 0 to 2 is possible</td></tr>
+        <tr><td>in-plane hopping t</td><td>1.5 eV</td><td>read off the published DFT bands: the Dirac point is 3t from the flat band</td></tr>
+        <tr><td>between sheets t⊥, γ</td><td>0.497 t, 6.0</td><td>fitted here to the paper’s six-orbital model; 9 meV error at a twist left out of the fit</td></tr>
+        <tr><td>shear stiffness μ, λ/μ</td><td>2.0 eV/Å², 3.4</td><td>no published value found; computed here with GFN1-xTB, which gives graphene 7% too soft</td></tr>
+        <tr><td>bending length</td><td>0.30 a</td><td>set here to match the 0.06 Å height variation DFT finds at 21.79°</td></tr>
+        <tr><td>spin–orbit λ, repulsion U</td><td>off</td><td>no published value found for this bilayer; the sliders are what-ifs</td></tr>
+      </tbody></table></div>
+      <p class="cap"><b>Checked against DFT:</b> at 21.79° the flat-band group is 0.72 eV wide here and about 0.84 eV in the published bands; two AA sheets split by 0.85 eV in the six-orbital model and 0.79–0.87 eV in DFT. The paper prints both hopping terms between sheets with the same sign. Only opposite signs reproduce its own DFT splitting, so opposite signs are used.</p>
+      <p class="cap"><b>Looked at and not used:</b> <a href="https://arxiv.org/abs/2512.17069">Pd₃O₂Cl₂</a> has spacings and stiffness for four stackings, but no hopping, and its 1.05 Å jump between AA and AB is far beyond a gentle ripple. <a href="https://arxiv.org/abs/2508.17352">Nb₃Cl₈</a> keeps its flat band on whole Nb₃ clusters, and AA is not its worst stacking. <a href="https://arxiv.org/abs/1709.10007">Fe₃Sn₂</a> is modelled with 0.3 t between layers, but its layers are chemically bonded, not loosely stacked.</p>
+    </section>
+
+    <section class="card wide">
       <h2>Where the model comes from, and where it stops</h2>
       <div class="two">
         <ul class="src">
-          <li>Hopping law and sixfold twist centre: <a href="https://arxiv.org/abs/2504.08707">Perkins, Chandrasekaran &amp; Betouras, PRB 112, 235134</a>, and PRB 112, 035410 for the symmetry of the hexagon-centred twist. The default t⊥ = 0.267 t is the value they tune to for a higher-order van Hove point.</li>
+          <li>Hopping law and sixfold twist centre: <a href="https://arxiv.org/abs/2504.08707">Perkins, Chandrasekaran &amp; Betouras, PRB 112, 235134</a>, and PRB 112, 035410 for the symmetry of the hexagon-centred twist. They use a decay γ = 20; the default here is fitted to a real bilayer instead.</li>
           <li>First twisted-kagome flat bands: <a href="https://arxiv.org/abs/1907.07652">Crasto de Lima, Miwa &amp; Suárez Morell, PRB 100, 155421</a>.</li>
           <li>Flat band splitting into gapped sub-bands, at 30°: <a href="https://doi.org/10.1103/kvr3-phyd">PRB 113, 165423</a>.</li>
           <li>Why the single-layer band is flat and touches its neighbour: <a href="https://arxiv.org/abs/0803.3628">Bergman, Wu &amp; Balents, PRB 78, 125104</a>.</li>
           <li>In-plane relaxation, elasticity against stacking energy: <a href="https://arxiv.org/abs/1706.03908">Nam &amp; Koshino, 2017</a>.</li>
           <li>Kagome flat band with spin–orbit hopping, Chern numbers ±1: <a href="https://arxiv.org/abs/1012.2930">arXiv 1012.2930</a>.</li>
           <li>A half-filled kagome flat band is ferromagnetic for any repulsion: Mielke's theorem, as stated in <a href="https://arxiv.org/abs/cond-mat/0209423">Tanaka &amp; Ueda</a> and <a href="https://arxiv.org/abs/cond-mat/9512169">Tasaki's review</a>.</li>
-          <li>Spacing largest at AA, smallest at AB, as computed for twisted graphene: <a href="https://arxiv.org/abs/1805.06819">Koshino et al., 2018</a>. The default 0.047 a is the graphene-like 0.25 Å on a 5.3 Å lattice. No measured value for a twisted kagome bilayer is used here.</li>
+          <li>AA and AB spacing, stacking energy, hopping and twisted bands of kagome graphene from DFT: <a href="https://arxiv.org/abs/2108.07641">Wu et al., arXiv 2108.07641</a>.</li>
         </ul>
         <p class="cap"><b>Computed, not assumed:</b> band structure, relaxed positions given the stiffnesses, Chern numbers, mean-field moments, photoemission and tunnelling images.</p>
-        <p class="cap"><b>Assumed:</b> one orbital per atom, the hopping law, graphene-like stacking energy, spacing difference and bending length, and a hopping that falls by e for a third of strain. No twisted kagome bilayer has been measured well enough to fix them.</p>
-        <p class="cap"><b>Left out:</b> several orbitals per atom, correlations beyond mean field, canted moments, repulsion between different atoms, and disorder. Mean field overstates magnetism, so read its moments as an upper guide. Energies are in units of t; the Å and eV sliders only convert the read-outs.</p>
+<p class="cap"><b>Assumed:</b> one orbital per site, one exponential for hopping between sheets, a smooth stacking energy that is highest at AA, and an in-plane hopping that falls by e for a third of strain. Kagome graphene’s numbers come from calculations, not from measurements of a twisted bilayer.</p>
+        <p class="cap"><b>Left out:</b> several orbitals per site, the 0.1 eV of natural curvature in kagome graphene’s flat band, correlations beyond mean field, canted moments, repulsion between different atoms, and disorder. Mean field overstates magnetism, so read its moments as an upper guide. Energies are in units of t; the Å and eV sliders only convert the read-outs.</p>
       </div>
     </section>
   </main>
@@ -310,7 +328,7 @@ function solverCore(self){
     const qs=[];for(let a=-H;a<=H;a++)for(let b=-H;b<=H;b++)if((a||b)&&Math.abs(a-b)<=H)qs.push([a*b1[0]+b*b2[0],a*b1[1]+b*b2[1]]);
     const nq=qs.length,ng=n*n,X=new Float64Array(ng),Y=new Float64Array(ng);for(let i=0;i<n;i++)for(let j=0;j<n;j++){X[i*n+j]=(i*S1[0]+j*S2[0])/n;Y[i*n+j]=(i*S1[1]+j*S2[1])/n;}
     const c=new Float64Array(nq*ng),s=new Float64Array(nq*ng);qs.forEach((q,k)=>{for(let g=0;g<ng;g++){const f=q[0]*X[g]+q[1]*Y[g];c[k*ng+g]=Math.cos(f);s[k*ng+g]=Math.sin(f);}});
-    const U=[0,1,2,3].map(()=>new Float64Array(nq)),ux=new Float64Array(ng),uy=new Float64Array(ng),lam=1/3;let res=0,it=0;
+    const U=[0,1,2,3].map(()=>new Float64Array(nq)),ux=new Float64Array(ng),uy=new Float64Array(ng),lam=p.lam;let res=0,it=0;
     const cosD=(x,y,ax,ay)=>dG.reduce((t,v,j)=>t+Math.cos(v[0]*x+v[1]*y+v[2]+G0[j][0]*ax+G0[j][1]*ay),0);
     if(p.vs>0)for(;it<400;it++){res=0;const fx=new Float64Array(ng),fy=new Float64Array(ng);
       for(let g=0;g<ng;g++)for(let j=0;j<3;j++){const t=V0*Math.sin(dG[j][0]*X[g]+dG[j][1]*Y[g]+dG[j][2]+G0[j][0]*ux[g]+G0[j][1]*uy[g]);fx[g]+=t*G0[j][0];fy[g]+=t*G0[j][1];}
@@ -365,7 +383,7 @@ function solverCore(self){
     return [R,I];
   }
   const cache=new Map();
-  function getG(p){const k=['m','t','breath','flux','lso','tp','gamma','d','relax','vs','corr','lb','sx','sy'].map(q=>p[q]).join(',');let G=cache.get(k);
+  function getG(p){const k=['m','t','breath','flux','lso','tp','gamma','d','relax','vs','lam','corr','lb','sx','sy'].map(q=>p[q]).join(',');let G=cache.get(k);
     if(!G){G=build(p);cache.set(k,G);if(cache.size>3)cache.delete(cache.keys().next().value);}return G;}
   function run(t){
     const G=getG(t.p),n=G.n;if(t.cmd==='geom')return {g:{...G,nIntra:G.bi.length-G.nInter}};
@@ -418,18 +436,19 @@ const SPEC=[
   {k:'lso',l:'Spin–orbit <i>λ</i>',min:0,max:.4,step:.005,v:0,f:v=>v.toFixed(3)+' t',hint:'Spin-up electrons gain a phase going anticlockwise round a triangle, spin-down the opposite. Opens gaps and gives bands Chern numbers.'},
  ]},
  {sec:'Between the layers',note:'Hopping t⊥·exp(−γ(r−d)/d) in the true 3D distance r between two atoms.',ps:[
-  {k:'tp',l:'Strength <i>t</i>⊥',min:-1,max:1,step:.001,v:.267,f:v=>v.toFixed(3)},
-  {k:'gamma',l:'Decay <i>γ</i>',min:8,max:40,step:1,v:20,f:v=>v,hint:'Published value 20. Smaller means longer reach.'},
-  {k:'d',l:'Layer spacing <i>d</i>',min:.5,max:1.4,step:.01,v:.9,f:v=>v.toFixed(2)+' a',hint:'Real stacks: FeSn 0.84 a, Co₃Sn₂S₂ 0.82 a, Nb₃Cl₈ about 0.9 a.'},
+  {k:'tp',l:'Strength <i>t</i>⊥',min:-1,max:1,step:.001,v:.497,f:v=>v.toFixed(3)+' t'},
+  {k:'gamma',l:'Decay <i>γ</i>',min:2,max:40,step:.1,v:6,f:v=>v.toFixed(1),hint:'Smaller means longer reach. Earlier twisted-kagome models chose 20.'},
+  {k:'d',l:'Layer spacing <i>d</i>',min:.4,max:1.4,step:.01,v:.59,f:v=>v.toFixed(2)+' a',hint:'Spacing at AB. Kagome graphene 3.07 Å = 0.59 a. Metals sit wider: FeSn 0.84 a, Co₃Sn₂S₂ 0.82 a.'},
   {k:'V',l:'Voltage between layers <i>V</i>',min:-1,max:1,step:.01,v:0,f:v=>v.toFixed(2)},
   {k:'sx',l:'Slide <i>x</i>',min:0,max:1,step:.05,v:0,f:v=>v.toFixed(2)+' a'},
   {k:'sy',l:'Slide <i>y</i>',min:0,max:1,step:.05,v:0,f:v=>v.toFixed(2)+' a',hint:'Sliding moves the twist centre off the hexagon, so the sixfold symmetry is lost.'},
  ]},
  {sec:'Relaxation',note:'Atoms move until elastic stiffness balances the pull toward favourable stacking.',ps:[
   {k:'relax',l:'Let the layers relax',type:'check',v:true},
-  {k:'vs',l:'AA energy cost ÷ shear stiffness',min:0,max:.03,step:.0005,v:.0015,f:v=>(v*1000).toFixed(1)+'×10⁻³',hint:'About 1.5×10⁻³ for graphene. Softer or stickier sheets sit higher.'},
-  {k:'corr',l:'Extra spacing wanted at AA',min:0,max:.2,step:.001,v:.047,f:v=>v.toFixed(3)+' a'},
-  {k:'lb',l:'Bending length',min:0,max:1.5,step:.01,v:.33,f:v=>v.toFixed(2)+' a',hint:'Stiffer sheets have a longer bending length, and cannot follow a short moiré pattern.'},
+  {k:'vs',l:'AA energy cost ÷ shear stiffness',min:0,max:.03,step:.00005,v:.00025,f:v=>(v*1000).toFixed(2)+'×10⁻³',hint:'Kagome graphene: 1 meV per atom from DFT over 2.0 eV/Å². DFT rounds to 1 meV, so 0 to 0.5 all fit.'},
+  {k:'lam',l:'Lamé ratio <i>λ/μ</i>',min:0,max:8,step:.1,v:3.4,f:v=>v.toFixed(1),hint:'How much harder the sheet is to stretch than to shear.'},
+  {k:'corr',l:'Extra spacing wanted at AA',min:0,max:.2,step:.001,v:.025,f:v=>v.toFixed(3)+' a'},
+  {k:'lb',l:'Bending length',min:0,max:1.5,step:.01,v:.3,f:v=>v.toFixed(2)+' a',hint:'Set so the 21.79° twist corrugates by 0.06 Å, as DFT finds. Stiffer sheets have a longer bending length, and cannot follow a short moiré pattern.'},
  ]},
  {sec:'Electron repulsion',note:'Hubbard U on every atom, solved self-consistently in mean field with moments up or down. The flat band sits at the top, so the filling is counted in holes.',ps:[
   {k:'U',l:'Repulsion <i>U</i>',min:0,max:6,step:.05,v:0,f:v=>v===0?'off':v.toFixed(2)+' t'},
@@ -458,8 +477,8 @@ const SPEC=[
   {k:'tip',l:'STM tip height',min:.3,max:1.5,step:.05,v:.7,f:v=>v.toFixed(2)+' a',light:true},
  ]},
  {sec:'Units for read-outs',ps:[
-  {k:'aA',l:'Lattice constant <i>a</i>',min:4,max:20,step:.05,v:5.3,f:v=>v.toFixed(2)+' Å',light:true},
-  {k:'teV',l:'Hopping <i>t</i> in eV',min:.01,max:1,step:.01,v:.2,f:v=>v.toFixed(2)+' eV',light:true,hint:'Set these for your material. They convert numbers and do not change the physics.'},
+  {k:'aA',l:'Lattice constant <i>a</i>',min:4,max:20,step:.05,v:5.2,f:v=>v.toFixed(2)+' Å',light:true},
+  {k:'teV',l:'Hopping <i>t</i> in eV',min:.01,max:3,step:.01,v:1.5,f:v=>v.toFixed(2)+' eV',light:true,hint:'Set these for your material. They convert numbers and do not change the physics.'},
  ]},
  {sec:'Twist sweep',ps:[
   {k:'mmax',l:'Largest index',min:2,max:7,step:1,v:5,f:v=>`m ≤ ${v} · θ ≥ ${thetaOf(v).toFixed(2)}°`,light:true},
@@ -532,7 +551,7 @@ function foldedBands(k){ // both uncoupled layers folded into the moiré zone: N
 /* =================================================================== jobs */
 let GEO=null;const ST={path:null,ghost:null,mesh:null,vec:null,stats:null,E0:null,sum:0,chk:{},scf:null,runs:[],W:null,chern:null,arpes:null};
 let view={mode:'manifold',lo:0,hi:1};
-const PK=['m','t','breath','flux','lso','tp','gamma','d','relax','vs','corr','lb','sx','sy','V'];
+const PK=['m','t','breath','flux','lso','tp','gamma','d','relax','vs','lam','corr','lb','sx','sy','V'];
 const physP=o=>{const q={};for(const k of PK)q[k]=P[k];return {...q,...o};};
 function recip(S1,S2){const det=S1[0]*S2[1]-S1[1]*S2[0];return [[TAU*S2[1]/det,-TAU*S2[0]/det],[-TAU*S1[1]/det,TAU*S1[0]/det]];}
 function hsPoints(S1,S2){const [b1,b2]=recip(S1,S2);return {G:[0,0],K:[(2*b1[0]+b2[0])/3,(2*b1[1]+b2[1])/3],M:[(b1[0]+b2[0])/2,(b1[1]+b2[1])/2],b1,b2};}
@@ -556,7 +575,7 @@ function hexMesh(K,n){ // points Γ + six sectors (s,i,j) with k = (i K_s + j K_
 let runStart=0,total=0,doneN=0,wallMs=0;
 function add(t,p,front){const s=t.s||1,q={gen,p:p||physP(),s,W:p?null:ST.W?(s>0?ST.W.up:ST.W.dn):null,...t};front?queue.unshift(q):queue.push(q);total++;}
 function recompute(){
-  gen++;queue=queue.filter(t=>t.job==='sweep');Object.assign(ST,{path:null,ghost:null,mesh:null,vec:null,stats:null,E0:null,sum:0,chk:{},scf:null,runs:[],W:null,chern:null,arpes:null});GEO=null;doneN=total=0;runStart=performance.now();
+  gen++;queue=queue.filter(t=>t.job==='sweep');Object.assign(ST,{path:null,ghost:null,mesh:null,vec:null,stats:null,E0:null,sum:0,chk:{},scf:null,runs:[],W:null,chern:null,arpes:null,ring:null});GEO=null;doneN=total=0;runStart=performance.now();
   add({cmd:'geom',job:'geom'});pump();setProg();drawAll();
 }
 /* self-consistent field: every start is iterated to convergence, and the lowest energy wins */
@@ -592,6 +611,7 @@ function startJobs(){
   const g=[.31*H.b1[0]+.17*H.b2[0],.31*H.b1[1]+.17*H.b2[1]];ST.chk.k=g;
   add({cmd:'evals',job:'chk',idx:'fold',k:g},physP({tp:0,relax:false}));add({cmd:'evals',job:'chk',idx:'ref',k:g});
   const s=symmetry();if(s.c3)add({cmd:'evals',job:'chk',idx:'rot',k:rotv(g,s.c6?Math.PI/3:TAU/3)});if(s.tr)add({cmd:'evals',job:'chk',idx:'tr',k:[-g[0],-g[1]]});
+  ST.ring=null;if(P.sx===0&&P.sy===0){const ks=[[.17,.11],[0,0],[.5,0],[1/3,1/3],[.4,.1]].map(([x,y])=>[x*H.b1[0]+y*H.b2[0],x*H.b1[1]+y*H.b2[1]]);ST.ring={ks,vec:Array(5).fill(null),left:5,r:null};ks.forEach((k,i)=>add({cmd:'cvec',job:'ring',idx:i,s:view1(),b:[GEO.n-2*GEO.N,GEO.n],k}));}
   requestArpes();setProg();
 }
 let vecId=0;
@@ -628,6 +648,7 @@ function handle(msg){
   else if(msg.job==='path')ST.path.ev[msg.s][msg.idx]=msg.ev;
   else if(msg.job==='mesh')ST.mesh.evs[msg.s][msg.idx]=msg.ev;
   else if(msg.job==='vecs'){if(msg.s===view1())ST.vec={ev:msg.ev,xr:msg.xr,xi:msg.xi,k:msg.idx||P.kL,id:++vecId};}
+  else if(msg.job==='ring'){const q=ST.ring;if(q&&!q.vec[msg.idx]){q.vec[msg.idx]=msg;if(--q.left===0){q.r=PH.ring(GEO,q.ks,q.vec);q.vec=[];}}}
   else if(msg.job==='arpes'){const a=ST.arpes;if(a&&a.id===msg.idx[0]){a.ev[msg.idx[1]]=msg.ev;a.w[msg.idx[1]]=msg.w;}}
   else if(msg.job==='chern')chernResult(msg);
   else if(msg.job==='chk'){const c=ST.chk;c[msg.idx+'E']=msg.ev;if(msg.idx==='fold')c.fold=maxDiff(msg.ev,foldedBands(c.k));if(c.refE&&c.rotE)c.rot=maxDiff(c.refE,c.rotE);if(c.refE&&c.trE)c.tr=maxDiff(c.refE,c.trE);}
@@ -643,20 +664,21 @@ function setProg(){
   $('progTxt').textContent=busy?(P.U>0&&!ST.scf&&ST.runs.length?`self-consistent field: start ${ST.ri+1} of ${ST.runs.length}, step ${ST.runs[ST.ri].it+1}`:`solving ${doneN}/${total}`):wallMs?`solved in ${(wallMs/1000).toFixed(1)} s`:'idle';
 }
 function showErr(m){$('progTxt').textContent='error: '+m;}
-function updateSub(){const L=Math.hypot(...GEO.S1);$('subline').textContent=`θ = ${(GEO.th/D2R).toFixed(3)}° · moiré period ${L.toFixed(2)} a = ${(L*P.aA/10).toFixed(2)} nm · ${GEO.n} atoms${P.relax?` · gap ${(GEO.zmin*P.aA).toFixed(2)}–${(GEO.zmax*P.aA).toFixed(2)} Å · atoms shift up to ${(GEO.umax/2*P.aA*100).toFixed(1)} pm`:' · rigid layers'}`;}
+function updateSub(){const L=Math.hypot(...GEO.S1);$('subline').textContent=`θ = ${(GEO.th/D2R).toFixed(3)}° · moiré period ${L.toFixed(2)} a = ${(L*P.aA/10).toFixed(2)} nm · ${GEO.n} sites${P.relax?` · gap ${(GEO.zmin*P.aA).toFixed(2)}–${(GEO.zmax*P.aA).toFixed(2)} Å · sites shift up to ${(GEO.umax/2*P.aA*100).toFixed(1)} pm`:' · rigid layers'}`;}
 
 /* =================================================================== experiments to try */
 const PRESETS=[
- ['relaxed','Relaxed bilayer',{},'Two kagome sheets, turned by 9.4° and left to relax. The AA patches push apart, which weakens their coupling, and the flattest band is no longer the one sitting on them. Compare with the rigid version, where it is.'],
- ['rigid','Rigid bilayer',{relax:false},'The same sheets frozen flat, as most first models assume. A band a millionth of t wide appears on the AA patches. It is a real solution of this model, but it needs flat sheets: with the default relaxation another band becomes the flattest.'],
- ['chern','Spin–orbit',{m:2,lso:.12},'Spin–orbit hopping gives each sheet’s flat band a Chern number of +1 for spin up. The twist splits the pair into sub-bands and shares the total of +2 out among them, sometimes as larger numbers of opposite sign.'],
- ['magnet','Repulsion',{m:2,U:1.5},'Repulsion on a half-filled flat manifold makes moments. Each sheet turns ferromagnetic, and the hopping between them makes the two sheets oppose. Below about U = 0.25 t the magnetism dies, because the bilayer bands are not perfectly flat.'],
+ ['relaxed','Kagome graphene',{},'Two sheets of kagome graphene, turned by 9.4° and left to relax, with stacking and hopping numbers from published calculations of real kagome bilayers. A nearly motionless state sits on the AA patches, about five millionths of t wide, and it survives relaxation.'],
+ ['rigid','Held flat',{relax:false},'The same sheets frozen flat. The AA state is just as narrow as in the relaxed bilayer. What relaxation changes is its energy: the sheets part at AA, the coupling there weakens, and the state slides past its neighbours.'],
+ ['old','Graphene-like guesses',{tp:.267,gamma:20,d:.9,vs:.0015,lam:.3,corr:.047,lb:.33},'The stand-in numbers this page used before, for comparison. They hide the AA state: it crosses another band, so no single band looks flat. An earlier version of this page took that for relaxation destroying it. Followed through the crossing, it is still there.'],
+ ['chern','Spin–orbit',{m:2,lso:.12},'Spin–orbit hopping gives each sheet’s flat band a Chern number of +1 for spin up. The twist shares the total of +2 out among many sub-bands, often as larger numbers of opposite sign. The strength is a what-if: spin–orbit coupling in carbon is far weaker than this.'],
+ ['magnet','Repulsion',{m:2,U:1.5},'Repulsion on a half-filled flat manifold makes moments. Each sheet turns ferromagnetic, and the hopping between them makes the two sheets oppose. Below about U = 0.55 t the magnetism dies, because the bilayer bands are not perfectly flat. U is a what-if here, not a computed value.'],
  ['mielke','Mielke limit',{m:1,tp:0,relax:false,U:.5},'Uncouple the sheets and each one obeys an exact theorem: a half-filled kagome flat band is fully ferromagnetic however weak the repulsion. The solver must return exactly one μB per kagome cell, and it does.'],
- ['steep','Small angle',{m:5},'At 6° the moiré cell holds 546 atoms. With graphene-like stiffness they still slide sideways by only about 1% of a, so height matters more than sliding here. Raise the AA energy cost to see the AA patches shrink. This one can take half a minute.'],
+ ['steep','Small angle',{m:5},'At 6° the moiré cell holds 546 sites. Kagome graphene still slides sideways by only about a picometre: its stacking preference is weak, so height matters and sliding does not. This one can take half a minute.'],
 ];
 function buildPresets(){$('presets').innerHTML=PRESETS.map(p=>`<button class="btn" data-pre="${p[0]}">${p[1]}</button>`).join('');
   $('presets').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.pre;if(!id)return;const q=PRESETS.find(p=>p[0]===id);for(const k in PS)if(!['aA','teV','mmax','tiles','vz','bx'].includes(k))P[k]=PS[k].v;Object.assign(P,q[2]);view={mode:'manifold',lo:0,hi:1};setViewBtns();syncControls();setPresetBtn(id);recompute();});}
-function setPresetBtn(id){document.querySelectorAll('[data-pre]').forEach(b=>b.classList.toggle('on',b.dataset.pre===id));const q=PRESETS.find(p=>p[0]===id);$('story').textContent=q?q[3]:'Your own settings. Pick one of the six above to start again from a known point.';}
+function setPresetBtn(id){document.querySelectorAll('[data-pre]').forEach(b=>b.classList.toggle('on',b.dataset.pre===id));const q=PRESETS.find(p=>p[0]===id);$('story').textContent=q?q[3]:'Your own settings. Pick one of the buttons above to start again from a known point.';}
 
 /*<phys>*/
 /* =================================================================== physics on top of the eigenvectors (main thread) */
@@ -706,6 +728,17 @@ const PH={
     let M=0,Ms=0,L1=0;for(let i=0;i<n;i++){const m=S.nu[i]-S.nd[i];M+=m;Ms+=Math.abs(m);}S.M=M;S.Mabs=Ms;S.done=err<tol;return S;
   },
   solve(A,b){const n=b.length;A=A.map(r=>r.slice());b=b.slice();for(let c=0;c<n;c++){let p=c;for(let r=c;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];if(!A[c][c])return null;for(let r=c+1;r<n;r++){const f=A[r][c]/A[c][c];for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c];}}for(let c=n-1;c>=0;c--){for(let k=c+1;k<n;k++)b[c]-=A[c][k]*b[k];b[c]/=A[c][c];}return b;},
+  /* Follow the state confined to the AA patch (twist centre) from momentum to momentum by its shape in space. Sorting bands by
+     energy instead would lose it at every crossing. vec[t] = {ev,xr,xi} for the top `q` bands at ks[t]. */
+  ring(G,ks,vec){
+    const n=G.n,q=2*G.N,b0=n-q,{S1,S2}=G,X=[],Y=[];
+    for(let i=0;i<n;i++){let bx=1e9,by=0;for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){const x=G.X[i]+u*S1[0]+v*S2[0],y=G.Y[i]+u*S1[1]+v*S2[1];if(Math.hypot(x,y)<Math.hypot(bx,by)-1e-9){bx=x;by=y;}}X.push(bx);Y.push(by);}
+    let on=-1,top=0;for(let b=0;b<q;b++){let w=0;for(let i=0;i<n;i++)if(Math.hypot(X[i],Y[i])<1.05)w+=vec[0].xr[b*n+i]**2+vec[0].xi[b*n+i]**2;if(w>on){on=w;top=b;}}
+    const wr=[],wi=[];for(let i=0;i<n;i++){const f=ks[0][0]*X[i]+ks[0][1]*Y[i],c=Math.cos(f),z=Math.sin(f),a=vec[0].xr[top*n+i],b=vec[0].xi[top*n+i];wr.push(a*c-b*z);wi.push(a*z+b*c);}
+    let lo=Infinity,hi=-Infinity,kept=1,E0=0;vec.forEach((v,t)=>{let O=0,E=0;for(let b=0;b<q;b++){let x=0,y=0;for(let i=0;i<n;i++){const f=ks[t][0]*X[i]+ks[t][1]*Y[i],c=Math.cos(f),z=-Math.sin(f),A=wr[i]*c-wi[i]*z,B=wr[i]*z+wi[i]*c;x+=A*v.xr[b*n+i]+B*v.xi[b*n+i];y+=A*v.xi[b*n+i]-B*v.xr[b*n+i];}const o=x*x+y*y;if(o>O){O=o;E=v.ev[b0+b];}}
+      kept=Math.min(kept,O);lo=Math.min(lo,E);hi=Math.max(hi,E);if(!t)E0=E;});
+    return {on,w:hi-lo,E:E0,kept};
+  },
   /* Scanning tunnelling image (Tersoff–Hamann): |ψ(r)|² at a plane `tip` above the top layer, orbitals decaying as e^{-κr}. */
   stm(G,k,xr,xi,sel,nx,tip,kap){
     const n=G.n,ztip=G.zmax/2+tip,rc=Math.min(1.6,Math.sqrt((tip+7/kap)**2-tip*tip)),img=new Float64Array(nx*nx),near=[],sh=2;
@@ -952,7 +985,8 @@ function drawFlat(){
   const Wd=s.manHi-s.manLo,A=Math.abs(GEO.S1[0]*GEO.S2[1]-GEO.S1[1]*GEO.S2[0])*(P.aA*1e-8)**2;$('fInfo').textContent=`${s.cnt} momenta`;
   $('fKV').innerHTML=`<dt>top-band manifold</dt><dd>${2*GEO.N} bands, ${fmtE(Wd)} t wide</dd><dt>narrowest band in it</dt><dd>${fmtE(s.narrow)} t = ${meV(s.narrow)}</dd>`+
     `<dt>gapped pieces</dt><dd>${s.groups}${s.groups>1?` · widest gap ${fmtE(s.bigGap)} t`:''}</dd><dt>gap to the bands below</dt><dd>${s.gapBelow>0?fmtE(s.gapBelow)+' t':'overlap'}</dd><dt>one electron per moiré cell</dt><dd>${(1/A/1e12).toFixed(2)}×10¹² cm⁻²</dd>`;
-  $('bChips').innerHTML=`<span class="chip">θ <b>${(GEO.th/D2R).toFixed(2)}°</b></span><span class="chip hl">manifold width <b>${fmtE(Wd)} t</b></span><span class="chip">gapped pieces <b>${s.groups}</b></span><span class="chip">narrowest <b>${fmtE(s.narrow)} t</b></span>`;
+  const ring=ST.ring&&ST.ring.r,rok=ring&&ring.on>.8&&ring.kept>.8;$('fKV').innerHTML+=`<dt>state on the AA patch, followed through crossings</dt><dd>${!ST.ring?'needs a twist centre on a hexagon':!ring?'solving…':rok?`${fmtE(ring.w)} t wide, ${(100*ring.on).toFixed(1)}% inside`:`none: best is ${(100*ring.on).toFixed(0)}% inside, mixing with others`}</dd>`;
+  $('bChips').innerHTML=`<span class="chip">θ <b>${(GEO.th/D2R).toFixed(2)}°</b></span><span class="chip hl">manifold width <b>${fmtE(Wd)} t</b></span><span class="chip">gapped pieces <b>${s.groups}</b></span><span class="chip">narrowest <b>${fmtE(s.narrow)} t</b></span>${rok?`<span class="chip">AA state <b>${fmtE(ring.w)} t</b></span>`:''}`;
   $('bInfo').textContent=`${GEO.n} bands`;
 }
 

@@ -6,6 +6,7 @@
   scf     plain mixing from another start, instead of Anderson mixing; plus Mielke's exact result
   arpes   projection of the folded state at k = K - G, instead of solving at K
   stm     direct lattice sum
+  AA      eigenstate with most weight at the twist centre, instead of overlap with a reference orbital
 
 Usage: python analysis/check_moire_physics.py [a|b|c]   (needs scipy, and node on PATH; about a minute)
 """
@@ -93,7 +94,7 @@ def check_relax(c):
     qs = np.array([a * B[0] + b * B[1] for a in range(-9, 10) for b in range(-9, 10) if a > 0 or (a == 0 and b > 0)])
     qs = qs[np.hypot(*qs.T) < 7.01 * np.hypot(*B[0])]      # more harmonics than the page, cut by a circle
     C, S = np.cos(X @ qs.T), np.sin(X @ qs.T)
-    V0, lam, mu = p["vs"] / 4.5, 1 / 3, 1.
+    V0, lam, mu = p["vs"] / 4.5, p["lam"], 1.
 
     def energy(z):  # per area: two layers at ±u/2, strain energy + stacking energy
         a = z.reshape(4, -1) * 1e-2
@@ -207,9 +208,12 @@ if __name__ == "__main__":
         a, b, E, it = scf(c["p"], g, c["U"], nu, nd, 10 * g["N"], steps=1)
         report(f"mean field is a fixed point, U={c['U']} {c['seed']} tp={c['p']['tp']} (M={c['M']:.3f})", max(abs(a - nu).max(), abs(b - nd).max()), 1e-5)
         q = 10 * g["N"] / g["n"] / 2
-        s = np.where((np.array(g["L"]) == 1) & (c["seed"] == "afm"), -.05, .05)
-        a, b, E, it = scf(c["p"], g, c["U"], q + s, q - s, 10 * g["N"])
-        report(f"  same energy from a weaker start ({it} plain steps)", abs(E - c["E"]), 1e-4)
+        s = np.where((np.array(g["L"]) == 1) & (c["seed"] == "afm"), -1, 1)
+        a, b, E, it = scf(c["p"], g, c["U"], q + .13 * s, q - .13 * s, 10 * g["N"])
+        report(f"  same energy by plain mixing from a strong start ({it} steps)", abs(E - c["E"]), 1e-4)
+        a, b, E, it = scf(c["p"], g, c["U"], q + .05 * s, q - .05 * s, 10 * g["N"])   # may settle in a higher solution, never a lower one
+        where = "same solution" if abs(E - c["E"]) < 1e-4 else f"stuck {E - c['E']:.3f} t higher"
+        report(f"  a weak start finds nothing lower ({where})", max(c["E"] - E, 0), 1e-4)
         if c["p"]["tp"] == 0:
             report("  Mielke: |moment| = one per kagome cell", abs(c["Mabs"] - 2 * g["N"]), 1e-4)
     for c in D["arpes"]:
@@ -220,6 +224,17 @@ if __name__ == "__main__":
         w = abs(amp @ v) ** 2
         cum = lambda e, w: np.array([w[e < x].sum() for x in np.linspace(-4.5, 3, 40)])
         report(f"ARPES weights, m={c['p']['m']} tp={c['p']['tp']}", abs(cum(e, w) - cum(np.array(c["ev"]), np.array(c["w"]))).max(), 1e-4)
+    for c in D["ring"]:  # at each momentum, the eigenstate with most weight near the twist centre
+        g = c["g"]
+        S, P, E, W = np.array([g["S1"], g["S2"]]), np.c_[g["X"], g["Y"]], [], []
+        near = np.min([np.hypot(*(P + np.array([u, v]) @ S).T) for u in range(-2, 3) for v in range(-2, 3)], axis=0) < 1.05
+        for k in c["ks"]:
+            e, v = np.linalg.eigh(ham(c["p"], g, k, 1))
+            w = (abs(v[near]) ** 2).sum(0)
+            E.append(e[w.argmax()])
+            W.append(w.max())
+        print(f"      AA state, tp={c['p']['tp']}: page {c['r']['w']:.2e} t wide, {100 * c['r']['on']:.1f}% inside; here {np.ptp(E):.2e} t, {100 * min(W):.1f}% at worst")
+        report("AA state followed through crossings: width", abs(np.ptp(E) - c["r"]["w"]), 1e-7)
     for c in D["stm"]:
         g, nx, psi = c["g"], c["nx"], np.array(c["ur"]) + 1j * np.array(c["ui"])
         img = np.zeros(nx * nx)

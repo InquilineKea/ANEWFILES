@@ -9,6 +9,7 @@ further down reproduces.
 | Script | What it checks | Last result |
 |---|---|---|
 | `check_moire_physics.py` | moiré page: bands, relaxation, Chern numbers, mean field, ARPES and STM, each against a separate method | bands 2e-14 t over 12 solves; relaxed positions to 1e-5 a; Chern numbers equal a 40×40 mesh and the Kubo total; Mielke's moment to 5e-9; mean-field energy 3e-12 from a different start |
+| `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `check_page_claims.py` | first model's physics claims under the new model | see below |
 | `check_buckling.py` | AA localisation when AA patches are spaced wider | not robust, see below |
@@ -56,3 +57,6 @@ width-vs-L_M trend.
 
 Sign convention: the moiré page uses C = ∫Ω/2π with Ω = ∇×i⟨u|∇u⟩. The lattice page's C(kz) strip, node charges and Hall
 signal share the opposite overall sign (that of Fukui, Hatsugai and Suzuki 2005). Only relative signs carry meaning there.
+
+Correction: an earlier moiré page said relaxation destroys the flat band on AA. That came from ranking bands by energy, which
+loses a state wherever it crosses another. Followed by its shape, the AA state survives with the old inputs (2e-6 t wide) and the new.
