@@ -1,5 +1,5 @@
 // Runs the magic-angle bench of the moiré page in Node, extracted from the HTML.
-// Usage: node magic_bench_driver.cjs <out.json> <bands|topo|kagome>   (called by check_magic_bench.py)
+// Usage: node magic_bench_driver.cjs <out.json> <bands|topo|kagome|wave>   (called by check_magic_bench.py)
 const fs = require('fs'), h = fs.readFileSync(__dirname + '/../twisted-kagome-moire-bands.html', 'utf8');
 const cut = (a, b) => h.slice(h.indexOf(a) + a.length, h.indexOf(b));
 let T; new Function('self', cut('/*<core>*/', '/*</core>*/') + ';solverCore(self)')({ test: x => T = x });
@@ -23,5 +23,9 @@ if (part === 'kagome') {
   out.lat = (process.argv[4] ? [+process.argv[4]] : [4, 5, 6, 7]).map(m => { const p = { ...base, m }, G = T.build(p), det = G.S1[0] * G.S2[1] - G.S1[1] * G.S2[0], t = 2 * Math.PI / det, b1 = [t * G.S2[1], -t * G.S2[0]], b2 = [-t * G.S1[1], t * G.S1[0]]; let lo = 9, hi = -9;
     for (const [u, v] of [[0, 0], [2 / 3, 1 / 3], [.5, .5]]) { const e = T.run({ cmd: 'evals', p, k: [u * b1[0] + v * b2[0], u * b1[1] + v * b2[1]], s: 1 }).ev; lo = Math.min(lo, e[2 * G.N - 2]); hi = Math.max(hi, e[2 * G.N + 1]); } return { deg: G.th / D, W: hi - lo }; });
   out.con = Array.from({ length: 16 }, (_, i) => 4 + i * .2).map(d => ({ deg: d, W: (({ R }) => R.hi[3] - R.lo[2])(full({ ...kg, th: d * D }, 6)) / 1.5 }));
+}
+if (part === 'wave') {
+  const run = (o, nu, ids) => { const q = { ...gr, ...o }, m = T.hfSetup(q, 6, 10, 200), c = BP.orders(6, nu, false).filter(x => ids.includes(x.id)).map(({ id, fam, s }) => { const r = T.hfSolve(m, nu, s, { it: 300 }); return { id, fam, r, w: BP.wave(r, 6) }; }).sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id)); const aa = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) aa.push(BP.density(c[0].r.n, 6, i, j)); const R = 2 * Math.PI / (m.g1[0] * m.g2[1] - m.g1[1] * m.g2[0]); return { q, nu, c, aa, cells: BP.cells(c[0].r.n, 6, [R * m.g2[1], -R * m.g2[0]], [-R * m.g1[1], R * m.g1[0]]) }; };
+  out.wave = process.argv[4] === 'hbn' ? run({ mb: .015 }, -11 / 3, ['tri', 'copies']) : run({ th: 1.16 * D }, 0, ['ivc0', 'copies']);
 }
 fs.writeFileSync(process.argv[2], JSON.stringify(out));

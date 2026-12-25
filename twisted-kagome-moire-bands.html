@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Twisted Kagome Moiré Bands</title>
-<meta name="claude:search" content="Interactive 3D physics explorer for twisted kagome bilayers. Pick a commensurate twist angle and interlayer coupling; the page solves the full moiré unit cell and shows band surfaces over the Brillouin zone, where electrons sit on the two atomic layers, the density of states, relaxed atomic positions, spin-orbit Chern bands, mean-field magnetism, simulated ARPES and STM, a twist sweep, a magic-angle bench for twisted graphene and kagome graphene (twist, pressure, strain, extra layers, hBN, gating, van Hove singularities), and live self-checks. A band-structure calculator in the browser.">
+<meta name="claude:search" content="Interactive 3D physics explorer for twisted kagome bilayers. Pick a commensurate twist angle and interlayer coupling; the page solves the full moiré unit cell and shows band surfaces over the Brillouin zone, where electrons sit on the two atomic layers, the density of states, relaxed atomic positions, spin-orbit Chern bands, mean-field magnetism, simulated ARPES and STM, a twist sweep, a magic-angle bench for twisted graphene and kagome graphene (twist, pressure, strain, extra layers, hBN, gating, van Hove singularities, charge density waves), and live self-checks. A band-structure calculator in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +113,8 @@ canvas{display:block;width:100%}
 .bops .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .bgrid{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:16px}
 .bctl,.bmain,.bplot{display:grid;gap:9px;align-content:start;min-width:0}
-.bmain .v3{height:380px}#hBen{right:8px;width:fit-content;background:var(--panel);border-radius:4px;padding:1px 6px}#cBen,#cBenD{height:340px}#cBenS,#cBenG{height:230px;cursor:crosshair}
+#wave .v3{height:400px}.lk{all:unset;cursor:pointer;color:var(--accent);font-family:var(--f-ui)}.lk:focus-visible{outline:2px solid var(--accent)}#wTab td:first-child,#wTab th:first-child{text-align:left}#wTab .now{background:var(--panel);font-weight:600}
+.bmain .v3{height:380px}#hWav,#hBen{right:8px;width:fit-content;background:var(--panel);border-radius:4px;padding:1px 6px}#cBen,#cBenD{height:340px}#cBenS,#cBenG{height:230px;cursor:crosshair}
 .bplot h3{font-family:var(--f-display);font-weight:500;font-size:15px;margin:0}.bplot small{font-family:var(--f-mono);font-size:10.5px;color:var(--muted)}
 .prop td,.prop th{text-align:left!important}.prop td:nth-child(2),.prop .w{font-family:var(--f-ui)}.prop .v{white-space:nowrap}.prop .w{color:var(--muted)}.prop .no{color:var(--l1)}
 @media (max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}}
@@ -214,8 +215,18 @@ canvas{display:block;width:100%}
         <div class="bplot"><h3>Turn the gate</h3><canvas id="cBenG" aria-label="Fermi level against electrons per moiré cell. Click to set the filling."></canvas>
           <div class="legend"><span><i style="background:var(--flat)"></i>Fermi level, without the plain charging cost</span><span><i style="background:var(--win)"></i>jump = gap</span></div></div>
       </div>
-      <p class="cap">Click either plot to go there. <b>What this leaves out:</b> the pattern inside a gapped state. The model fills copies of the band and cannot tell a charge density wave from a magnetic or valley order, so it cannot settle what the gap seen in 2009 was. The atoms are drawn unrelaxed.</p>
-      <p class="cap"><b>Sources:</b> <a href="https://arxiv.org/abs/0912.2102">van Hove peaks by tunnelling, Andrei’s group</a>; <a href="https://arxiv.org/abs/1009.4203">continuum model, Bistritzer &amp; MacDonald</a>; <a href="https://arxiv.org/abs/1805.06819">graphene tunnelling strengths, Koshino et al.</a>; <a href="https://arxiv.org/abs/1803.02342">superconductivity at 1.05°, Cao et al.</a>; <a href="https://arxiv.org/abs/1808.07865">pressure at 1.27°, Yankowitz et al.</a>; <a href="https://arxiv.org/abs/1901.10485">more sheets, Khalaf et al.</a>; <a href="https://arxiv.org/abs/1902.10146">strain, Bi et al.</a>; <a href="https://arxiv.org/abs/1901.08209">hBN and Chern numbers, Zhang et al.</a>; <a href="https://arxiv.org/abs/1912.06150">four-copy filling, Zondiner et al.</a>; <a href="https://arxiv.org/abs/2605.06551">magic angles in twisted kagome metals</a>. <b>Assumed:</b> graphene tunnelling grows by e for every 0.41 Å of squeeze, and U is e²/εL, the repulsion of two electrons one moiré period apart.</p>
+      <p class="cap">Click either plot to go there. These two plots and the bands above fill copies of the band and nothing finer; which pattern the electrons form is settled below. The atoms are drawn unrelaxed.</p>
+      <div class="two" id="wave">
+        <div class="bplot"><h3>Does a charge density wave win? <small id="wState" role="status"></small></h3>
+          <p class="cap">Every electron repels every other. Six kinds of order are started by hand and solved until they stop changing, and the lowest energy wins. A wave that is only a wish melts away.</p>
+          <div class="presets"><button class="btn primary" id="wGo">Let the electrons settle</button><button class="btn" id="wFine" hidden>Recheck on a finer grid</button></div>
+          <p class="bstory" id="wSay" aria-live="polite"></p>
+          <div id="wBox"><table class="tbl" id="wTab"></table></div>
+          <p class="cap">Energy in meV per moiré cell above the winner, gap in meV, wave in electrons per cell. The true gap can be smaller, or zero, because the grid can step over the point where bands touch. Click an order to see it.</p></div>
+        <div class="bplot"><h3>Where the electrons settle</h3><div class="v3"><canvas id="gWav"></canvas><canvas id="oWav" aria-label="3D landscape of flat-band electron density over many moiré cells for the chosen order. Drag to orbit, scroll or pinch to zoom."></canvas><div class="hud" id="hWav" hidden></div></div></div>
+      </div>
+      <p class="cap"><b>How far to trust it:</b> this is Hartree–Fock in the two flat bands, with the repulsion screened by metal gates 20 nm away. It overrates order in general, tries only waves of 2, 3 and 4 cells, and leaves out the rival that matters most at thirds on hBN, the fractional Chern insulator, which no mean field can describe. A stripe charge order has been imaged in part-filled magic-angle graphene, so waves are not only theory. The landscape is slightly smoothed, which draws the tallest peaks about a tenth low. <b>Worth trying:</b> load “Charge density wave”, press “Stretch one sheet”, then solve again. A stretch of 0.3% is enough to turn its win into a tie.</p>
+      <p class="cap"><b>Sources:</b> <a href="https://arxiv.org/abs/0912.2102">van Hove peaks by tunnelling, Andrei’s group</a>; <a href="https://arxiv.org/abs/1009.4203">continuum model, Bistritzer &amp; MacDonald</a>; <a href="https://arxiv.org/abs/1805.06819">graphene tunnelling strengths, Koshino et al.</a>; <a href="https://arxiv.org/abs/1803.02342">superconductivity at 1.05°, Cao et al.</a>; <a href="https://arxiv.org/abs/1808.07865">pressure at 1.27°, Yankowitz et al.</a>; <a href="https://arxiv.org/abs/1901.10485">more sheets, Khalaf et al.</a>; <a href="https://arxiv.org/abs/1902.10146">strain, Bi et al.</a>; <a href="https://arxiv.org/abs/1901.08209">hBN and Chern numbers, Zhang et al.</a>; <a href="https://arxiv.org/abs/1912.06150">four-copy filling, Zondiner et al.</a>; <a href="https://arxiv.org/abs/1904.10153">stripe charge order, Jiang et al.</a>; <a href="https://arxiv.org/abs/2012.09829">charge waves against fractional Chern insulators, Wilhelm et al.</a>; <a href="https://arxiv.org/abs/2605.06551">magic angles in twisted kagome metals</a>. <b>Assumed:</b> graphene tunnelling grows by e for every 0.41 Å of squeeze, and U is e²/εL, the repulsion of two electrons one moiré period apart.</p>
     </section>
 
     <section class="card">
@@ -463,9 +474,74 @@ function solverCore(self){
     t.ks.forEach((k,a)=>{const [R,I]=bmHam(B,k),o=heev(n,R,I,h-1,t.vec?h+1:h-1);for(let b=0;b<6;b++)ev[a*6+b]=o.ev[h-3+b];if(t.vec){out.xr.set(o.xr,a*2*n);out.xi.set(o.xi,a*2*n);}});
     return out;
   }
-  if(self.test)self.test({heev,build,hk,run,relax,bmGeom,bmBuild,bmHam,runBm});
+  /* Hartree–Fock for the flat pair, all four copies, with gate-screened Coulomb repulsion between every pair of electrons (meV, Å).
+     Densities count from half filling of the pair (the usual "average" subtraction). Mesh nk×nk; a wave of momentum Q ties k to k+Q. */
+  const hfCache=new Map();
+  function hfSetup(q,nk,die,gate){
+    const key=JSON.stringify([q,nk,die,gate]);let m=hfCache.get(key);if(m)return m;
+    const B=bmBuild(q),{pw,g1,g2,Gm}=B,N=nk*nk,n=B.n,h=n/2,R=9,D=2*R+1,sz=2*D*D*2,ur=new Float64Array(N*2*sz),ui=new Float64Array(N*2*sz),E=[new Float64Array(2*N),new Float64Array(2*N)],nrm=(x,y)=>Math.hypot(x*g1[0]+y*g2[0],x*g1[1]+y*g2[1]);let up=Infinity,dn=Infinity,hi=-Infinity,lo=Infinity;
+    for(let a=0;a<N;a++){const i=Math.floor(a/nk),j=a%nk;let s=null,b=1e9;for(const x of [0,-1])for(const y of [0,-1]){const d=nrm(i/nk+x,j/nk+y);if(d<b-1e-9){b=d;s=[x,y];}}
+      const x=i/nk+s[0],y=j/nk+s[1],[Hr,Hi]=bmHam(B,[Gm[0]+x*g1[0]+y*g2[0],Gm[1]+x*g1[1]+y*g2[1]]),o=heev(n,Hr,Hi,h-1,h+1);
+      E[0][2*a]=1e3*o.ev[h-1];E[0][2*a+1]=1e3*o.ev[h];hi=Math.max(hi,E[0][2*a+1]);lo=Math.min(lo,E[0][2*a]);up=Math.min(up,1e3*o.ev[h+1]);dn=Math.min(dn,-1e3*o.ev[h-2]);
+      for(let t=0;t<2;t++)pw.forEach(([l,u,v],p)=>{const at=(a*2+t)*sz+((l*D+u+s[0]+R)*D+v+s[1]+R)*2;for(let c=0;c<2;c++){ur[at+c]=o.xr[t*n+2*p+c];ui[at+c]=o.xi[t*n+2*p+c];}});}
+    let av=0;for(const e of E[0])av+=e/2/N;for(let i=0;i<2*N;i++)E[0][i]-=av;
+    const neg=a=>((nk-Math.floor(a/nk))%nk)*nk+(nk-a%nk)%nk;for(let a=0;a<N;a++)for(let t=0;t<2;t++)E[1][2*a+t]=E[0][2*neg(a)+t];
+    const qs=[],cut=2.05*nrm(1,0)+1e-9,r=6*nk;for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)if(nrm(x/nk,y/nk)<cut)qs.push([x,y]); // symmetric under q → -q, which reverses the order
+    const nq=qs.length,A=TAU*TAU/Math.abs(g1[0]*g2[1]-g1[1]*g2[0]),V=new Float64Array(nq),VF=new Float64Array(nq),c0=TAU*14399.6/die,rc=Math.sqrt(4*Math.PI/A/N); // rc: disc with the area of one mesh point
+    qs.forEach(([x,y],i)=>{const k=nrm(x/nk,y/nk);if(k>1e-9)V[i]=VF[i]=c0*Math.tanh(k*gate)/k;else VF[i]=c0*2/(rc*rc*gate)*Math.log(Math.cosh(rc*gate));});
+    const nz=Array.from({length:N},(_,a)=>{const o=[];for(let l=0;l<2;l++)for(let u=0;u<D;u++)for(let v=0;v<D;v++){const i=(a*2*sz)+((l*D+u)*D+v)*2;if(ur[i]||ui[i]||ur[i+1]||ui[i+1])o.push([l,u,v]);}return o;}),to=new Int32Array(N*nq),Mr=[0,1].map(()=>new Float64Array(N*nq*4)),Mi=[0,1].map(()=>new Float64Array(N*nq*4)),mod=x=>((x%nk)+nk)%nk;
+    for(let a=0;a<N;a++)for(let b=0;b<nq;b++){const x=Math.floor(a/nk)+qs[b][0],y=a%nk+qs[b][1],c=mod(x)*nk+mod(y),gx=Math.floor(x/nk),gy=Math.floor(y/nk);to[a*nq+b]=c;
+      for(let s=0;s<2;s++)for(let t=0;t<2;t++){let p=0,w=0;const A0=(a*2+s)*sz,B0=(c*2+t)*sz;for(const [l,u,v] of nz[a]){if(u+gx<0||u+gx>=D||v+gy<0||v+gy>=D)continue;const i=A0+((l*D+u)*D+v)*2,j=B0+((l*D+u+gx)*D+v+gy)*2;for(let z=0;z<2;z++){p+=ur[i+z]*ur[j+z]+ui[i+z]*ui[j+z];w+=ur[i+z]*ui[j+z]-ui[i+z]*ur[j+z];}}
+        Mr[0][(a*nq+b)*4+s*2+t]=p;Mi[0][(a*nq+b)*4+s*2+t]=w;}}
+    for(let a=0;a<N;a++)for(let b=0;b<nq;b++)for(let z=0;z<4;z++){const i=(neg(a)*nq+nq-1-b)*4+z;Mr[1][(a*nq+b)*4+z]=Mr[0][i];Mi[1][(a*nq+b)*4+z]=-Mi[0][i];} // the other valley, by time reversal
+    const bg=[]; // charge of the half-filled pair, all four copies, at the moiré's own wavevectors
+    qs.forEach(([x,y],b)=>{if(mod(x)||mod(y))return;let p=0,w=0;for(let s=0;s<2;s++)for(let a=0;a<N;a++)for(const z of [0,3]){p+=Mr[s][(a*nq+b)*4+z]/N;w+=Mi[s][(a*nq+b)*4+z]/N;}bg.push([x,y,p,w]);});
+    m={nk,N,E,qs,nq,V,VF,to,Mr,Mi,A,g1,g2,bg,W:hi-lo,iso:Math.min(up-hi,dn+lo)};hfCache.set(key,m);if(hfCache.size>2)hfCache.delete(hfCache.keys().next().value);return m;
+  }
+  /* s: {Q: wave steps [[0,0],..] forming a group, ivc, fill: per copy (or [spin]) starting filling, amp, sub, noise} */
+  function hfSolve(m,nu,s,o){
+    const {nk,N,nq,qs,to}=m,nd=s.Q.length,nv=s.ivc?2:1,spec=s.ivc?[0,1]:[0,1,0,1],ns=spec.length,kT=o.kT||.3,dim=2*nv*nd,mod=x=>((x%nk)+nk)%nk,sh=(a,d)=>mod(Math.floor(a/nk)+d[0])*nk+mod(a%nk+d[1]);
+    const val=(sp,t)=>s.ivc?t:spec[sp],step=s.Q.map(d=>Int32Array.from({length:N},(_,a)=>sh(a,d))),find=(x,y)=>s.Q.findIndex(d=>mod(d[0]-x)===0&&mod(d[1]-y)===0),sub=s.Q.map(a=>s.Q.map(b=>find(b[0]-a[0],b[1]-a[1]))),opp=s.Q.map(d=>find(-d[0],-d[1]));
+    const seen=new Uint8Array(N),anc=[];for(let a=0;a<N;a++)if(!seen[a]){anc.push(a);for(const t of step)seen[t[a]]=1;} // one momentum per folded zone
+    const nb=nv*nv*nd,len=nb*N*8,bi=(t,u,d,a)=>((t*nv+u)*nd+d)*N*8+a*8,mk=()=>spec.map(()=>new Float64Array(len)); // block (t,u,d) at k: 2×2 complex, row at k, column at k+Qd
+    const hq=s.Q.map(d=>qs.map((q,i)=>[q,i]).filter(([q])=>mod(q[0]-d[0])===0&&mod(q[1]-d[1])===0&&(q[0]||q[1])).map(([,i])=>i));let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+    const fermi=F=>{const ev=[];let k=0;for(let p=0;p<ns;p++)for(const a of anc){const R=new Float64Array(dim*dim),I=new Float64Array(dim*dim);
+        for(let t=0;t<nv;t++)for(let x=0;x<nd;x++)for(let u=0;u<nv;u++)for(let y=0;y<nd;y++){const f=bi(t,u,sub[x][y],step[x][a]);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const r=2*(t*nd+x)+i,c=2*(u*nd+y)+j;R[r*dim+c]=F[p][f+(i*2+j)*2];I[r*dim+c]=F[p][f+(i*2+j)*2+1];}
+          if(t===u&&x===y)for(let i=0;i<2;i++)R[(2*(t*nd+x)+i)*(dim+1)]+=m.E[val(p,t)][2*step[x][a]+i];}
+        ev.push({p,a,...heev(dim,R,I,0,dim)});}
+      const all=[];for(const e of ev)for(const x of e.ev)all.push(x);const want=Math.round((4+nu)*N);let lo=Math.min(...all)-20*kT,hi=Math.max(...all)+20*kT;for(let i=0;i<70;i++){const mu=(lo+hi)/2;let n=0;for(const x of all)n+=1/(1+Math.exp((x-mu)/kT));n<want?lo=mu:hi=mu;}const mu=(lo+hi)/2;
+      const P=mk();let S=0;for(const e of ev)for(let b=0;b<dim;b++){const f=1/(1+Math.exp((e.ev[b]-mu)/kT));if(f>1e-12&&f<1-1e-12)S-=kT*(f*Math.log(f)+(1-f)*Math.log(1-f));if(f<1e-13)continue;const X=e.xr,Y=e.xi,o=b*dim;
+        for(let t=0;t<nv;t++)for(let x=0;x<nd;x++)for(let u=0;u<nv;u++)for(let y=0;y<nd;y++){const g=bi(t,u,sub[x][y],step[x][e.a]);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const r=o+2*(t*nd+x)+i,c=o+2*(u*nd+y)+j;P[e.p][g+(i*2+j)*2]+=f*(X[r]*X[c]+Y[r]*Y[c]);P[e.p][g+(i*2+j)*2+1]+=f*(Y[r]*X[c]-X[r]*Y[c]);}}}
+      all.sort((a,b)=>a-b);const n=new Map();for(const e of ev)n.set(e.a,(n.get(e.a)||0)+e.ev.reduce((c,x)=>c+(x<mu),0)); // an insulator fills the same number of bands at every momentum
+      const same=new Set(n.values()).size===1;return {P,S:S/N,mu,same,gap:want<all.length?all[want]-all[want-1]:0,ev};};
+    const half=P=>P.map(p=>{const d=p.slice();for(let t=0;t<nv;t++)for(let a=0;a<N;a++){const f=bi(t,t,0,a);d[f]-=.5;d[f+6]-=.5;}return d;}); // P - 1/2; Q[0] is always no step
+    const act=dP=>{const F=mk(),area=m.A*N,rho=hq.map(l=>l.map(()=>[0,0]));
+      for(let p=0;p<ns;p++)for(let t=0;t<nv;t++)for(let u=0;u<nv;u++)for(let d=0;d<nd;d++){const A=m.Mr[val(p,t)],Ai=m.Mi[val(p,t)],B=m.Mr[val(p,u)],Bi=m.Mi[val(p,u)],X=dP[p],b0=bi(t,u,d,0),Y=F[p];
+        for(let a=0;a<N;a++){const a2=step[d][a],y=b0+a*8;let s0=0,s1=0,s2=0,s3=0,s4=0,s5=0,s6=0,s7=0;
+          for(let q=0;q<nq;q++){const v=-m.VF[q]/area,x=b0+to[a*nq+q]*8,i=(a*nq+q)*4,j=(a2*nq+q)*4,p0=X[x],p1=X[x+1],p2=X[x+2],p3=X[x+3],p4=X[x+4],p5=X[x+5],p6=X[x+6],p7=X[x+7];
+            for(let r=0;r<2;r++){const ar=A[i+2*r],ai=Ai[i+2*r],br=A[i+2*r+1],bj=Ai[i+2*r+1],c0r=ar*p0-ai*p1+br*p4-bj*p5,c0i=ar*p1+ai*p0+br*p5+bj*p4,c1r=ar*p2-ai*p3+br*p6-bj*p7,c1i=ar*p3+ai*p2+br*p7+bj*p6;
+              const e0=v*(c0r*B[j]+c0i*Bi[j]+c1r*B[j+1]+c1i*Bi[j+1]),e1=v*(c0i*B[j]-c0r*Bi[j]+c1i*B[j+1]-c1r*Bi[j+1]),e2=v*(c0r*B[j+2]+c0i*Bi[j+2]+c1r*B[j+3]+c1i*Bi[j+3]),e3=v*(c0i*B[j+2]-c0r*Bi[j+2]+c1i*B[j+3]-c1r*Bi[j+3]);
+              if(r){s4+=e0;s5+=e1;s6+=e2;s7+=e3;}else{s0+=e0;s1+=e1;s2+=e2;s3+=e3;}}}
+          Y[y]+=s0;Y[y+1]+=s1;Y[y+2]+=s2;Y[y+3]+=s3;Y[y+4]+=s4;Y[y+5]+=s5;Y[y+6]+=s6;Y[y+7]+=s7;}
+        if(t===u)hq[opp[d]].forEach((q,n)=>{let x=0,y=0;for(let a=0;a<N;a++){const i=(a*nq+q)*4,g=b0+to[a*nq+q]*8;for(let r=0;r<2;r++)for(let c=0;c<2;c++){const k=i+r*2+c,z=g+(c*2+r)*2;x+=A[k]*X[z]-Ai[k]*X[z+1];y+=A[k]*X[z+1]+Ai[k]*X[z];}}rho[opp[d]][n][0]+=x;rho[opp[d]][n][1]+=y;});}
+      const rq=new Map();hq.forEach((l,d)=>l.forEach((q,n)=>rq.set(q,rho[d][n])));
+      for(let p=0;p<ns;p++)for(let t=0;t<nv;t++)for(let d=0;d<nd;d++)for(const q of hq[d]){const [x,y]=rq.get(nq-1-q),v=m.V[q]/area,A=m.Mr[val(p,t)],Ai=m.Mi[val(p,t)];for(let a=0;a<N;a++){const f=bi(t,t,d,a),i=(a*nq+q)*4;for(let z=0;z<4;z++){F[p][f+2*z]+=v*(x*A[i+z]-y*Ai[i+z]);F[p][f+2*z+1]+=v*(x*Ai[i+z]+y*A[i+z]);}}}
+      return {F,rq};};
+    const dot=(X,Y)=>{let s=0;for(let p=0;p<ns;p++){const a=X[p],b=Y[p];for(let i=0;i<len;i++)s+=a[i]*b[i];}return s/N;}; // Tr XY for Hermitian X, Y
+    const kin=P=>{let s=0;for(let p=0;p<ns;p++)for(let t=0;t<nv;t++)for(let a=0;a<N;a++){const f=bi(t,t,0,a);s+=P[p][f]*m.E[val(p,t)][2*a]+P[p][f+6]*m.E[val(p,t)][2*a+1];}return s/N;};
+    // starting field: fill the copies as asked, then add the wave or the valley mixing by hand
+    const F0=mk();for(let p=0;p<ns;p++)for(let t=0;t<nv;t++)for(let u=0;u<nv;u++)for(let d=0;d<nd;d++)for(let a=0;a<N;a++){const f=bi(t,u,d,a),w=(s.amp||0)*8;if(t===u&&!d){const e=-20*s.fill[p],c=s.sub||0;F0[p][f]=e+c;F0[p][f+6]=e-c;F0[p][f+2]=F0[p][f+4]=.6*c;F0[p][f+3]=-.3*c;F0[p][f+5]=.3*c;}else if(t===u){F0[p][f]=w;F0[p][f+6]=w;}else if(d===(s.boost?1:0)&&!t||d===(s.boost?nd-1:0)&&t){F0[p][f+3]=t?-w:-w;F0[p][f+5]=t?w:w;}}
+    let st=fermi(F0),P=st.P,X=act(half(P)),F=X.F,rq=X.rq,E=kin(P)+dot(F,half(P))/2-st.S,S=st.S,it=0,err=1,calm=0;
+    for(;it<(o.it||150);it++){st=fermi(F);const Y=act(half(st.P)),dP=st.P.map((p,i)=>{const d=p.slice();for(let j=0;j<len;j++)d[j]-=P[i][j];return d;}),dF=Y.F.map((p,i)=>{const d=p.slice();for(let j=0;j<len;j++)d[j]-=F[i][j];return d;});
+      err=0;for(const d of dP)for(const x of d)err=Math.max(err,Math.abs(x));const a=kin(dP)+dot(F,dP)-(st.S-S),c=dot(dF,dP)/2,l=c<=-a/2||c<=0?1:Math.min(1,Math.max(.05,-a/2/c)); // step to the lowest energy on the line between the old and new state
+      for(let p=0;p<ns;p++)for(let j=0;j<len;j++){P[p][j]+=l*dP[p][j];F[p][j]+=l*dF[p][j];}for(const [k,v] of rq){const w=Y.rq.get(k);v[0]+=l*(w[0]-v[0]);v[1]+=l*(w[1]-v[1]);}S+=l*(st.S-S);const e=kin(P)+dot(F,half(P))/2-S;calm=Math.abs(e-E)<(o.tol||2e-5)?calm+1:0;E=e;if(err<1e-5||calm>4)break;}
+    const occ=spec.map((_,p)=>Array.from({length:nv},(_,t)=>{let n=-1;for(let a=0;a<N;a++){const f=bi(t,t,0,a);n+=(P[p][f]+P[p][f+6])/N;}return n;}));let mix=0;if(nv>1)for(let p=0;p<ns;p++)for(let a=0;a<N;a++){const f=bi(0,1,0,a);for(let z=0;z<8;z++)mix+=P[p][f+z]**2/N;}
+    const rho=[...rq].map(([q,v])=>[qs[q][0],qs[q][1],v[0]/N,v[1]/N]),n=[[0,0,4+nu,0],...rho.map(v=>v.slice())];for(const v of n)if(v[0]||v[1])for(const b of m.bg)if(b[0]===v[0]&&b[1]===v[1]){v[2]+=b[2];v[3]+=b[3];}
+    return {E,gap:st.same?st.gap:0,mu:st.mu,it:it+1,err,occ,mix:Math.sqrt(mix),rho,n,iso:m.iso,P:o.keep?P.map(p=>[...p]):null}; // charge per moiré cell at wavevector (x g1 + y g2)/nk: rho from half filling, n from empty flat bands
+  }
+  if(self.test)self.test({heev,build,hk,run,relax,bmGeom,bmBuild,bmHam,runBm,hfSetup,hfSolve});
   self.onmessage=ev=>{const t=ev.data,base={cmd:t.cmd,gen:t.gen,job:t.job,idx:t.idx,s:t.s};
-    try{const o=t.cmd==='bm'?runBm(t):run(t);self.postMessage({...base,...o},[o.w,o.xr,o.xi].filter(Boolean).map(a=>a.buffer));}
+    try{const o=t.cmd==='bm'?runBm(t):t.cmd==='hf'?{hf:hfSolve(hfSetup(t.q,t.nk,t.die,t.gate),t.nu,t.seed,t.o||{})}:run(t);self.postMessage({...base,...o},[o.w,o.xr,o.xi].filter(Boolean).map(a=>a.buffer));}
     catch(err){self.postMessage({...base,cmd:'error',msg:String(err&&err.message||err)});}};
 }
 /*</core>*/
@@ -598,7 +674,7 @@ function makePool(){
 }
 function pump(){for(const s of pool){if(!s.busy&&queue.length){const t=queue.shift();s.busy=true;s.w.postMessage(t);}}}
 function onResult(slot,msg){slot.busy=false;pump();if(msg.job==='bench'){bResult(msg);setProg();return;}if(msg.job==='sweep'?msg.gen!==SW.gen:msg.gen!==gen){setProg();return;}handle(msg);}
-$('stop').addEventListener('click',()=>{queue=[];bJobs.clear();bTok++;bSwTok++;bOps.busy=false;$('bState').textContent='stopped';$('bSwI').textContent='';gen++;SW.gen=-1;setProg();$('progTxt').textContent='stopped';});
+$('stop').addEventListener('click',()=>{queue=[];bJobs.clear();wTok++;if(WV&&WV.busy)WV=null;waveDraw();bTok++;bSwTok++;bOps.busy=false;$('bState').textContent='stopped';$('bSwI').textContent='';gen++;SW.gen=-1;setProg();$('progTxt').textContent='stopped';});
 
 /* =================================================================== single layer, exact 3x3 (for folding and grey bands) */
 function monoBands(qx,qy,sp=1){ // eigenvalues of one kagome sheet at crystal momentum q, by the closed cubic formula
@@ -856,6 +932,23 @@ const BP={
   },
   /* momenta of the mesh, folded to the zone around Γ so the plane-wave cutoff is even; shift = lattice vector added */
   mesh(g,nk){const ks=[],shift=[];for(let i=0;i<nk;i++)for(let j=0;j<nk;j++){let b=null;for(let s=-1;s<=0;s++)for(let t=-1;t<=0;t++){const u=i/nk+s,v=j/nk+t,x=u*g.g1[0]+v*g.g2[0],y=u*g.g1[1]+v*g.g2[1],d=Math.hypot(x,y);if(!b||d<b.d-1e-12)b={d,k:[g.Gm[0]+x,g.Gm[1]+y],s:[s,t]};}ks.push(b.k);shift.push(b.s);}return {ks,shift};},
+  /* starting guesses for the interacting solve. Each is only a push: the electrons may walk away from it. Q: wave steps on the nk×nk mesh */
+  orders(nk,nu,strained){
+    const c1=x=>Math.max(-1,Math.min(1,x)),f=[3,1,-1,-3].map(x=>c1(nu+x)),pr=[1,1,-1,-1].map(x=>c1(nu/2+x)),e=Array(4).fill(nu/4),v=[c1((nu+2)/2),c1((nu-2)/2)],h=nk/2,t=nk/3,O=[[0,0]],T=[[0,0],[t,t],[2*t,2*t]],D=[[0,0],[h,0],[0,h],[h,h]],o=[];
+    const add=(fam,id,s)=>o.push({fam,id,s});add('metal','metal',{Q:O,fill:e});add('copies','copies',{Q:O,fill:f});add('copies','copiesS',{Q:O,fill:f,sub:8});add('copies','pairs',{Q:O,fill:pr});
+    add('mixed','ivc',{Q:O,ivc:true,fill:v,amp:1});add('mixed','ivc0',{Q:O,ivc:true,fill:[nu/4,nu/4],amp:1});add('mixed','ivcS',{Q:[[0,0],[h,0]],ivc:true,boost:1,fill:v,amp:1});add('mixed','ivcT',{Q:T,ivc:true,boost:1,fill:v,amp:1});
+    (strained?[[h,0],[0,h],[h,h]]:[[h,0]]).forEach((q,i)=>{add('stripe','stripe'+(i||''),{Q:[[0,0],q],fill:f,amp:1});if(!i)add('stripe','stripeS',{Q:[[0,0],q],fill:f,amp:1,sub:6});});
+    add('quad','quad',{Q:D,fill:f,amp:1});add('quad','quadN',{Q:D,fill:f,amp:-1});add('tri','tri',{Q:T,fill:f,amp:1});add('tri','triN',{Q:T,fill:f,amp:-1});add('tri','triS',{Q:T,fill:f,amp:1,sub:8});return o;},
+  /* size of the charge wave: the largest component, in electrons per cell, at a wavevector the moiré itself does not have */
+  wave(r,nk){let m=0;for(const v of r.rho)if(v[0]%nk||v[1]%nk)m=Math.max(m,Math.hypot(v[2],v[3]));return m;},
+  density(n,nk,u,v){let s=0;for(const [x,y,a,b] of n){const p=2*Math.PI*(x*u+y*v)/nk;s+=a*Math.cos(p)-b*Math.sin(p);}return s;}, // electrons per cell area at u L1 + v L2
+  /* electrons inside the hexagon around each AA spot, for the nk×nk cells of the mesh */
+  cells(n,nk,L1,L2){const G=24,w=n.map(()=>0);let c=0;for(let i=0;i<G;i++)for(let j=0;j<G;j++){let b=null;for(let a=-1;a<=1;a++)for(let d=-1;d<=1;d++){const u=(i+.5)/G+a,v=(j+.5)/G+d,x=u*L1[0]+v*L2[0],y=u*L1[1]+v*L2[1],r=x*x+y*y;if(!b||r<b[0])b=[r,u,v];}c++;n.forEach(([x,y],k)=>w[k]+=Math.cos(2*Math.PI*(x*b[1]+y*b[2])/nk));}
+    const m=n.map(([x,y,a,b],k)=>[x,y,a*w[k]/c,b*w[k]/c]),o=[];for(let i=0;i<nk;i++)for(let j=0;j<nk;j++)o.push(BP.density(m,nk,i,j));return o;},
+  /* who wins: solved = [{fam,id,r}] on one mesh. A wave counts from 0.02 electrons per cell and has to win by 0.05 meV per cell */
+  verdict(solved,nk){const S=solved.map(x=>({...x,w:BP.wave(x.r,nk)})).sort((a,b)=>a.r.E-b.r.E),E0=S[0].r.E,rank=['metal','copies','stripe','quad','tri','mixed'],W=S.find(x=>x.w>=.02),F=S.find(x=>x.w<.02),rows=[];for(const x of S)if(!rows.some(y=>y.fam===x.fam)){x.dE=x.r.E-E0;rows.push(x);}rows.sort((a,b)=>Math.max(a.dE,b.dE)<.015?rank.indexOf(a.fam)-rank.indexOf(b.fam):a.dE-b.dE); // equal within the solver's accuracy: the simplest name first
+   
+    const by=W&&F?F.r.E-W.r.E:null;return {rows,W:W&&(rows.find(x=>x.w>=.02&&x.dE-W.r.E+E0<.015)||W),F,by,state:!W?'none':by>.05?'wave':by>-.05?'close':'none'};},
 };
 /*</bench>*/
 
@@ -1144,7 +1237,7 @@ const BSPEC=[
  {k:'mt',l:'hBN on top',min:-40,max:40,step:1,v:0,f:v=>v?v+' meV':'none'},
  {k:'V',l:'Voltage across the stack',min:0,max:200,step:5,v:0,f:v=>v+' meV'},
  {k:'die',l:'Dielectric constant around it',min:4,max:61,step:1,v:10,f:v=>v>60?'repulsion off':v,hint:'Higher screens the repulsion between electrons.'},
- {k:'nu',l:'Gate: electrons per moiré cell <i>ν</i>',min:-4,max:4,step:.05,v:0,f:v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)},
+ {k:'nu',l:'Gate: electrons per moiré cell <i>ν</i>',min:-4,max:4,step:'any',snap:12,v:0,f:v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)},
  {k:'z',l:'Vertical stretch of the picture',min:1,max:12,step:1,v:1,f:v=>v===1?'true scale':'×'+v},
 ];
 const BP0={};BSPEC.forEach(p=>BP0[p.k]=p.v);const B={...BP0};let bR=null,bSw=null,bTok=0,bSwTok=0,bT=0,bSwT=0,bRho=null,bChern=null,bMsg='',bOp='',bErr='';
@@ -1156,10 +1249,11 @@ function bSolve(tag,q,ks,o={}){
     if(o.low){let at=queue.findIndex(t=>t.job!=='bench');if(at<0)at=queue.length;queue.splice(at,0,...ts);}else queue.unshift(...ts);pump();setProg();});
 }
 const bDrop=tag=>{queue=queue.filter(t=>{if(t.job==='bench'&&t.tag===tag){bJobs.delete(t.gen);return false;}return true;});};
-function bResult(m){const j=bJobs.get(m.gen);if(!j)return;if(m.cmd==='error'){bJobs.delete(m.gen);j.no(new Error(m.msg));return;}j.out[m.idx]=m;if(--j.left)return;bJobs.delete(m.gen);
+function bResult(m){const j=bJobs.get(m.gen);if(!j)return;if(m.cmd==='error'){bJobs.delete(m.gen);j.no(new Error(m.msg));return;}j.out[m.idx]=m;if(j.raw){j.raw();if(!--j.left){bJobs.delete(m.gen);j.ok(j.out);}return;}if(--j.left)return;bJobs.delete(m.gen);
   const w=j.out[0].ev.length,ev=new Float64Array(j.out.reduce((s,x)=>s+x.ev.length,0));let o=0;for(const x of j.out){ev.set(x.ev,o);o+=x.ev.length;}
   const vecs=[];if(j.out[0].pw){const n=2*j.out[0].pw.length;for(const x of j.out)for(let i=0;i<x.xr.length;i+=2*n)vecs.push({xr:x.xr.subarray(i,i+2*n),xi:x.xi.subarray(i,i+2*n)});}
   j.ok({ev,vecs,pw:j.out[0].pw,w});}
+function bCall(tag,ts,raw){return new Promise((ok,no)=>{const id=++bId;bJobs.set(id,{ok,no,left:ts.length,out:[],raw});let at=queue.findIndex(t=>t.job!=='bench');if(at<0)at=queue.length;queue.splice(at,0,...ts.map((t,i)=>({...t,job:'bench',tag,idx:i,gen:id})));pump();setProg();});}
 /* model inputs from the bench settings; energies in eV, lengths in Å */
 const kgW=new Map();
 function bQ(o={}){
@@ -1218,12 +1312,42 @@ async function bFind(k,lo,hi){
   return {x:clamp(Math.round(best[1]/step)*step,lo,hi),edge:best[1]<=lo+step||best[1]>=hi-step};
 }
 const bSetAll=o=>{Object.assign(B,o);const m=MAT[B.mat],el=$('b-deg');el.min=m.lo;el.max=m.hi;B.deg=clamp(B.deg,m.lo,m.hi);bSync();};
+/* ---- does a charge density wave win? every order is solved until it stops changing, then the energies are compared */
+const FAM={metal:'All four copies equal',copies:'Whole copies filled',mixed:'Valleys mixed',stripe:'Stripe, every 2nd cell',quad:'2 × 2 wave, every 4th cell',tri:'√3 × √3 wave, every 3rd cell'},GATE=200;
+const NEW={stripe:[[2,0],[0,1]],stripe1:[[1,0],[0,2]],stripe2:[[1,1],[1,-1]],quad:[[2,0],[0,2]],tri:[[1,-1],[1,2]]}; // new cell in units of the moiré vectors
+let WV=null,wTok=0;const wKey=()=>JSON.stringify([bQ(),B.die,B.nu]);
+async function waveRun(fine){
+  const no=B.nL>2?'This solve covers two sheets. With more, an ordinary Dirac cone crosses the flat bands and has to be solved along with them.':B.die>60?'Repulsion is off, so nothing can order. Lower the dielectric constant first.':'';if(no){WV={no,key:wKey()};waveDraw();return;}
+  const key=wKey(),old=WV&&WV.key===key&&WV.v,nk=fine?12:6,q=bQ();if(fine&&!old)return;const tok=++wTok;bDrop('wave');let os=BP.orders(nk,B.nu,B.eps>0);
+  if(fine){const V=WV.v,ids=[...V.rows.filter(x=>x.w>=.02).slice(0,2).map(x=>x.id)];if(!ids.length)ids.push((V.rows.find(x=>NEW[x.fam])||{id:'tri'}).id);if(V.F)ids.push(V.F.id);os=os.filter(o=>ids.includes(o.id));}
+  const t0=performance.now();let n=0;WV={...(fine?WV:{}),key,busy:fine?'fine':'all',n:0,of:os.length};waveDraw();
+  try{const out=await bCall('wave',os.map(o=>({cmd:'hf',q,nk,die:B.die,gate:GATE,nu:B.nu,seed:o.s})),()=>{if(tok===wTok){WV.n=++n;waveDraw();}});if(tok!==wTok)return;
+    const v=BP.verdict(out.map((m,i)=>({fam:os[i].fam,id:os[i].id,r:m.hf})),nk);v.nk=nk;v.ms=performance.now()-t0;v.real=bReal(bmGeom(q));for(const x of v.rows){const c=BP.cells(x.r.n,nk,v.real.L1,v.real.L2).sort((a,b)=>b-a);x.hi=c[0];x.lo=c[c.length-1];}
+    WV={key,v:fine?WV.v:v,fine:fine?v:null,pick:null};}catch(e){if(tok===wTok)WV={key,no:'That did not finish: '+e.message};}
+  benchDraw();
+}
+const wStale=()=>WV&&WV.key!==wKey(),wShown=()=>{if(!WV||!WV.v)return null;const v=WV.pick&&WV.pick.f===0?WV.v:WV.fine||WV.v;return {v,x:v.rows.find(x=>WV.pick&&x.fam===WV.pick.fam)||v.rows[0]};};
+const famN=x=>x.fam==='mixed'&&x.w>=.02?'The same with valleys mixed':FAM[x.fam];
+const meV2=v=>v<.005?'0':v<1?v.toFixed(2):v.toFixed(1);
+function waveSay(v,short){const a=v.rows[0],w=v.W,tie=v.rows.filter(x=>x.dE<.015&&!NEW[x.fam]&&x.w<.02);
+  if(v.state==='wave')return `<b>A charge density wave wins.</b> ${famN(w)}, ${meV2(v.by)} meV per moiré cell below the best state without a wave.${short?'':` The electrons crowd into some cells and leave others: the fullest holds ${w.hi===undefined?'more':w.hi.toFixed(2)}, the emptiest ${w.lo===undefined?'less':w.lo.toFixed(2)}.`}`;
+  if(v.state==='close')return '<b>Too close to call.</b> The best wave and the best state without one are within 0.05 meV per cell, less than this method can tell apart.';
+  return `<b>No charge density wave here.</b> ${tie.length>1?tie.map((x,i)=>i?famN(x).toLowerCase():famN(x)).join(' and ')+' tie.':famN(a)+' wins.'}${w?` The best wave costs ${meV2(-v.by)} meV per cell more.`:' Every wave put in by hand melted away.'}`;}
+function waveDraw(){
+  const st=wStale(),W=WV,d=wShown(),busy=W&&W.busy;$('wGo').disabled=!!busy;$('wFine').hidden=!d||st||!!busy||!!W.fine;
+  $('wState').textContent=busy?`solving ${W.n} of ${W.of}${busy==='fine'?', about a minute':''}`:st&&W.v?'settings changed, run again':d?`${d.v.nk}×${d.v.nk} momenta, ${(d.v.ms/1000).toFixed(0)} s`:'';
+  let t=W&&W.no&&!st?W.no:d?waveSay(W.fine||W.v):busy?'Letting the electrons settle…':'Not solved for these settings yet.';if(d&&W.fine)t+=W.fine.state===W.v.state?' The finer grid agrees.':' <b>The finer grid disagrees with the coarse one,</b> so trust neither.';
+  if(d&&d.v.rows[0].r.iso<=0)t+=' The flat bands overlap their neighbours here, which this solve ignores, so read it as a sketch.';if(d&&st)t='<i>For the previous settings:</i> '+t;$('wSay').innerHTML=t;$('wBox').style.opacity=st||busy==='all'?.45:1;
+  $('wTab').innerHTML=d?`<thead><tr><th>order</th><th>energy</th><th>gap, at most</th><th>wave</th></tr></thead><tbody>${d.v.rows.map(x=>`<tr class="${x===d.x?'now':''}"><td><button class="lk" data-fam="${x.fam}" aria-pressed="${x===d.x}">${famN(x)}</button></td><td>${x.dE<.015?'lowest':'+'+meV2(x.dE)}</td><td>${x.r.gap>.05?mevF(x.r.gap):'metal'}</td><td>${x.w<.005?(NEW[x.fam]?'melted':'0'):x.w.toFixed(3)}</td></tr>`).join('')}</tbody>`:'';
+  vWave.redraw();
+}
 const OPS=[
  ['twist','Twist until flat',async()=>{const m=MAT[B.mat],f=2*Math.cos(Math.PI/(B.nL+1)),r=await bFind('deg',m.lo,m.hi);if(r.edge)return `The flat point lies outside the ${m.lo}° to ${m.hi}° this bench covers.`;bSetAll({deg:r.x});return `Narrowest at ${r.x.toFixed(2)}°, for everything else as you set it.${B.nL>2?` With ${B.nL} sheets the magic angle is ${f.toFixed(2)} times the two-sheet one.`:''}`;}],
  ['press','Squeeze until flat',async()=>{const r=await bFind('sq',-3,8);if(!r.edge)bSetAll({sq:r.x});return r.edge?`No flat point between −3% and 8% at ${B.deg.toFixed(2)}°. Twist closer to ${bGuess(bQ()).toFixed(1)}° first.`:`Flat at ${B.deg.toFixed(2)}° once the gap between sheets is ${Math.abs(r.x).toFixed(1)}% ${r.x<0?'wider':'smaller'}. Pressure trades against twist.`;}],
  ['hbn','Lay it on hBN',async()=>{const on=!B.mb;bSetAll({mb:on?15:0});return on?'The substrate tells the two sublattices apart, so the Dirac points open a gap and the flat bands can carry Chern numbers.':'Substrate removed. The Dirac points close again.';}],
  ['strain','Stretch one sheet',async()=>{const on=!B.eps;bSetAll({eps:on?.3:0});return on?'A stretch of 0.3%, a size real samples often have. It pulls the merged peaks apart and widens the flat bands several times over.':'Stretch removed.';}],
  ['sheet','Add a sheet',async()=>{const n=B.nL===5?2:B.nL+1,f=k=>2*Math.cos(Math.PI/(k+1));bSetAll({nL:n,deg:+(B.deg*f(n)/f(B.nL)).toFixed(2)});return n===2?'Back to two sheets.':`${n} sheets, each turned back against the last. The twist was rescaled by the exact rule, so the flat pair stays as flat as it was.`;}],
+ ['wave','Look for a charge wave',async()=>{waveRun();$('wave').scrollIntoView({behavior:'smooth',block:'nearest'});return 'Solving every order below: the one with the lowest energy is the one the electrons would choose.';}],
  ['gap','Gate into a gap',async()=>{if(!bR)return '';let b=[0,0];for(let n=-3;n<=3;n++){const g=bR.F.state((n+4)*bR.F.H).gap;if(g>b[0]+1e-6||(g>b[0]-1e-6&&g>0&&Math.abs(n)===2&&Math.abs(b[1])!==2))b=[g,n];}if(b[0]<5e-5)return 'No whole filling opens a gap here: the bands are too wide for this repulsion. Flatten them first, or lower the dielectric constant.';bSetAll({nu:b[1]});return `Gate set to ${b[1]>0?'+':b[1]<0?'−':''}${Math.abs(b[1])} electrons per moiré cell, where the gap at the Fermi level is largest.`;}],
 ];
 const RECIPES=[
@@ -1232,27 +1356,30 @@ const RECIPES=[
  ['press','Squeezed at 1.27°',{deg:1.27,sq:1.9},'1.27° is too far to be magic on its own. Pushing the sheets closer strengthens the tunnelling and brings the flat bands back. An experiment at this angle did it with pressure and found superconductivity.'],
  ['hbn','On hBN',{mb:15,nu:3},'The substrate opens a gap at the Dirac points and the flat bands get Chern numbers of opposite sign. With three electrons per cell one band is left unpaired, the setting where a quantised Hall effect was found without a magnet.'],
  ['half','Gated to half filling',{nu:-2},'Two holes per moiré cell. Repulsion splits the flat band into filled and empty copies and leaves a gap at the Fermi level. Superconductivity was found by gating slightly away from here; this model does not predict it.'],
+ ['cdw','Charge density wave',{mb:15,nu:-11/3},'On hBN with one electron for every three moiré cells. The electrons repel each other over long distances, so they spread out: one cell in three fills and the moiré pattern triples. Nothing on the page put that pattern in; it has to win on energy.',true],
+ ['y09','The 2009 question',{deg:1.16,nu:0},'1.16° with no extra electrons, close to where tunnelling saw a gap that was read as a charge density wave. A large gap opens here too, but every wave melts: the winner mixes the two valleys and leaves the charge in every cell the same. That is one simplified model’s vote, not a refutation. A real sample has strain and its own surroundings.',true],
  ['tri','Three sheets',{nL:3,deg:1.53},'The middle sheet is turned against both its neighbours. The magic angle grows by exactly √2, and an ordinary Dirac cone runs straight through the flat bands.'],
  ['str','Stretched, like real samples',{eps:.3},'The same magic angle with one sheet stretched 0.3% against the other. The peaks split again and the gaps go. Much of the scatter between devices is thought to come from this.'],
  ['kag','Kagome graphene',{mat:'kg',deg:5.2},'Kagome sheets have Dirac cones too, below their famous flat band, and those cones have a magic angle of their own. It is about five times larger than graphene’s, because the sheets grip each other harder. Solved atom by atom it comes out lower, near 4.4°, so treat this one as good to about a degree.'],
 ];
 function bSync(){for(const p of BSPEC){const el=$('b-'+p.k);el.value=B[p.k];if(p.f)$('bo-'+p.k).textContent=p.f(B[p.k]);if(p.only)el.closest('.prm').hidden=p.only!==B.mat;}
-  document.querySelectorAll('[data-op]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.op==='hbn'?!!B.mb:b.dataset.op==='strain'?B.eps>0:false));$('bSend').hidden=B.mat!=='kg';}
+  document.querySelectorAll('[data-op]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.op==='hbn'?!!B.mb:b.dataset.op==='strain'?B.eps>0:false));$('bSend').hidden=B.mat!=='kg';waveDraw();}
 function buildBench(){
   $('bCtl').innerHTML=BSPEC.map(p=>`<div class="prm"><label for="b-${p.k}">${p.l}</label>${p.type?`<select id="b-${p.k}">${p.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`:`<output id="bo-${p.k}"></output><input type="range" id="b-${p.k}" min="${p.min}" max="${p.max}" step="${p.step}">${p.hint?`<div class="hint">${p.hint}</div>`:''}`}</div>`).join('');
   for(const p of BSPEC)$('b-'+p.k).addEventListener(p.type?'change':'input',()=>{const v=$('b-'+p.k).value;bRecBtn('');bOp='';
     if(p.k==='mat'){bSetAll({...BP0,mat:v,deg:v==='kg'?5.2:1.08,die:B.die,z:B.z});benchLater(true);return;}
-    B[p.k]=+v;bSync();if(p.k==='z')vBench.redraw();else if(p.k==='nu'||p.k==='die'){bFill();benchDraw();}else benchLater(!['deg'].includes(p.k));});
+    B[p.k]=p.snap?Math.round(v*p.snap)/p.snap:+v;bSync();if(p.k==='z')vBench.redraw();else if(p.k==='nu'||p.k==='die'){bFill();benchDraw();}else benchLater(!['deg'].includes(p.k));});
   $('bRec').innerHTML=RECIPES.map(r=>`<button class="btn" data-rec="${r[0]}">${r[1]}</button>`).join('');$('bOps').innerHTML=OPS.map(o=>`<button class="btn" data-op="${o[0]}">${o[1]}</button>`).join('');
   $('bRec').addEventListener('click',e=>{const id=e.target.dataset.rec;if(id)bRecipe(id);});
-  $('bOps').addEventListener('click',async e=>{const id=e.target.dataset.op,op=OPS.find(o=>o[0]===id);if(!op||bOps.busy)return;bOps.busy=true;bRecBtn('');bOp='Working…';$('bStory').textContent=bOp;try{bOp=await op[2]();}catch(err){bOp='That did not finish: '+err.message;}bOps.busy=false;$('bStory').textContent=bOp;if(id==='gap'){bFill();benchDraw();}else benchLater(id!=='twist');});
+  $('bOps').addEventListener('click',async e=>{const id=e.target.dataset.op,op=OPS.find(o=>o[0]===id);if(!op||bOps.busy)return;bOps.busy=true;bRecBtn('');bOp='Working…';$('bStory').textContent=bOp;try{bOp=await op[2]();}catch(err){bOp='That did not finish: '+err.message;}bOps.busy=false;$('bStory').textContent=bOp;if(id==='wave')return;if(id==='gap'){bFill();benchDraw();}else benchLater(id!=='twist');});
   $('bSend').addEventListener('click',()=>{const ms=[3,4,5,6,7],m=ms.reduce((a,b)=>Math.abs(thetaOf(b)-B.deg)<Math.abs(thetaOf(a)-B.deg)?b:a);for(const k in PS)if(!['aA','teV','mmax','tiles','vz','bx','t','tp','gamma','d','relax','vs','lam','corr','lb'].includes(k))P[k]=PS[k].v;
     P.m=m;P.nseg=8;P.nr=5;P.d=+(P.d*(1-B.sq/100)).toFixed(2);const w=.32*P.t;wantE=-P.t;view={mode:'custom',lo:-P.t-w,hi:-P.t+w};setViewBtns();syncControls();setPresetBtn('');$('story').textContent=`Kagome graphene at ${thetaOf(m).toFixed(2)}°, the nearest angle where both lattices repeat, solved atom by atom around the Dirac energy −t. Stretch, hBN and gating stay behind on the bench. The full lattice is flattest near 4.4° (m = 7), a little below where the bench puts it.`;recompute();document.querySelector('.lead').scrollIntoView({behavior:'smooth'});});
+  $('wGo').addEventListener('click',()=>waveRun());$('wFine').addEventListener('click',()=>waveRun(true));$('wTab').addEventListener('click',e=>{const f=e.target.dataset.fam;if(f){WV.pick={fam:f};waveDraw();}});
   bSync();
 }
 const bOps={busy:false};
 function bRecBtn(id){document.querySelectorAll('[data-rec]').forEach(b=>b.classList.toggle('on',b.dataset.rec===id));if(!id)$('bStory').textContent='Your own settings.';}
-function bRecipe(id){const r=RECIPES.find(x=>x[0]===id);if(!r)return;bOp='';bSetAll({...BP0,z:B.z,...r[2]});bRecBtn(id);$('bStory').textContent=r[3];benchLater(true);}
+function bRecipe(id){const r=RECIPES.find(x=>x[0]===id);if(!r)return;bOp='';bSetAll({...BP0,z:B.z,...r[2]});bRecBtn(id);$('bStory').textContent=r[3];benchLater(true);if(r[4])waveRun();}
 /* ---- pictures */
 const vBench=scene('gBen','oBen',{yaw:0,pitch:1.05,zoom:1.1},(S,x,W,H)=>{
   if(!bR){x.fillText('solving…',12,22);return;}
@@ -1265,6 +1392,21 @@ const vBench=scene('gBen','oBen',{yaw:0,pitch:1.05,zoom:1.1},(S,x,W,H)=>{
   S.view(W,H,Rm*1.22);S.R.spheres(S.sp);
   const nm=niceStep(Rm/10*.8),px=nm*10*S.pr(0,0,0)[2];x.fillStyle=C.ink;x.fillRect(12,H-34,px,2);x.fillText(nm+' nm',12,H-40);
   $('hBen').textContent=`${S.sp.n.toLocaleString('en')} atoms · ${B.z===1?'heights to scale':'heights ×'+B.z}${bRho?` · electrons ${bRho.peak.toFixed(1)}× denser at the brightest spot`:''}`;
+});
+/* the flat-band electrons as a landscape: height and colour are electrons per area, peaks sit on the AA spots */
+const vWave=scene('gWav','oWav',{yaw:-.35,pitch:.62,zoom:.95},(S,x,W,H)=>{
+  const d=wShown();$('hWav').hidden=!d;if(!d){x.fillText(WV&&WV.busy?'solving…':'Press “Let the electrons settle”.',12,22);return;}
+  const {v,x:o}=d,{L1,L2,A}=v.real,Lm=Math.sqrt(A*2/SQ3),nk=v.nk,key=[v.ms,o.fam,o.id,C.stage,C.hot].join();
+  if(S.key!==key){S.key=key;const ms=S.ms||(S.ms=new gl3d.Mesh()),tb=S.tb||(S.tb=new gl3d.Tubes());ms.clear();tb.clear();
+    const R=2.75,st=.085,n=Math.ceil(R/st*1.2),P=new Map(),big=o.r.n.filter(q=>Math.hypot(q[2],q[3])>1e-4),D=L1[0]*L2[1]-L1[1]*L2[0];let mx=0;
+    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const X=(i+j/2)*st,Y=j*SQ3/2*st;if(X*X+Y*Y>R*R)continue;const a=X*Lm,b=Y*Lm,z=BP.density(big,nk,(a*L2[1]-b*L2[0])/D,(b*L1[0]-a*L1[1])/D);mx=Math.max(mx,z);P.set(i+','+j,[X,Y,z]);}
+    const hg=1.25/mx,c0=mix(unit(C.l0),unit(C.stage),.35),c1=unit(C.hot),at=(i,j)=>P.get(i+','+j),col=z=>mix(c0,c1,clamp(z/mx,0,1)),put=(i,j)=>{const p=at(i,j),g=(a,b)=>{const q=at(a,b);return q?q[2]:p[2];},dx=(g(i+1,j)-g(i-1,j))*hg/(2*st),dy=((g(i,j+1)-g(i,j-1))*hg/st/2-dx/2)*2/SQ3,l=Math.hypot(dx,dy,1);ms.v(p[0],p[1],p[2]*hg,col(p[2]),1,-dx/l,-dy/l,1/l);};
+    for(const k of P.keys()){const [i,j]=k.split(',').map(Number);if(at(i+1,j)&&at(i,j+1)){put(i,j);put(i+1,j);put(i,j+1);}if(at(i-1,j)&&at(i,j-1)){put(i,j);put(i-1,j);put(i,j-1);}}
+    const N=o.w>=.005&&(NEW[o.id]||NEW[o.fam])||[[1,0],[0,1]],V=N.map(([a,b])=>[(a*L1[0]+b*L2[0])/Lm,(a*L1[1]+b*L2[1])/Lm]);let O=[0,0],best=-1;for(let a=0;a<nk;a++)for(let b=0;b<nk;b++){const z=BP.density(big,nk,a,b),X=(a*L1[0]+b*L2[0])/Lm,Y=(a*L1[1]+b*L2[1])/Lm;if(z>best+1e-6){best=z;O=[a,b];}}
+    let near=null;for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){const X=((O[0]+a*N[0][0]+b*N[1][0])*L1[0]+(O[1]+a*N[0][1]+b*N[1][1])*L2[0])/Lm,Y=((O[0]+a*N[0][0]+b*N[1][0])*L1[1]+(O[1]+a*N[0][1]+b*N[1][1])*L2[1])/Lm,r=Math.hypot(X+(V[0][0]+V[1][0])/2,Y+(V[0][1]+V[1][1])/2);if(!near||r<near[0])near=[r,X,Y];}
+    const z=1.31,c=[[0,0],V[0],[V[0][0]+V[1][0],V[0][1]+V[1][1]],V[1]].map(p=>[p[0]+near[1],p[1]+near[2]]),ink=unit(C.ink);c.forEach((p,i)=>{const q=c[(i+1)%4];tb.add(p[0],p[1],z,q[0],q[1],z,.018,.018,ink);tb.add(p[0],p[1],0,p[0],p[1],z,.007,.007,ink);});
+    S.say=`${o.w>=.005?`outline: the new cell, ${Math.abs(N[0][0]*N[1][1]-N[0][1]*N[1][0])} moiré cells`:'outline: one moiré cell, unchanged'} · electrons per cell ${o.lo===undefined||o.hi-o.lo<.005?(4+(o.r.n[0][2]-4)).toFixed(2)+' everywhere':o.lo.toFixed(2)+' to '+o.hi.toFixed(2)}`;}
+  S.view(W,H,2.75,[0,0,.35]);S.R.mesh(S.ms);S.R.tubes(S.tb);$('hWav').textContent=S.say;
 });
 const cBB=$('cBen'),cBD=$('cBenD'),cBG=$('cBenG'),cBS=$('cBenS');let bGm=null,bSm=null;
 function bAxis(x,w,h,pl,pr,pt,pb,lo,hi,lab){const Y=e=>pt+(hi-e)/(hi-lo)*(h-pt-pb);x.font='10px '+mono();x.textAlign='right';x.strokeStyle=C.soft;x.fillStyle=C.muted;x.lineWidth=1;const s=niceStep((hi-lo)/6);for(let v=Math.ceil(lo/s)*s;v<=hi+1e-12;v+=s){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(w-pr,Y(v));x.stroke();x.fillText((+v.toPrecision(6)).toString().replace('-','−'),pl-5,Y(v)+3);}
@@ -1302,17 +1444,18 @@ function drawBSweep(){
   for(const [k,c,d] of [['sep',C.win,[]],['W',C.flat,[5,3]]]){x.strokeStyle=c;x.lineWidth=1.8;x.setLineDash(d);x.beginPath();bSw.forEach((r,i)=>i?x.lineTo(X(r.t),Y(r[k]*1e3)):x.moveTo(X(r.t),Y(r[k]*1e3)));x.stroke();}x.setLineDash([4,3]);
   if(B.deg>=a&&B.deg<=b){x.strokeStyle=C.ink;x.lineWidth=1;x.beginPath();x.moveTo(X(B.deg),pt);x.lineTo(X(B.deg),h-pb);x.stroke();}x.setLineDash([]);
 }
-cBG.addEventListener('click',e=>{if(!bGm)return;const u=(e.clientX-cBG.getBoundingClientRect().left-bGm.pl)/(bGm.w-bGm.pl-bGm.pr)*8-4,n=Math.abs(u-Math.round(u))<.15?Math.round(u):Math.round(u*20)/20;bRecBtn('');bSetAll({nu:clamp(n,-4,4)});bFill();benchDraw();});
+cBG.addEventListener('click',e=>{if(!bGm)return;const u=(e.clientX-cBG.getBoundingClientRect().left-bGm.pl)/(bGm.w-bGm.pl-bGm.pr)*8-4,n=Math.abs(u-Math.round(u))<.15?Math.round(u):Math.round(u*12)/12;bRecBtn('');bSetAll({nu:clamp(n,-4,4)});bFill();benchDraw();});
 cBS.addEventListener('click',e=>{if(!bSm)return;const u=(e.clientX-cBS.getBoundingClientRect().left-bSm.pl)/(bSm.w-bSm.pl-bSm.pr);bRecBtn('');bSetAll({deg:+(bSm.a+clamp(u,0,1)*(bSm.b-bSm.a)).toFixed(2)});benchLater(false);});
 function benchDraw(){
   if(!$('bState'))return;$('bState').textContent=bErr?'error: '+bErr:bR?`moiré period ${(bR.L/10).toFixed(1)} nm · repulsion U = ${bR.U?mevF(bR.U*1e3)+' meV':'off'}`:'solving…';
-  vBench.redraw();drawBBands();drawBGate();drawBSweep();if(!bR)return;
+  vBench.redraw();drawBBands();drawBGate();drawBSweep();waveDraw();if(!bR)return;
   const r=bR,R=r.R,rows=[],row=(ok,l,v,m)=>rows.push(`<tr><td class="${ok===null?'q':ok?'c':'no'}">${ok===null?'–':ok?'yes':'no'}</td><td>${l}</td><td class="v">${v}</td><td class="w">${m}</td></tr>`),E=v=>mevF(v*1e3)+' meV',sep=r.v.sep,merged=sep<.05*r.kin;
   row(merged,'Van Hove peaks merged',E(sep)+' apart',merged?'closer than 5% of the energy the twist sets':'still two separate peaks');
   row(r.U?R.W<r.U:null,'Bands flat enough for repulsion to win',`${E(R.W)} wide`,r.U?`against U = ${E(r.U)}`:'repulsion is switched off');
   row(R.up>0&&R.dn>0,'Flat bands cut off from the rest',R.up>0&&R.dn>0?E(Math.min(R.up,R.dn))+' gap':'overlap',B.nL>2?'extra sheets always bring an ordinary cone through the middle':'gap to the next bands');
   row(r.st.gap>5e-5,'Gap at the Fermi level',r.st.gap>5e-5?E(r.st.gap):'none',r.st.gap>5e-5?(Math.abs(B.nu)<.01&&r.fl.length===1?'from the substrate, not from repulsion':'mean field, so an upper guide; transport finds gaps nearer 1 meV'):'a metal, or bands that touch, at this filling');
   const c=bChern&&bChern.C.map(v=>Math.round(v)),bad=bChern&&Math.max(...bChern.worst)>.5,sg=v=>v===0?'0':(v>0?'+':'−')+Math.abs(v);row(c?!bad&&c.some(v=>v):R.gap>2e-4&&R.up>0&&R.dn>0?null:false,'Topological flat bands',c?`Chern ${sg(c[0])}, ${sg(c[1])}${bad?' ?':''}`:'–',c?(bad?'too sharp for this mesh to trust':'in one valley; the other valley has the opposite signs'):'needs a gap on both sides of each flat band. Try hBN');
+  const wv=WV&&WV.v&&!wStale()&&!WV.busy?WV.fine||WV.v:null,ws=wv&&wv.state;row(ws==='wave'?true:ws==='none'?false:null,'Charge density wave',!wv?'not solved yet':ws==='wave'?wv.W.w.toFixed(2)+' electrons':ws==='close'?'too close':'none',!wv?'press “Look for a charge wave”':ws==='wave'?`wins by ${meV2(wv.by)} meV per cell in the panel below`:ws==='close'?'within 0.05 meV per cell of a state without one':'another order has lower energy, see the panel below');
   row(null,'Superconducting','not computed','nobody has an agreed theory. Experiments find it by gating slightly away from ±2');
   $('bProp').innerHTML=`<thead><tr><th></th><th>property</th><th>now</th><th></th></tr></thead><tbody>${rows.join('')}</tbody>`;
   $('bChip').innerHTML=`<span class="chip">Dirac speed <b>${r.vr<.01?'under 1':(100*r.vr).toFixed(0)}%</b> of one sheet</span><span class="chip">tunnelling <b>${mevF(r.q.w0*1e3)} / ${mevF(r.q.w1*1e3)} meV</b> AA / AB</span><span class="chip">one electron per cell <b>${(1e4/r.real.A).toFixed(2)}×10¹² cm⁻²</b></span>`;

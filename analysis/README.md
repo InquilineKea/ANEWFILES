@@ -10,6 +10,7 @@ further down reproduces.
 |---|---|---|
 | `check_moire_physics.py` | moiré page: bands, relaxation, Chern numbers, mean field, ARPES and STM, each against a separate method | bands 2e-14 t over 12 solves; relaxed positions to 1e-5 a; Chern numbers equal a 40×40 mesh and the Kubo total; Mielke's moment to 5e-9; mean-field energy 3e-12 from a different start |
 | `check_magic_bench.py` | moiré page's magic-angle bench: strain, extra sheets, hBN, gating, kagome Dirac cones, each against a separate method | energies 5e-15 eV; Dirac shift under stretch to 0.2% of tight binding; 3 and 4 sheets match the √2 and golden-ratio rule; Chern ±1 equals Kubo; gating equals brute force |
+| `check_charge_wave.py` | moiré page's charge density wave solve, against one density matrix of all 36 momenta that allows any pattern | energies to 3e-5 meV, wave to 1e-5 electrons, density at the AA spots to 1e-4; random starts reach the same √3 × √3 wave and never beat it |
 | `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `material_inputs.py` | lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (`stack_spins.c`) | bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured |
@@ -99,5 +100,21 @@ loses a state wherever it crosses another. Followed by its shape, the AA state s
   0.299, 0.150, 0.057, 0.010 and 0.020 t at 7.34, 6.01, 5.09, 4.41 and 3.89°, so the flattest allowed angle is 4.41°. Read
   the bench as good to about a degree for kagome.
 - Gaps from gating are mean field, about 20 meV at the graphene magic angle with ε = 10. Transport gaps are far smaller.
-- Not modelled: superconductivity, which order sits inside a gapped state (charge density wave, magnetic, valley), and
-  relaxation under strain. The squeeze law (e per 0.41 Å) comes from the usual two-centre graphene hopping form.
+- Not modelled: superconductivity, and relaxation under strain. The squeeze law (e per 0.41 Å) comes from the usual two-centre graphene hopping form.
+
+## Charge density wave: what the solve finds
+
+Hartree–Fock in the two flat bands with all four spin and valley copies, gates 20 nm away, ε = 10, densities counted from half
+filling. Energies are per moiré cell, against the best state without a wave.
+
+| setting | result |
+|---|---|
+| 1.08° on hBN (15 meV), ν = −3⅔ | √3 × √3 wave wins by 0.76 meV on 6×6 momenta, 0.61 on 12×12; gap 8.9 and 9.2 meV; 0.78 electrons in one cell of three, 0.11 in the others |
+| the same at ε = 20, 40 | wins by 0.31, 0.10 meV |
+| the same stretched 0.1, 0.2, 0.3% | wins by 0.28, 0.09, 0.01 meV: a tie at 0.3% |
+| the same without hBN | wins by 0.25 to 0.33 meV; the gap shows only on 12×12 |
+| 1.16°, ν = 0 | no wave. Valley-mixed order wins by 1.1 meV on 6×6, 0.94 on 12×12, with a gap of 29 meV and even charge |
+| 1.08°, ν = −2 | no wave; every wave put in by hand melts |
+
+Limits: mean field overrates order and cannot describe fractional Chern insulators, the main rival at thirds on hBN. Only waves of
+2, 3 and 4 cells are tried. Remote bands are frozen. A gap from a momentum grid is an upper limit.
