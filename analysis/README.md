@@ -11,10 +11,11 @@ further down reproduces.
 | `check_moire_physics.py` | moiré page: bands, relaxation, Chern numbers, mean field, ARPES and STM, each against a separate method | bands 2e-14 t over 12 solves; relaxed positions to 1e-5 a; Chern numbers equal a 40×40 mesh and the Kubo total; Mielke's moment to 5e-9; mean-field energy 3e-12 from a different start |
 | `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
+| `material_inputs.py` | lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (`stack_spins.c`) | bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured |
 | `check_page_claims.py` | first model's physics claims under the new model | see below |
 | `check_buckling.py` | AA localisation when AA patches are spaced wider | not robust, see below |
 | `check_surface_states.py` | Fermi arcs vs a 700-cell slab; net edge modes vs C(kz) | 4e-14; 50 of 50 planes |
-| `check_monte_carlo.cjs` | page's Monte Carlo vs exact enumeration, all spin couplings on (10 sites) | within 0.5σ |
+| `check_monte_carlo.cjs` | page's Monte Carlo vs exact enumeration, all spin couplings on (10 sites) | within 1.3σ |
 | `exact_ising.py` | exact Ising curves (Kac–Ward) drawn on the page | kagome Tc 2.1433, residual entropy 0.5018 |
 | `validate_weyl_detector.py` | Weyl-node detector vs brute-force referee | 44/44 |
 
@@ -60,3 +61,15 @@ signal share the opposite overall sign (that of Fukui, Hatsugai and Suzuki 2005)
 
 Correction: an earlier moiré page said relaxation destroys the flat band on AA. That came from ranking bands by energy, which
 loses a state wherever it crosses another. Followed by its shape, the AA state survives with the old inputs (2e-6 t wide) and the new.
+
+## Lattice page: what the materials do and do not reproduce
+
+- Nothing was tuned to the ordering temperatures. FeSn is three times too high because the page's spins only point up or
+  down; the same couplings with freely turning spins give about 350 K.
+- The Co₃Sn₂S₂ spin waves miss two of the four measured energies by about 20%. Those couplings are the published fit.
+- The electron paper leaves the relative sign of its two spin–orbit terms unclear. Opposite signs in the page's convention
+  put the Weyl nodes 62 meV above the Fermi level (first-principles: 60); the other choice gives 22.
+- The page drops the spin-flip part of that coupling, which changes the Hall signal by under 1%.
+- The Hall signal comes out near 810 Ω⁻¹cm⁻¹ against 1130 measured.
+- HoAgGe has two published coupling sets that disagree strongly. The page uses the empirical one plus dipoles (9 K). The
+  first-principles set starts ordering at roughly twice the measured 11.6 K.
