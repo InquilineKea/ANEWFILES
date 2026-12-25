@@ -8,7 +8,8 @@ further down reproduces.
 
 | Script | What it checks | Last result |
 |---|---|---|
-| `check_moire_page.py` | page's band solver vs numpy; sixfold symmetry of the twist centre | 1.7e-14 over 18 solves; C6 holds to 1e-14 for the hexagon centre, broken at 3e-3 to 7e-3 for a site centre |
+| `check_moire_physics.py` | moiré page: bands, relaxation, Chern numbers, mean field, ARPES and STM, each against a separate method | bands 2e-14 t over 12 solves; relaxed positions to 1e-5 a; Chern numbers equal a 40×40 mesh and the Kubo total; Mielke's moment to 5e-9; mean-field energy 3e-12 from a different start |
+| `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `check_page_claims.py` | first model's physics claims under the new model | see below |
 | `check_buckling.py` | AA localisation when AA patches are spaced wider | not robust, see below |
 | `check_surface_states.py` | Fermi arcs vs a 700-cell slab; net edge modes vs C(kz) | 4e-14; 50 of 50 planes |
@@ -51,3 +52,7 @@ M4 plus M5 shift the interpretation. AA confinement survives flux, which destroy
 flat band, so the narrow states are not just compact localised states selected by stacking.
 Moiré-confined bound states in the AA potential fit better, together with the exponential
 width-vs-L_M trend.
+
+
+Sign convention: the moiré page uses C = ∫Ω/2π with Ω = ∇×i⟨u|∇u⟩. The lattice page's C(kz) strip, node charges and Hall
+signal share the opposite overall sign (that of Fukui, Hatsugai and Suzuki 2005). Only relative signs carry meaning there.

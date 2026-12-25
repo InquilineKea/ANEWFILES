@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Twisted Kagome Moiré Bands</title>
-<meta name="claude:search" content="Interactive 3D physics explorer for twisted kagome bilayers. Pick a commensurate twist angle and interlayer coupling; the page solves the full moiré unit cell and shows band surfaces over the Brillouin zone, where electrons sit on the two atomic layers, the density of states, a twist sweep, and live self-checks. A band-structure calculator in the browser.">
+<meta name="claude:search" content="Interactive 3D physics explorer for twisted kagome bilayers. Pick a commensurate twist angle and interlayer coupling; the page solves the full moiré unit cell and shows band surfaces over the Brillouin zone, where electrons sit on the two atomic layers, the density of states, relaxed atomic positions, spin-orbit Chern bands, mean-field magnetism, simulated ARPES and STM, a twist sweep, and live self-checks. A band-structure calculator in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +64,17 @@ canvas{display:block;width:100%}
 #cBands{height:420px;cursor:crosshair;touch-action:none}
 #cDos{height:420px}
 #cFlat,#cSweep{height:240px}
+#cArpes{height:330px}#cStm{height:330px;border-radius:6px}#cScf{height:150px}
+.lead{grid-column:1/-1;display:grid;gap:8px}
+.lead p{margin:0;font-size:13px;line-height:1.5;max-width:95ch}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.tbl th{font-weight:400;color:var(--muted);text-align:right;padding:2px 6px;border-bottom:1px solid var(--line)}
+.tbl td{font-family:var(--f-mono);text-align:right;padding:2px 6px;border-bottom:1px solid var(--soft)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tr[data-e]{cursor:pointer}.tbl tr[data-e]:hover td{background:var(--soft)}
+.tbl .c{color:var(--accent);font-weight:500}.tbl .q{color:var(--muted)}
+.scroll{overflow:auto;max-height:250px}
 .legend{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:11px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
@@ -127,15 +138,20 @@ canvas{display:block;width:100%}
   <aside class="controls" id="controls" aria-label="Model parameters"></aside>
 
   <main class="main">
+    <section class="lead" aria-label="Experiments to try">
+      <div class="presets" id="presets"></div>
+      <p id="story"></p>
+    </section>
     <section class="card">
       <h2>Where the electrons sit <small id="rInfo"></small>
         <span class="tools">
+          <select class="btn" id="floorSel" aria-label="Map under the atoms"><option value="stack">floor: stacking</option><option value="gap">floor: layer gap</option><option value="stm">floor: STM image</option></select>
           <select class="btn" id="layerSel" aria-label="Layer shown"><option value="both">both layers</option><option value="0">bottom layer</option><option value="1">top layer</option></select>
         </span>
       </h2>
       <div class="v3"><canvas id="gReal"></canvas><canvas id="oReal" aria-label="3D view of the two kagome layers. Sphere size is the electron weight on each site. Drag to orbit, scroll or pinch to zoom."></canvas><div class="hud" id="hReal"></div></div>
       <div class="chips" id="rChips"></div>
-      <p class="cap">Both atomic layers, with the electron weight of every state inside the energy window drawn as sphere size. The floor is the stacking map: warm where hexagons sit on hexagons (AA), cool at AB and BA.</p>
+      <p class="cap">Atoms at their relaxed positions. Sphere size is the electron weight of every state inside the energy window; arrows are the magnetic moments when repulsion is on. The stacking floor is warm where hexagons sit on hexagons (AA) and cool at AB and BA.</p>
     </section>
 
     <section class="card">
@@ -166,6 +182,31 @@ canvas{display:block;width:100%}
     </section>
 
     <section class="card">
+      <h2>What ARPES would see <small id="aInfo"></small></h2>
+      <canvas id="cArpes" aria-label="Simulated photoemission intensity against momentum and energy. Click to choose an energy."></canvas>
+      <p class="cap">Photoemission brightness along the top sheet's own large zone, out to the next zone centre Γ′. Dotted: that sheet alone. The flat band is dark at Γ and bright further out, because light emitted from the three sublattices cancels there. Click to choose an energy.</p>
+    </section>
+
+    <section class="card">
+      <h2>What STM would see <small id="tInfo"></small></h2>
+      <canvas id="cStm" aria-label="Simulated scanning tunnelling image of the chosen states"></canvas>
+      <p class="cap">Brightness of the chosen states a fixed height above the top layer, with interference between atoms included. One momentum only, set under 3D views; a real image averages over all of them.</p>
+    </section>
+
+    <section class="card">
+      <h2>Topology <small id="cInfo2"></small><span class="tools"><button class="btn" id="runChern">Compute</button></span></h2>
+      <div id="chern"></div>
+      <p class="cap" id="chCap"></p>
+    </section>
+
+    <section class="card">
+      <h2>Magnetism <small id="mInfo"></small></h2>
+      <canvas id="cScf" aria-label="Convergence of the self-consistent field"></canvas>
+      <div id="mag"></div>
+      <p class="cap" id="mCap"></p>
+    </section>
+
+    <section class="card">
       <h2>Self-checks <small id="cInfo"></small></h2>
       <div class="chk" id="chk"></div>
       <p class="cap">Run on every solve, with your current settings. The folding check compares the big matrix, with the layers uncoupled, against the textbook single-layer formula folded into the moiré zone.</p>
@@ -185,7 +226,7 @@ canvas{display:block;width:100%}
         <canvas id="cSweep" aria-label="Width of the top-band manifold against twist angle"></canvas>
         <div style="display:grid;gap:8px;align-content:start">
           <dl class="kv" id="sKV"></dl>
-          <p class="cap">Five moiré momenta per angle (Γ, K, M and two generic points). That gives lower bounds on widths and can overcount gaps, so use it to choose an angle, then read the exact numbers above.</p>
+          <p class="cap">Ten moiré momenta per angle, spin up, without repulsion. That gives lower bounds on widths and can overcount gaps, so use it to choose an angle, then read the finer numbers above. Relaxation is solved afresh at every angle.</p>
         </div>
       </div>
     </section>
@@ -198,10 +239,14 @@ canvas{display:block;width:100%}
           <li>First twisted-kagome flat bands: <a href="https://arxiv.org/abs/1907.07652">Crasto de Lima, Miwa &amp; Suárez Morell, PRB 100, 155421</a>.</li>
           <li>Flat band splitting into gapped sub-bands, at 30°: <a href="https://doi.org/10.1103/kvr3-phyd">PRB 113, 165423</a>.</li>
           <li>Why the single-layer band is flat and touches its neighbour: <a href="https://arxiv.org/abs/0803.3628">Bergman, Wu &amp; Balents, PRB 78, 125104</a>.</li>
-          <li>Spacing largest at AA, smallest at AB, as computed for twisted graphene: <a href="https://arxiv.org/abs/1805.06819">Koshino et al., 2018</a>. Its size in a kagome bilayer is not known here, so it starts at zero.</li>
+          <li>In-plane relaxation, elasticity against stacking energy: <a href="https://arxiv.org/abs/1706.03908">Nam &amp; Koshino, 2017</a>.</li>
+          <li>Kagome flat band with spin–orbit hopping, Chern numbers ±1: <a href="https://arxiv.org/abs/1012.2930">arXiv 1012.2930</a>.</li>
+          <li>A half-filled kagome flat band is ferromagnetic for any repulsion: Mielke's theorem, as stated in <a href="https://arxiv.org/abs/cond-mat/0209423">Tanaka &amp; Ueda</a> and <a href="https://arxiv.org/abs/cond-mat/9512169">Tasaki's review</a>.</li>
+          <li>Spacing largest at AA, smallest at AB, as computed for twisted graphene: <a href="https://arxiv.org/abs/1805.06819">Koshino et al., 2018</a>. The default 0.047 a is the graphene-like 0.25 Å on a 5.3 Å lattice. No measured value for a twisted kagome bilayer is used here.</li>
         </ul>
-        <p class="cap"><b>Most fragile result:</b> the flattest band sitting on AA patches assumes rigid, evenly spaced layers. Extra spacing at AA lowers those states into the rest of the manifold, and other bands then become the flattest. Try the slider.</p>
-        <p class="cap"><b>Left out:</b> several orbitals per atom, spin–orbit coupling, electron–electron repulsion, and in-plane relaxation of the atoms. Real kagome metals have all four, so read the results as what geometry and hopping alone can do. Energies are in units of t; the Å and eV sliders only convert the read-outs.</p>
+        <p class="cap"><b>Computed, not assumed:</b> band structure, relaxed positions given the stiffnesses, Chern numbers, mean-field moments, photoemission and tunnelling images.</p>
+        <p class="cap"><b>Assumed:</b> one orbital per atom, the hopping law, graphene-like stacking energy, spacing difference and bending length, and a hopping that falls by e for a third of strain. No twisted kagome bilayer has been measured well enough to fix them.</p>
+        <p class="cap"><b>Left out:</b> several orbitals per atom, correlations beyond mean field, canted moments, repulsion between different atoms, and disorder. Mean field overstates magnetism, so read its moments as an upper guide. Energies are in units of t; the Å and eV sliders only convert the read-outs.</p>
       </div>
     </section>
   </main>
@@ -211,109 +256,134 @@ canvas{display:block;width:100%}
 <script>
 "use strict";
 /* =================================================================== solver core (runs inside each Web Worker) */
+/*<core>*/
 function solverCore(self){
-  const SQ3=Math.sqrt(3);
-  function tred2(a,n,d,e,vec){
-    for(let i=n-1;i>0;i--){const l=i-1;let h=0,scale=0;const ri=i*n;
-      if(l>0){for(let k=0;k<=l;k++)scale+=Math.abs(a[ri+k]);
-        if(scale===0)e[i]=a[ri+l];
-        else{for(let k=0;k<=l;k++){a[ri+k]/=scale;h+=a[ri+k]*a[ri+k];}
-          let f=a[ri+l];let g=f>=0?-Math.sqrt(h):Math.sqrt(h);e[i]=scale*g;h-=f*g;a[ri+l]=f-g;f=0;
-          for(let j=0;j<=l;j++){const rj=j*n;if(vec)a[rj+i]=a[ri+j]/h;g=0;
-            for(let k=0;k<=j;k++)g+=a[rj+k]*a[ri+k];
-            for(let k=j+1;k<=l;k++)g+=a[k*n+j]*a[ri+k];
-            e[j]=g/h;f+=e[j]*a[ri+j];}
-          const hh=f/(h+h);
-          for(let j=0;j<=l;j++){const rj=j*n;f=a[ri+j];e[j]=g=e[j]-hh*f;for(let k=0;k<=j;k++)a[rj+k]-=(f*e[k]+g*a[ri+k]);}
-        }
-      }else e[i]=a[ri+l];
-      d[i]=h;}
-    if(vec)d[0]=0;e[0]=0;
-    for(let i=0;i<n;i++){const ri=i*n;
-      if(vec){if(d[i]!==0){for(let j=0;j<i;j++){let g=0;for(let k=0;k<i;k++)g+=a[ri+k]*a[k*n+j];for(let k=0;k<i;k++)a[k*n+j]-=g*a[k*n+i];}}
-        d[i]=a[ri+i];a[ri+i]=1;for(let j=0;j<i;j++){a[j*n+i]=0;a[ri+j]=0;}}
-      else d[i]=a[ri+i];}
-  }
-  function tqli(d,e,n,z){
-    for(let i=1;i<n;i++)e[i-1]=e[i];e[n-1]=0;
-    for(let l=0;l<n;l++){let iter=0,m;
-      do{for(m=l;m<n-1;m++){const dd=Math.abs(d[m])+Math.abs(d[m+1]);if(Math.abs(e[m])<=1e-15*dd)break;}
-        if(m!==l){if(iter++===60)break;
-          let g=(d[l+1]-d[l])/(2*e[l]),r=Math.hypot(g,1);g=d[m]-d[l]+e[l]/(g+(g>=0?r:-r));
-          let s=1,c=1,p=0,i;
-          for(i=m-1;i>=l;i--){let f=s*e[i];const b=c*e[i];e[i+1]=(r=Math.hypot(f,g));
-            if(r===0){d[i+1]-=p;e[m]=0;break;}
+  const SQ3=Math.sqrt(3),TAU=2*Math.PI;
+  /* Complex Hermitian eigenproblem: Householder reduction to a real tridiagonal matrix, implicit QL, back-transformation.
+     R, I: row-major n×n, only the lower triangle is read, and both are overwritten. Vectors come back as rows b0..b1-1. */
+  function heev(n,R,I,b0,b1){
+    const d=new Float64Array(n),e=new Float64Array(n),beta=new Float64Array(n),VR=[],VI=[],cr=new Float64Array(n),ci=new Float64Array(n);
+    const pr=new Float64Array(n),pi=new Float64Array(n);
+    for(let k=0;k<n-1;k++){
+      d[k]=R[k*n+k];const L=n-k-1,vr=new Float64Array(n),vi=new Float64Array(n);let s=0;
+      for(let i=k+1;i<n;i++){vr[i]=R[i*n+k];vi[i]=I[i*n+k];if(i>k+1)s+=vr[i]*vr[i]+vi[i]*vi[i];}
+      const x0r=vr[k+1],x0i=vi[k+1],a0=Math.hypot(x0r,x0i),nx=Math.sqrt(s+a0*a0),ur=a0>0?x0r/a0:1,ui=a0>0?x0i/a0:0;
+      VR.push(vr);VI.push(vi);
+      if(s<=1e-300||L<2){e[k]=a0;cr[k]=ur;ci[k]=ui;continue;}
+      cr[k]=-ur;ci[k]=-ui;e[k]=nx;vr[k+1]=x0r+ur*nx;vi[k+1]=x0i+ui*nx;
+      const vv=s+vr[k+1]**2+vi[k+1]**2,b=2/vv;beta[k]=b;
+      for(let i=k+1;i<n;i++)pr[i]=pi[i]=0;
+      for(let i=k+1;i<n;i++){const ri=i*n,xr=vr[i],xi=vi[i];let sr=R[ri+i]*xr,si=R[ri+i]*xi;
+        for(let j=k+1;j<i;j++){const ar=R[ri+j],ai=I[ri+j],yr=vr[j],yi=vi[j];sr+=ar*yr-ai*yi;si+=ar*yi+ai*yr;pr[j]+=ar*xr+ai*xi;pi[j]+=ar*xi-ai*xr;}
+        pr[i]+=sr;pi[i]+=si;}
+      let K=0;for(let i=k+1;i<n;i++){pr[i]*=b;pi[i]*=b;K+=vr[i]*pr[i]+vi[i]*pi[i];}K*=b/2;
+      for(let i=k+1;i<n;i++){pr[i]-=K*vr[i];pi[i]-=K*vi[i];}
+      for(let i=k+1;i<n;i++){const ri=i*n,ar=vr[i],ai=vi[i],br=pr[i],bi=pi[i];
+        for(let j=k+1;j<=i;j++){const cr_=pr[j],ci_=pi[j],dr=vr[j],di=vi[j];R[ri+j]-=ar*cr_+ai*ci_+br*dr+bi*di;I[ri+j]-=ai*cr_-ar*ci_+bi*dr-br*di;}}
+    }
+    d[n-1]=R[n*n-1];
+    const vec=b1>b0,Z=vec?new Float64Array(n*n):null;if(vec)for(let i=0;i<n;i++)Z[i*n+i]=1; // rows of Z are eigenvectors
+    for(let l=0;l<n;l++){let it=0,m;
+      do{for(m=l;m<n-1;m++){const dd=Math.abs(d[m])+Math.abs(d[m+1]);if(Math.abs(e[m])<=1e-16*dd+1e-300)break;}
+        if(m!==l){if(it++===80)throw new Error('eigenvalue iteration did not converge');
+          let g=(d[l+1]-d[l])/(2*e[l]),r=Math.hypot(g,1);g=d[m]-d[l]+e[l]/(g+(g>=0?r:-r));let s=1,c=1,p=0,i;
+          for(i=m-1;i>=l;i--){const f=s*e[i],b=c*e[i];e[i+1]=r=Math.hypot(f,g);if(r===0){d[i+1]-=p;e[m]=0;break;}
             s=f/r;c=g/r;g=d[i+1]-p;r=(d[i]-g)*s+2*c*b;d[i+1]=g+(p=s*r);g=c*r-b;
-            if(z){for(let k=0;k<n;k++){const rk=k*n;f=z[rk+i+1];z[rk+i+1]=s*z[rk+i]+c*f;z[rk+i]=c*z[rk+i]-s*f;}}}
-          if(r===0&&i>=l)continue;
-          d[l]-=p;e[l]=g;e[m]=0;}
+            if(vec){const A=i*n,B=A+n;for(let k=0;k<n;k++){const zb=Z[B+k],za=Z[A+k];Z[B+k]=s*za+c*zb;Z[A+k]=c*za-s*zb;}}}
+          if(r===0&&i>=l)continue;d[l]-=p;e[l]=g;e[m]=0;}
       }while(m!==l);}
+    const ord=Array.from(d.keys()).sort((a,b)=>d[a]-d[b]),ev=Float64Array.from(ord,i=>d[i]);if(!vec)return {ev};
+    // undo the subdiagonal phases, then the reflections
+    const fr=new Float64Array(n),fi=new Float64Array(n);fr[0]=1;for(let k=0;k<n-1;k++){fr[k+1]=cr[k]*fr[k]-ci[k]*fi[k];fi[k+1]=cr[k]*fi[k]+ci[k]*fr[k];}
+    const nb=b1-b0,xr=new Float64Array(nb*n),xi=new Float64Array(nb*n);
+    for(let q=0;q<nb;q++){const z=ord[b0+q]*n,o=q*n;for(let i=0;i<n;i++){xr[o+i]=Z[z+i]*fr[i];xi[o+i]=Z[z+i]*fi[i];}
+      for(let k=n-2;k>=0;k--){if(!beta[k])continue;const vr=VR[k],vi=VI[k];let sr=0,si=0;
+        for(let i=k+1;i<n;i++){const a=xr[o+i],b=xi[o+i];sr+=vr[i]*a+vi[i]*b;si+=vr[i]*b-vi[i]*a;}sr*=beta[k];si*=beta[k];
+        for(let i=k+1;i<n;i++){xr[o+i]-=vr[i]*sr-vi[i]*si;xi[o+i]-=vr[i]*si+vi[i]*sr;}}}
+    return {ev,xr,xi};
   }
-  /* Commensurate twisted bilayer. Lengths in units of the kagome lattice constant a.
-     Hopping: -t between in-plane nearest neighbours; between layers t⊥ exp(-γ (r - d)/d) in the full 3D
-     distance r (single-orbital form of Perkins et al., PRB 112, 235134). Layers turn by -θ/2 and +θ/2 about
-     a hexagon centre, which keeps the sixfold axis at every commensurate angle. */
+  /* Relaxed shape of the moiré cell. In plane: the relative displacement u minimises layer elasticity plus the stacking
+     energy V0 Σcos(G·δ), solved self-consistently in Fourier space (scheme of Nam & Koshino 2017). Out of plane: the gap
+     follows the local stacking, low-pass filtered by the layers' bending stiffness. */
+  function relax(p,S1,S2,dG,G0){
+    const n=24,H=5,det=S1[0]*S2[1]-S1[1]*S2[0],b1=[TAU*S2[1]/det,-TAU*S2[0]/det],b2=[-TAU*S1[1]/det,TAU*S1[0]/det],V0=p.vs/4.5; // energies in units of the shear modulus
+    const qs=[];for(let a=-H;a<=H;a++)for(let b=-H;b<=H;b++)if((a||b)&&Math.abs(a-b)<=H)qs.push([a*b1[0]+b*b2[0],a*b1[1]+b*b2[1]]);
+    const nq=qs.length,ng=n*n,X=new Float64Array(ng),Y=new Float64Array(ng);for(let i=0;i<n;i++)for(let j=0;j<n;j++){X[i*n+j]=(i*S1[0]+j*S2[0])/n;Y[i*n+j]=(i*S1[1]+j*S2[1])/n;}
+    const c=new Float64Array(nq*ng),s=new Float64Array(nq*ng);qs.forEach((q,k)=>{for(let g=0;g<ng;g++){const f=q[0]*X[g]+q[1]*Y[g];c[k*ng+g]=Math.cos(f);s[k*ng+g]=Math.sin(f);}});
+    const U=[0,1,2,3].map(()=>new Float64Array(nq)),ux=new Float64Array(ng),uy=new Float64Array(ng),lam=1/3;let res=0,it=0;
+    const cosD=(x,y,ax,ay)=>dG.reduce((t,v,j)=>t+Math.cos(v[0]*x+v[1]*y+v[2]+G0[j][0]*ax+G0[j][1]*ay),0);
+    if(p.vs>0)for(;it<400;it++){res=0;const fx=new Float64Array(ng),fy=new Float64Array(ng);
+      for(let g=0;g<ng;g++)for(let j=0;j<3;j++){const t=V0*Math.sin(dG[j][0]*X[g]+dG[j][1]*Y[g]+dG[j][2]+G0[j][0]*ux[g]+G0[j][1]*uy[g]);fx[g]+=t*G0[j][0];fy[g]+=t*G0[j][1];}
+      for(let k=0;k<nq;k++){let a=0,b=0,e=0,f=0;for(let g=0;g<ng;g++){const C=c[k*ng+g],Q=s[k*ng+g];a+=fx[g]*C;b+=fx[g]*Q;e+=fy[g]*C;f+=fy[g]*Q;}
+        const [x,y]=qs[k],K11=(lam+2)*x*x+y*y,K22=(lam+2)*y*y+x*x,K12=(lam+1)*x*y,D=(K11*K22-K12*K12)*ng/2; // u = 2 K⁻¹ F
+        const nw=[(K22*a-K12*e)/D,(K22*b-K12*f)/D,(K11*e-K12*a)/D,(K11*f-K12*b)/D];for(let r=0;r<4;r++){const dl=nw[r]-U[r][k];res=Math.max(res,Math.abs(dl));U[r][k]+=.5*dl;}}
+      ux.fill(0);uy.fill(0);for(let k=0;k<nq;k++)for(let g=0;g<ng;g++){const C=c[k*ng+g],Q=s[k*ng+g];ux[g]+=U[0][k]*C+U[1][k]*Q;uy[g]+=U[2][k]*C+U[3][k]*Q;}
+      if(res<1e-12)break;}
+    const h=new Float64Array(ng);let h0=0;for(let g=0;g<ng;g++){h[g]=p.corr*(cosD(X[g],Y[g],ux[g],uy[g])+1.5)/4.5;h0+=h[g]/ng;}
+    const hc=new Float64Array(nq),hs=new Float64Array(nq);for(let k=0;k<nq;k++){let a=0,b=0;for(let g=0;g<ng;g++){a+=h[g]*c[k*ng+g];b+=h[g]*s[k*ng+g];}const q2=qs[k][0]**2+qs[k][1]**2,w=1/(1+q2*q2*p.lb**4)/ng;hc[k]=a*w;hs[k]=b*w;}
+    const at=(x,y)=>{let a=0,b=0,z=p.d+h0;for(let k=0;k<nq;k++){const f=qs[k][0]*x+qs[k][1]*y,C=Math.cos(f),Q=Math.sin(f);a+=U[0][k]*C+U[1][k]*Q;b+=U[2][k]*C+U[3][k]*Q;z+=hc[k]*C+hs[k]*Q;}return [a,b,z];};
+    let um=0;for(let g=0;g<ng;g++)um=Math.max(um,Math.hypot(ux[g],uy[g]));
+    const o=at(0,0);return {at,umax:um,res,it,reg:(x,y)=>{const u=at(x,y);return cosD(x,y,u[0],u[1]);}};
+  }
+  /* Commensurate twisted bilayer. Lengths in units of the kagome lattice constant a. In plane: -t between nearest neighbours,
+     scaled by exp(-3 strain), plus spin-orbit ∓iλ along the anticlockwise direction. Between layers: t⊥ exp(-γ(r-d)/d) in the
+     full 3D distance r (single-orbital form of Perkins et al., PRB 112, 235134). Twist centre: a hexagon centre. */
   function build(p){
     const m=p.m,N=3*m*m+3*m+1,th=Math.acos((3*m*m+3*m+.5)/N);
     const rot=(v,a)=>[Math.cos(a)*v[0]-Math.sin(a)*v[1],Math.sin(a)*v[0]+Math.cos(a)*v[1]];
     const S1=rot([m+(m+1)/2,(m+1)*SQ3/2],-th/2),S2=rot(S1,Math.PI/3),det=S1[0]*S2[1]-S1[1]*S2[0];
     const frac=v=>[(v[0]*S2[1]-v[1]*S2[0])/det,(S1[0]*v[1]-S1[1]*v[0])/det];
     const r=.5*(1+p.breath),subs=[[0,0],[r,0],[r/2,r*SQ3/2]],ang=[-th/2,th/2],hex=[r/2+.5,(r+1)*SQ3/6];
-    const X=[],Y=[],Z=[],L=[],Q=[],R=Math.ceil(Math.hypot(S1[0],S1[1]))*2+3;
-    // stacking registry: +3 where hexagons coincide (AA), -1.5 at the AB and BA points
-    const b=[[2*Math.PI,-2*Math.PI/SQ3],[0,4*Math.PI/SQ3]];b.push([-b[0][0]-b[1][0],-b[0][1]-b[1][1]]);
+    const b=[[TAU,-TAU/SQ3],[0,2*TAU/SQ3]];b.push([-b[0][0]-b[1][0],-b[0][1]-b[1][1]]);
     const dG=b.map(v=>{const u=rot(v,ang[0]),w=rot(v,ang[1]);return [u[0]-w[0],u[1]-w[1],v[0]*p.sx+v[1]*p.sy];});
-    const reg=(x,y)=>dG.reduce((s,g)=>s+Math.cos(g[0]*x+g[1]*y+g[2]),0),gapZ=(x,y)=>p.d+p.corr*(reg(x,y)+1.5)/4.5;
+    const RX=relax(p.relax?p:{...p,vs:0,corr:0},S1,S2,dG,b),X0=[],Y0=[],L=[],Q=[],R=Math.ceil(Math.hypot(S1[0],S1[1]))*2+3;
     for(let l=0;l<2;l++){let cnt=0;
       for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){
         const o=rot([i+j/2-hex[0]+(l?p.sx:0),j*SQ3/2-hex[1]+(l?p.sy:0)],ang[l]),f=frac(o);
-        if(f[0]>=-1e-9&&f[0]<1-1e-9&&f[1]>=-1e-9&&f[1]<1-1e-9){cnt++;
-          for(let q=0;q<3;q++){const s=rot(subs[q],ang[l]),x=o[0]+s[0],y=o[1]+s[1];X.push(x);Y.push(y);Z.push((l?.5:-.5)*gapZ(x,y));L.push(l);Q.push(q);}}}
+        if(f[0]>=-1e-9&&f[0]<1-1e-9&&f[1]>=-1e-9&&f[1]<1-1e-9){cnt++;for(let q=0;q<3;q++){const s=rot(subs[q],ang[l]);X0.push(o[0]+s[0]);Y0.push(o[1]+s[1]);L.push(l);Q.push(q);}}}
       if(cnt!==N)throw new Error('supercell has '+cnt+' cells, expected '+N);}
-    const n=X.length,tu=p.t*(1-p.breath),td=p.t*(1+p.breath),ph=p.flux*Math.PI/180/3;
-    const bi=[],bj=[],br=[],bim=[],bx=[],by=[];let nInter=0;
-    const cyc=(a,b)=>(a===0&&b===1)||(a===1&&b===2)||(a===2&&b===0);
-    const r3max=p.d*(1+Math.log(1e4)/p.gamma),rc=Math.min(2,Math.sqrt(r3max*r3max-p.d*p.d)),sh=m<3?2:1; // keep hoppings above 1e-4 t⊥
+    const n=X0.length,X=[],Y=[],Z=[],reg=[];for(let i=0;i<n;i++){const u=RX.at(X0[i],Y0[i]),s=L[i]?.5:-.5;X.push(X0[i]+s*u[0]);Y.push(Y0[i]+s*u[1]);Z.push(s*u[2]);reg.push(RX.reg(X0[i],Y0[i]));}
+    const tu=p.t*(1-p.breath),td=p.t*(1+p.breath),ph=p.flux*Math.PI/180/3,bi=[],bj=[],br=[],bim=[],bso=[],bx=[],by=[];let nInter=0;
+    const cyc=(a,c)=>(a+1)%3===c,r3max=p.d*(1+Math.log(1e4)/p.gamma),rc=Math.min(2,Math.sqrt(r3max*r3max-p.d*p.d)),sh=m<3?2:1; // keep hoppings above 1e-4 t⊥
     for(let pass=0;pass<2;pass++)for(let i=0;i<n;i++)for(let j=0;j<n;j++){
       const same=L[i]===L[j];if(same!==(pass===0))continue;if(same&&!cyc(Q[i],Q[j]))continue;if(!same&&(L[i]!==0||p.tp===0))continue;
       for(let u=-sh;u<=sh;u++)for(let v=-sh;v<=sh;v++){
-        const dx=X[j]+u*S1[0]+v*S2[0]-X[i],dy=Y[j]+u*S1[1]+v*S2[1]-Y[i],rho=Math.hypot(dx,dy);
-        if(same){let amp;if(Math.abs(rho-r)<1e-6)amp=tu;else if(Math.abs(rho-(1-r))<1e-6)amp=td;else continue;
-          bi.push(i);bj.push(j);br.push(-amp*Math.cos(ph));bim.push(-amp*Math.sin(ph));bx.push(dx);by.push(dy);}
-        else if(rho<rc){const r3=Math.hypot(rho,Z[j]-Z[i]);bi.push(i);bj.push(j);br.push(p.tp*Math.exp(-p.gamma*(r3-p.d)/p.d));bim.push(0);bx.push(dx);by.push(dy);nInter++;}
+        const ox=u*S1[0]+v*S2[0],oy=u*S1[1]+v*S2[1],dx=X[j]+ox-X[i],dy=Y[j]+oy-Y[i],dz=Z[j]-Z[i];
+        if(same){const r0=Math.hypot(X0[j]+ox-X0[i],Y0[j]+oy-Y0[i]);let amp;if(Math.abs(r0-r)<1e-6)amp=tu;else if(Math.abs(r0-(1-r))<1e-6)amp=td;else continue;
+          amp*=Math.exp(-3*(Math.hypot(dx,dy,dz)/r0-1));bi.push(i);bj.push(j);br.push(-amp*Math.cos(ph));bim.push(-amp*Math.sin(ph));bso.push(-p.lso*amp);bx.push(dx);by.push(dy);}
+        else if(dx*dx+dy*dy<rc*rc){bi.push(i);bj.push(j);br.push(p.tp*Math.exp(-p.gamma*(Math.hypot(dx,dy,dz)-p.d)/p.d));bim.push(0);bso.push(0);bx.push(dx);by.push(dy);nInter++;}
       }}
-    return {m,N,th,n,S1,S2,X,Y,Z,L,Q,dG,nInter,rc,bi:Int32Array.from(bi),bj:Int32Array.from(bj),br:Float64Array.from(br),bim:Float64Array.from(bim),bx:Float64Array.from(bx),by:Float64Array.from(by)};
+    const F=a=>Float64Array.from(a);
+    return {m,N,th,n,S1,S2,X,Y,Z,X0,Y0,L,Q,dG,siteReg:reg,umax:RX.umax,rres:RX.res,zmin:2*Math.min(...Z.filter(z=>z>0)),zmax:2*Math.max(...Z),nInter,rc,bi:Int32Array.from(bi),bj:Int32Array.from(bj),br:F(br),bim:F(bim),bso:F(bso),bx:F(bx),by:F(by)};
   }
-  function hk(G,kx,ky,V){
-    const n=G.n,N2=2*n,A=new Float64Array(N2*N2);
-    for(let b=0;b<G.bi.length;b++){const i=G.bi[b],j=G.bj[b],ph=kx*G.bx[b]+ky*G.by[b],c=Math.cos(ph),s=Math.sin(ph);
-      const hr=G.br[b]*c-G.bim[b]*s,hi=G.br[b]*s+G.bim[b]*c;
-      A[j*N2+i]+=hr;A[(j+n)*N2+i+n]+=hr;A[(j+n)*N2+i]+=hi;A[j*N2+i+n]-=hi;
-      A[i*N2+j]+=hr;A[(i+n)*N2+j+n]+=hr;A[(i+n)*N2+j]-=hi;A[i*N2+j+n]+=hi;}
-    for(let i=0;i<n;i++){const v=G.L[i]?V/2:-V/2;A[i*N2+i]+=v;A[(i+n)*N2+i+n]+=v;}
-    return A;
+  /* Bloch matrix with phases from true positions, so the state at k is also the state at any k + G. spin = ±1; W = on-site mean field */
+  function hk(G,kx,ky,V,spin,W){
+    const n=G.n,R=new Float64Array(n*n),I=new Float64Array(n*n);
+    for(let b=0;b<G.bi.length;b++){const i=G.bi[b],j=G.bj[b],f=kx*G.bx[b]+ky*G.by[b],c=Math.cos(f),s=-Math.sin(f),a=G.br[b],q=G.bim[b]+spin*G.bso[b]; // ⟨j|H|i⟩ = (a+iq) e^{-ik·d}
+      const hr=a*c-q*s,hi=a*s+q*c;R[j*n+i]+=hr;I[j*n+i]+=hi;R[i*n+j]+=hr;I[i*n+j]-=hi;}
+    for(let i=0;i<n;i++)R[i*n+i]+=(G.L[i]?V/2:-V/2)+(W?W[i]:0);
+    return [R,I];
   }
   const cache=new Map();
-  function getG(p){const k=[p.m,p.t,p.breath,p.flux,p.tp,p.gamma,p.d,p.corr,p.sx,p.sy].join(',');let G=cache.get(k);
+  function getG(p){const k=['m','t','breath','flux','lso','tp','gamma','d','relax','vs','corr','lb','sx','sy'].map(q=>p[q]).join(',');let G=cache.get(k);
     if(!G){G=build(p);cache.set(k,G);if(cache.size>3)cache.delete(cache.keys().next().value);}return G;}
-  self.onmessage=ev=>{
-    const t=ev.data;
-    try{
-      const G=getG(t.p),n=G.n,N2=2*n,t0=performance.now();
-      if(t.cmd==='geom'){self.postMessage({type:'geom',gen:t.gen,job:t.job,g:Object.assign({},G,{nIntra:G.bi.length-G.nInter})});return;}
-      const A=hk(G,t.k[0],t.k[1],t.p.V),d=new Float64Array(N2),e=new Float64Array(N2),vec=t.cmd==='vecs';
-      let tr1=0,tr2=0;for(let i=0;i<n;i++)tr1+=A[i*N2+i];for(let q=0;q<N2*N2;q++)tr2+=A[q]*A[q];tr2/=2; // Tr H and Tr H², before solving
-      tred2(A,N2,d,e,vec);tqli(d,e,N2,vec?A:null);
-      const ord=Array.from(d.keys()).sort((a,b)=>d[a]-d[b]),ev2=new Float64Array(n);let s1=0,s2=0;
-      for(let j=0;j<n;j++){const x=(d[ord[2*j]]+d[ord[2*j+1]])/2;ev2[j]=x;s1+=x;s2+=x*x;}
-      const out={type:t.cmd,gen:t.gen,job:t.job,idx:t.idx,ev:ev2,ms:performance.now()-t0,sum:Math.max(Math.abs(s1-tr1)/n,Math.abs(s2-tr2)/tr2)};
-      if(vec){const w=new Float32Array(n*n);
-        for(let j=0;j<n;j++)for(const q of [ord[2*j],ord[2*j+1]])for(let i=0;i<n;i++){const a=A[i*N2+q],b=A[(i+n)*N2+q];w[j*n+i]+=(a*a+b*b)/2;}
-        out.w=w;}
-      self.postMessage(out);
-    }catch(err){self.postMessage({type:'error',gen:t.gen,job:t.job,msg:String(err&&err.message||err)});}
-  };
+  function run(t){
+    const G=getG(t.p),n=G.n;if(t.cmd==='geom')return {g:{...G,nIntra:G.bi.length-G.nInter}};
+    const t0=performance.now(),[R,I]=hk(G,t.k[0],t.k[1],t.p.V,t.s||1,t.W);let tr1=0,tr2=0;for(let i=0;i<n;i++)tr1+=R[i*n+i];for(let q=0;q<n*n;q++)tr2+=R[q]*R[q]+I[q]*I[q]; // Tr H and Tr H², before solving
+    const [b0,b1]=t.cmd==='evals'?[0,0]:t.cmd==='cvec'?t.b:[0,n],o=heev(n,R,I,b0,b1),ev=o.ev;let s1=0,s2=0;for(const x of ev){s1+=x;s2+=x*x;}
+    const out={ev,ms:performance.now()-t0,sum:Math.max(Math.abs(s1-tr1)/n,Math.abs(s2-tr2)/tr2)};
+    if(t.cmd==='dens'){const w=out.w=new Float32Array(n*n);for(let q=0;q<n*n;q++)w[q]=o.xr[q]**2+o.xi[q]**2;}
+    if(t.cmd==='vecs'||t.cmd==='cvec'){out.xr=Float32Array.from(o.xr);out.xi=Float32Array.from(o.xi);}
+    if(t.cmd==='arpes'){ // photoemission into a plane wave: |Σ_i a_i ψ_i|², with a_i falling off with depth below the top layer
+      const a=G.Z.map((z,i)=>G.L[i]?1:t.att),w=out.w=new Float32Array(n);for(let b=0;b<n;b++){let x=0,y=0;for(let i=0;i<n;i++){x+=a[i]*o.xr[b*n+i];y+=a[i]*o.xi[b*n+i];}w[b]=x*x+y*y;}}
+    return out;
+  }
+  if(self.test)self.test({heev,build,hk,run,relax});
+  self.onmessage=ev=>{const t=ev.data,base={cmd:t.cmd,gen:t.gen,job:t.job,idx:t.idx,s:t.s};
+    try{const o=run(t);self.postMessage({...base,...o},[o.w,o.xr,o.xi].filter(Boolean).map(a=>a.buffer));}
+    catch(err){self.postMessage({...base,cmd:'error',msg:String(err&&err.message||err)});}};
 }
+/*</core>*/
 
 /* =================================================================== helpers */
 const SQ3=Math.sqrt(3),TAU=2*Math.PI,D2R=Math.PI/180;
@@ -345,19 +415,32 @@ const SPEC=[
   {k:'t',l:'Hopping <i>t</i>',min:.2,max:2,step:.05,v:1,f:v=>v.toFixed(2)},
   {k:'breath',l:'Breathing <i>δ</i>',min:-.4,max:.4,step:.01,v:0,f:v=>v.toFixed(2),hint:'Up triangles grow by 1+δ and their hopping weakens by 1−δ. Fe₃Sn₂ has |δ| ≈ 0.03, monolayer Nb₃Cl₈ about 0.17.'},
   {k:'flux',l:'Flux per triangle <i>Φ</i>',min:0,max:360,step:1,v:0,f:v=>v+'°',hint:'Breaks time reversal, as spin chirality does in a kagome ferromagnet.'},
+  {k:'lso',l:'Spin–orbit <i>λ</i>',min:0,max:.4,step:.005,v:0,f:v=>v.toFixed(3)+' t',hint:'Spin-up electrons gain a phase going anticlockwise round a triangle, spin-down the opposite. Opens gaps and gives bands Chern numbers.'},
  ]},
  {sec:'Between the layers',note:'Hopping t⊥·exp(−γ(r−d)/d) in the true 3D distance r between two atoms.',ps:[
   {k:'tp',l:'Strength <i>t</i>⊥',min:-1,max:1,step:.001,v:.267,f:v=>v.toFixed(3)},
   {k:'gamma',l:'Decay <i>γ</i>',min:8,max:40,step:1,v:20,f:v=>v,hint:'Published value 20. Smaller means longer reach.'},
   {k:'d',l:'Layer spacing <i>d</i>',min:.5,max:1.4,step:.01,v:.9,f:v=>v.toFixed(2)+' a',hint:'Real stacks: FeSn 0.84 a, Co₃Sn₂S₂ 0.82 a, Nb₃Cl₈ about 0.9 a.'},
-  {k:'corr',l:'Extra spacing at AA',min:0,max:.2,step:.005,v:0,f:v=>v.toFixed(3)+' a',hint:'Buckles the layers. The size is an assumption, so it starts at zero, but it matters: 0.01 to 0.03 a can already move the flattest band off the AA patches.'},
   {k:'V',l:'Voltage between layers <i>V</i>',min:-1,max:1,step:.01,v:0,f:v=>v.toFixed(2)},
   {k:'sx',l:'Slide <i>x</i>',min:0,max:1,step:.05,v:0,f:v=>v.toFixed(2)+' a'},
   {k:'sy',l:'Slide <i>y</i>',min:0,max:1,step:.05,v:0,f:v=>v.toFixed(2)+' a',hint:'Sliding moves the twist centre off the hexagon, so the sixfold symmetry is lost.'},
  ]},
+ {sec:'Relaxation',note:'Atoms move until elastic stiffness balances the pull toward favourable stacking.',ps:[
+  {k:'relax',l:'Let the layers relax',type:'check',v:true},
+  {k:'vs',l:'AA energy cost ÷ shear stiffness',min:0,max:.03,step:.0005,v:.0015,f:v=>(v*1000).toFixed(1)+'×10⁻³',hint:'About 1.5×10⁻³ for graphene. Softer or stickier sheets sit higher.'},
+  {k:'corr',l:'Extra spacing wanted at AA',min:0,max:.2,step:.001,v:.047,f:v=>v.toFixed(3)+' a'},
+  {k:'lb',l:'Bending length',min:0,max:1.5,step:.01,v:.33,f:v=>v.toFixed(2)+' a',hint:'Stiffer sheets have a longer bending length, and cannot follow a short moiré pattern.'},
+ ]},
+ {sec:'Electron repulsion',note:'Hubbard U on every atom, solved self-consistently in mean field with moments up or down. The flat band sits at the top, so the filling is counted in holes.',ps:[
+  {k:'U',l:'Repulsion <i>U</i>',min:0,max:6,step:.05,v:0,f:v=>v===0?'off':v.toFixed(2)+' t'},
+  {k:'fill',l:'Filling',type:'select',v:'half',opts:[['half','half the top manifold'],['1','one hole per moiré cell'],['2','two holes per moiré cell'],['4','four holes per moiré cell']]},
+  {k:'seed',l:'Start from',type:'select',v:'auto',opts:[['auto','lowest of all three'],['fm','both layers up'],['afm','layers opposite'],['pm','no moments']]},
+  {k:'sv',l:'Spin shown',type:'select',v:'1',opts:[['1','up'],['-1','down']]},
+ ]},
  {sec:'Sampling',ps:[
   {k:'nseg',l:'Points per path segment',min:4,max:40,step:1,v:14,f:v=>v},
-  {k:'nr',l:'Zone mesh rings',min:3,max:14,step:1,v:7,f:v=>`${v} · ${3*v*(v+1)+1} k`,hint:'Used for the surfaces, density of states and widths. Symmetry cuts the solves by up to six.'},
+  {k:'nr',l:'Zone mesh rings',min:3,max:20,step:1,v:10,f:v=>`${v} · ${3*v*(v+1)+1} k`,hint:'Used for the surfaces, density of states and widths. Symmetry cuts the solves by up to six.'},
+  {k:'nC',l:'Chern mesh',min:6,max:30,step:1,v:12,f:v=>`${v}×${v}`,hint:'Raise it when a Chern number is marked uncertain.'},
   {k:'eta',l:'DOS broadening <i>η</i>',min:.001,max:.1,step:.001,v:.008,f:v=>v.toFixed(3),light:true},
   {k:'ghost',l:'Show uncoupled layers as grey bands',type:'check',v:true,light:true},
  ]},
@@ -366,7 +449,13 @@ const SPEC=[
   {k:'win',l:'Energy window',min:.0005,max:.2,step:.0005,v:.01,f:v=>'±'+v.toFixed(4),light:true},
   {k:'tiles',l:'Moiré cells shown',min:1,max:4,step:1,v:2,f:v=>`${v}×${v}`,light:true},
   {k:'vz',l:'Vertical stretch',min:1,max:8,step:.5,v:3,f:v=>v===1?'true scale':'×'+v,light:true},
+  {k:'bx',l:'Exaggerate buckling',min:1,max:20,step:1,v:6,f:v=>v===1?'true scale':'×'+v,light:true},
   {k:'nsurf',l:'Band surfaces shown',min:1,max:12,step:1,v:5,f:v=>v,light:true},
+ ]},
+ {sec:'Instruments',ps:[
+  {k:'dep',l:'ARPES signal from lower layer',min:0,max:1,step:.05,v:.45,f:v=>(100*v).toFixed(0)+'%',hint:'Amplitude. Photoelectrons from deeper atoms scatter before they escape.'},
+  {k:'res',l:'ARPES energy resolution',min:.01,max:.2,step:.005,v:.04,f:v=>v.toFixed(3)+' t',light:true},
+  {k:'tip',l:'STM tip height',min:.3,max:1.5,step:.05,v:.7,f:v=>v.toFixed(2)+' a',light:true},
  ]},
  {sec:'Units for read-outs',ps:[
   {k:'aA',l:'Lattice constant <i>a</i>',min:4,max:20,step:.05,v:5.3,f:v=>v.toFixed(2)+' Å',light:true},
@@ -378,7 +467,7 @@ const SPEC=[
 ];
 const PS={};SPEC.forEach(s=>s.ps.forEach(p=>PS[p.k]=p));
 const P={};for(const k in PS)P[k]=PS[k].v;
-function estMs(m){const n2=12*cellsOf(m);return 1e-6*n2*n2*n2;}
+function estMs(m){const n=6*cellsOf(m);return .3+2.6e-6*n*n*n;}
 function buildControls(){
   const host=$('controls');
   host.innerHTML=SPEC.map(s=>`<div class="sec"><h3>${s.sec}</h3>${s.note?`<p class="note">${s.note}</p>`:''}${s.ps.map(p=>{
@@ -393,14 +482,18 @@ function buildControls(){
 }
 function syncControls(){for(const k in PS){const el=$('p-'+k);if(PS[k].type==='check')el.checked=P[k];else el.value=P[k];out(k);}}
 function out(k){const o=$('o-'+k);if(o)o.textContent=PS[k].f(P[k]);
-  if(k==='m'||k==='nseg'||k==='nr'){
-    $('angles').innerHTML='<span>m</span><span>θ</span><span>sites</span><span>matrix</span>'+[1,2,3,4,5,6,7].map(m=>{const t=m===P.m?'b':'span';return `<${t}>${m}</${t}><${t}>${thetaOf(m).toFixed(2)}°</${t}><${t}>${6*cellsOf(m)}</${t}><${t}>${12*cellsOf(m)}²</${t}>`;}).join('');
-    const ms=estMs(P.m),s=sectorsNeeded().length,kp=3*P.nseg+1+1+s*P.nr*(P.nr+1)/2,tot=ms*kp/NW/1000;
-    $('cost').textContent=`About ${tot<1?'a second':tot<90?Math.round(tot)+' s':Math.round(tot/60)+' min'}: ${kp} momenta on ${NW} worker${NW>1?'s':''}.`;}}
+  if(['m','nseg','nr','U'].includes(k)){
+    $('angles').innerHTML='<span>m</span><span>θ</span><span>atoms</span><span>top bands</span>'+[1,2,3,4,5,6,7].map(m=>{const t=m===P.m?'b':'span';return `<${t}>${m}</${t}><${t}>${thetaOf(m).toFixed(2)}°</${t}><${t}>${6*cellsOf(m)}</${t}><${t}>${2*cellsOf(m)}</${t}>`;}).join('');
+    const ms=estMs(P.m),s=sectorsNeeded().length,kp=0+3*P.nseg+1+1+s*P.nr*(P.nr+1)/2,tot=ms*(kp+3*(P.m<4?84:48))*spins().length/NW/1000;
+    $('cost').textContent=`About ${tot<1?'a second':tot<90?Math.round(tot)+' s':Math.round(tot/60)+' min'}: ${kp} momenta on ${NW} worker${NW>1?'s':''}${P.U>0?', plus the self-consistent steps':''}.`;}}
 let recomputeTimer=0;
 function changed(p){
   if(p.light){drawAll();return;}
   if(p.k==='kL'){requestVecs();return;}
+  if(p.k==='sv'&&GEO&&ST.path){ST.E0=null;ST.chern=null;requestVecs();requestArpes();schedule();return;}
+  if(p.k==='dep'){requestArpes();return;}
+  if(p.k==='nC'){ST.chern=null;maybeChern();drawAll();return;}
+  setPresetBtn('');
   clearTimeout(recomputeTimer);recomputeTimer=setTimeout(recompute,180);
 }
 
@@ -422,9 +515,9 @@ function onResult(slot,msg){slot.busy=false;pump();if(msg.job==='sweep'?msg.gen!
 $('stop').addEventListener('click',()=>{queue=[];gen++;SW.gen=-1;setProg();$('progTxt').textContent='stopped';});
 
 /* =================================================================== single layer, exact 3x3 (for folding and grey bands) */
-function monoBands(qx,qy){ // eigenvalues of one kagome sheet at crystal momentum q, by the closed cubic formula
-  const k1=-qx,k2=-qx/2-qy*SQ3/2,tu=P.t*(1-P.breath),td=P.t*(1+P.breath),f=P.flux*D2R/3;
-  const e=(ph)=>[-tu*Math.cos(f)-td*Math.cos(f+ph),-tu*Math.sin(f)-td*Math.sin(f+ph)],a=e(k1),b=e(k2-k1),c=e(-k2);
+function monoBands(qx,qy,sp=1){ // eigenvalues of one kagome sheet at crystal momentum q, by the closed cubic formula
+  const k1=qx,k2=qx/2+qy*SQ3/2,tu=P.t*(1-P.breath),td=P.t*(1+P.breath),f=P.flux*D2R/3,c0=-Math.cos(f),s0=-Math.sin(f)-sp*P.lso;
+  const e=(ph)=>{const x=tu+td*Math.cos(ph),y=td*Math.sin(ph);return [c0*x-s0*y,c0*y+s0*x];},a=e(k1),b=e(k2-k1),c=e(-k2);
   const p1=a[0]**2+a[1]**2+b[0]**2+b[1]**2+c[0]**2+c[1]**2,p=Math.sqrt(p1/3);if(p<1e-14)return [0,0,0];
   const re=a[0]*b[0]-a[1]*b[1],im=a[0]*b[1]+a[1]*b[0],det=2*(re*c[0]-im*c[1])/(p*p*p),ph=Math.acos(clamp(det/2,-1,1))/3;
   const hi=2*p*Math.cos(ph),lo=2*p*Math.cos(ph+TAU/3);return [lo,-hi-lo,hi];
@@ -437,15 +530,19 @@ function foldedBands(k){ // both uncoupled layers folded into the moiré zone: N
 }
 
 /* =================================================================== jobs */
-let GEO=null;const ST={path:null,ghost:null,mesh:null,vec:null,stats:null,msPerK:[],E0:null,sum:0,chk:{}};
+let GEO=null;const ST={path:null,ghost:null,mesh:null,vec:null,stats:null,E0:null,sum:0,chk:{},scf:null,runs:[],W:null,chern:null,arpes:null};
 let view={mode:'manifold',lo:0,hi:1};
-const physP=o=>({m:P.m,t:P.t,breath:P.breath,flux:P.flux,tp:P.tp,gamma:P.gamma,d:P.d,corr:P.corr,sx:P.sx,sy:P.sy,V:P.V,...o});
+const PK=['m','t','breath','flux','lso','tp','gamma','d','relax','vs','corr','lb','sx','sy','V'];
+const physP=o=>{const q={};for(const k of PK)q[k]=P[k];return {...q,...o};};
 function recip(S1,S2){const det=S1[0]*S2[1]-S1[1]*S2[0];return [[TAU*S2[1]/det,-TAU*S2[0]/det],[-TAU*S1[1]/det,TAU*S1[0]/det]];}
 function hsPoints(S1,S2){const [b1,b2]=recip(S1,S2);return {G:[0,0],K:[(2*b1[0]+b2[0])/3,(2*b1[1]+b2[1])/3],M:[(b1[0]+b2[0])/2,(b1[1]+b2[1])/2],b1,b2};}
 const rotv=(v,a)=>[Math.cos(a)*v[0]-Math.sin(a)*v[1],Math.sin(a)*v[0]+Math.cos(a)*v[1]];
-/* symmetry of E(k): slide breaks rotation, breathing leaves C3, flux breaks time reversal */
-function symmetry(){const rot=P.sx===0&&P.sy===0,c3=rot,c6=rot&&P.breath===0,tr=P.flux===0;return {c3,tr,c6:c6||(c3&&tr)};}
+/* symmetry of E(k) for one spin: slide breaks rotation, breathing leaves C3, flux and spin-orbit break k → -k */
+function symmetry(){const rot=P.sx===0&&P.sy===0,c3=rot,c6=rot&&P.breath===0,tr=P.flux===0&&P.lso===0;return {c3,tr,c6:c6||(c3&&tr),c2:c6};}
 function sectorsNeeded(){const s=symmetry();return s.c6?[0]:s.c3?[0,1]:s.tr?[0,1,2]:[0,1,2,3,4,5];}
+/* the two spins differ only with repulsion, or with spin-orbit once the up/down pairing (time reversal + 180° rotation) is lost */
+function spins(){return P.U>0||(P.lso>0&&(P.flux!==0||P.breath!==0||P.sx!==0||P.sy!==0))?[1,-1]:[1];}
+const view1=()=>spins().length>1?+P.sv:1;
 function hexMesh(K,n){ // points Γ + six sectors (s,i,j) with k = (i K_s + j K_{s+1})/n
   const V=[];for(let s=0;s<7;s++)V.push(rotv(K,s*Math.PI/3));const s0=symmetry(),rep=s0.c6?()=>0:s0.c3?s=>s%2:s0.tr?s=>s%3:s=>s;
   const pts=[{k:[0,0],w:1,task:0}],id=new Map(),tasks=[[0,0]],tid=new Map();
@@ -454,60 +551,181 @@ function hexMesh(K,n){ // points Γ + six sectors (s,i,j) with k = (i K_s + j K_
     id.set(s+','+i+','+j,pts.length);pts.push({k:[(i*V[s][0]+j*V[s+1][0])/n,(i*V[s][1]+j*V[s+1][1])/n],w:i+j<n?1:j===0?1/3:.5,task:tid.get(tk)});}
   const at=(s,i,j)=>i===0&&j===0?0:i===0?id.get(((s+1)%6)+','+j+',0'):id.get(s+','+i+','+j),tri=[],rim=[];
   for(let s=0;s<6;s++)for(let i=0;i<n;i++)for(let j=0;i+j<n;j++){tri.push([at(s,i,j),at(s,i+1,j),at(s,i,j+1)]);if(i+j<n-1)tri.push([at(s,i+1,j),at(s,i+1,j+1),at(s,i,j+1)]);if(i+j===n-1)rim.push([at(s,i+1,j),at(s,i,j+1)]);}
-  return {pts,tasks,tri,rim,V,ev:new Array(tasks.length).fill(null)};
+  const evs={};for(const s of spins())evs[s]=new Array(tasks.length).fill(null);return {pts,tasks,tri,rim,V,evs};
 }
 let runStart=0,total=0,doneN=0,wallMs=0;
-function add(t,p){queue.push({gen,p:p||physP(),...t});total++;}
+function add(t,p,front){const s=t.s||1,q={gen,p:p||physP(),s,W:p?null:ST.W?(s>0?ST.W.up:ST.W.dn):null,...t};front?queue.unshift(q):queue.push(q);total++;}
 function recompute(){
-  gen++;queue=queue.filter(t=>t.job==='sweep');Object.assign(ST,{path:null,ghost:null,mesh:null,vec:null,stats:null,msPerK:[],E0:null,sum:0,chk:{}});GEO=null;doneN=total=0;runStart=performance.now();
+  gen++;queue=queue.filter(t=>t.job==='sweep');Object.assign(ST,{path:null,ghost:null,mesh:null,vec:null,stats:null,E0:null,sum:0,chk:{},scf:null,runs:[],W:null,chern:null,arpes:null});GEO=null;doneN=total=0;runStart=performance.now();
   add({cmd:'geom',job:'geom'});pump();setProg();drawAll();
 }
+/* self-consistent field: every start is iterated to convergence, and the lowest energy wins */
+const KT=.005,NS=3;
+function startScf(){
+  const n=GEO.n,N=GEO.N,Ne=8*N+(P.fill==='half'?2*N:4*N-(+P.fill)),seeds=P.seed==='auto'?['pm','fm','afm']:[P.seed];
+  ST.runs=seeds.map(s=>PH.scfStart(GEO,Ne,s));ST.ri=0;scfIter();
+}
+function scfIter(){
+  const S=ST.runs[ST.ri],W=PH.scfPot(S,P.U),half=P.flux===0&&P.lso===0,{b1,b2}=GEO.H;S.res=[];S.want=0;
+  for(let i=0;i<NS;i++)for(let j=0;j<NS;j++){const c=[(NS-i)%NS,(NS-j)%NS],a=i*NS+j,b=c[0]*NS+c[1];if(half&&b<a)continue; // E(k) = E(-k), densities equal
+    for(const s of S.seed==='pm'&&half?[1]:[1,-1]){S.want++;add({cmd:'dens',job:'scf',s,k:[(i*b1[0]+j*b2[0])/NS,(i*b1[1]+j*b2[1])/NS],idx:(half&&b!==a?2:1)/NS/NS,W:s>0?W.up:W.dn});}}
+  pump();setProg();
+}
+function scfResult(msg){
+  const S=ST.runs[ST.ri];S.res.push({s:msg.s,w:msg.idx,ev:msg.ev,wt:msg.w});if(S.res.length<S.want)return;
+  if(!S.res.some(r=>r.s<0))S.res.push(...S.res.map(r=>({...r,s:-1})));
+  (S.errs=S.errs||[]).push(0);PH.scfStep(S,P.U,S.res,KT*P.t);S.errs[S.errs.length-1]=S.err;S.res=[];
+  if(!S.done&&S.it<80){scfIter();return;}
+  if(++ST.ri<ST.runs.length){scfIter();return;}
+  const ok=ST.runs.filter(r=>r.done),best=(ok.length?ok:ST.runs).reduce((a,b)=>b.E<a.E-1e-7?b:a);ST.scf=best;ST.W=PH.scfPot(best,P.U);startJobs();
+}
 function startJobs(){
-  const H=GEO.H,pts=[H.G,H.K,H.M,H.G],ks=[],xs=[],ticks=[0],seg=[0,1,2].map(a=>Math.hypot(pts[a+1][0]-pts[a][0],pts[a+1][1]-pts[a][1])),tl=seg.reduce((a,b)=>a+b,0);let acc=0;
+  const H=GEO.H,pts=[H.G,H.K,H.M,H.G],ks=[],xs=[],ticks=[0],seg=[0,1,2].map(a=>Math.hypot(pts[a+1][0]-pts[a][0],pts[a+1][1]-pts[a][1])),tl=seg.reduce((a,b)=>a+b,0),sp=spins();let acc=0;
   for(let a=0;a<3;a++){const ns=Math.max(2,Math.round(P.nseg*seg[a]/(tl/3)));
     for(let s=0;s<ns+(a===2?1:0);s++){const u=s/ns;ks.push([pts[a][0]+u*(pts[a+1][0]-pts[a][0]),pts[a][1]+u*(pts[a+1][1]-pts[a][1])]);xs.push((acc+u*seg[a])/tl);}
     acc+=seg[a];ticks.push(acc/tl);}
-  ST.path={ks,xs,ticks,ev:new Array(ks.length).fill(null)};ST.ghost=ks.map(foldedBands);
+  ST.path={ks,xs,ticks,ev:{}};for(const s of sp)ST.path.ev[s]=new Array(ks.length).fill(null);ST.ghost=ks.map(k=>foldedBands(k));
   // coarse first, so the picture fills in evenly
-  ks.map((k,i)=>[i%4,i]).sort((a,b)=>a[0]-b[0]).forEach(([,i])=>add({cmd:'evals',job:'path',idx:i,k:ks[i]}));
-  add({cmd:'vecs',job:'vecs',k:H[P.kL]});
-  ST.mesh=hexMesh(H.K,P.nr);ST.mesh.tasks.forEach((k,i)=>add({cmd:'evals',job:'mesh',idx:i,k}));
+  for(const s of sp)ks.map((k,i)=>[i%4,i]).sort((a,b)=>a[0]-b[0]).forEach(([,i])=>add({cmd:'evals',job:'path',idx:i,s,k:ks[i]}));
+  add({cmd:'vecs',job:'vecs',s:view1(),k:H[P.kL]});
+  ST.mesh=hexMesh(H.K,P.nr);for(const s of sp)ST.mesh.tasks.forEach((k,i)=>add({cmd:'evals',job:'mesh',idx:i,s,k}));
   const g=[.31*H.b1[0]+.17*H.b2[0],.31*H.b1[1]+.17*H.b2[1]];ST.chk.k=g;
-  add({cmd:'evals',job:'chk',idx:'fold',k:g},physP({tp:0}));add({cmd:'evals',job:'chk',idx:'ref',k:g});
+  add({cmd:'evals',job:'chk',idx:'fold',k:g},physP({tp:0,relax:false}));add({cmd:'evals',job:'chk',idx:'ref',k:g});
   const s=symmetry();if(s.c3)add({cmd:'evals',job:'chk',idx:'rot',k:rotv(g,s.c6?Math.PI/3:TAU/3)});if(s.tr)add({cmd:'evals',job:'chk',idx:'tr',k:[-g[0],-g[1]]});
-  pump();setProg();
+  requestArpes();setProg();
 }
-function requestVecs(){if(!GEO)return;ST.vec=null;queue.unshift({cmd:'vecs',job:'vecs',k:GEO.H[P.kL],p:physP(),gen});total++;pump();setProg();drawReal();}
+let vecId=0;
+function requestVecs(){if(!GEO||!ST.path)return;ST.vec=null;queue=queue.filter(t=>t.job!=='vecs');add({cmd:'vecs',job:'vecs',s:view1(),k:GEO.H[P.kL],idx:P.kL},null,true);pump();setProg();drawReal();}
+/* photoemission along Γ–K–M–Γ′ of the top sheet's own large zone, Γ′ being the centre of the next zone */
+function requestArpes(){
+  if(!GEO)return;const a=GEO.th/2,K=rotv([4*Math.PI/3,0],a),M=rotv([Math.PI,Math.PI/SQ3],a),pts=[[0,0],K,M,[2*M[0],2*M[1]]],seg=[0,1,2].map(i=>Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])),tl=seg[0]+seg[1]+seg[2],np=P.m<4?84:48,ks=[],ticks=[0];
+  let acc=0;for(const s of seg)ticks.push((acc+=s)/tl);
+  for(let i=0;i<np;i++){let x=(i+.5)/np*tl,q=0;while(q<2&&x>seg[q]){x-=seg[q];q++;}const u=x/seg[q];ks.push([pts[q][0]+u*(pts[q+1][0]-pts[q][0]),pts[q][1]+u*(pts[q+1][1]-pts[q][1])]);}
+  const id=(ST.arpes?ST.arpes.id:0)+1;queue=queue.filter(t=>t.job!=='arpes');ST.arpes={id,ks,ticks,s:view1(),dep:P.dep,ev:new Array(np).fill(null),w:new Array(np).fill(null)};
+  ks.map((k,i)=>[i%6,i]).sort((x,y)=>x[0]-y[0]).forEach(([,i])=>add({cmd:'arpes',job:'arpes',s:view1(),att:P.dep,k:ks[i],idx:[id,i]}));pump();setProg();
+}
+/* Chern numbers: automatic where they can be non-zero and the matrices are small */
+const canChern=()=>P.lso!==0||P.flux%360!==0;
+function maybeChern(){if(ST.chern||!canChern()||!ST.stats||!ST.mesh||P.m>3||!spins().every(s=>ST.mesh.evs[s].every(Boolean)))return;startChern();}
+function startChern(){
+  if(!ST.stats||!canChern())return;const nk=P.nC,b0=ST.stats.m0,s=view1();queue=queue.filter(t=>t.job!=='chern');ST.chern={nk,b0,s,vec:new Array(nk*nk).fill(null),left:nk*nk,r:null,id:Math.random()};
+  const {b1,b2}=GEO.H;for(let i=0;i<nk;i++)for(let j=0;j<nk;j++)add({cmd:'cvec',job:'chern',s,b:[b0,GEO.n],idx:[ST.chern.id,i*nk+j],k:[(i*b1[0]+j*b2[0])/nk,(i*b1[1]+j*b2[1])/nk]});pump();setProg();
+}
+function chernResult(msg){
+  const c=ST.chern;if(!c||msg.idx[0]!==c.id)return;c.vec[msg.idx[1]]=msg;
+  if(--c.left===0){const q=ST.stats,n=GEO.n;for(const v of c.vec)for(let b=0;b<n;b++){q.lo[b]=Math.min(q.lo[b],v.ev[b]);q.hi[b]=Math.max(q.hi[b],v.ev[b]);}
+    const g=[];let a=c.b0;for(let b=a;b<n;b++)if(b===n-1||q.lo[b+1]-q.hi[b]>1e-3*P.t){g.push([a,b]);a=b+1;}
+    c.r=PH.chern(c.vec,c.nk,n,c.b0,g,GEO.X,GEO.Y,GEO.H.b1,GEO.H.b2);c.r.forEach(r=>{r.lo=q.lo[r.g[0]];r.hi=q.hi[r.g[1]];r.gap=Math.min(r.g[0]>0?q.lo[r.g[0]]-q.hi[r.g[0]-1]:Infinity,r.g[1]<n-1?q.lo[r.g[1]+1]-q.hi[r.g[1]]:Infinity);});c.below=q.lo[c.b0]-q.hi[c.b0-1];c.vec=null;}
+}
+$('runChern').addEventListener('click',()=>{ST.chern=null;startChern();drawAll();});
 const maxDiff=(a,b)=>{let m=0;for(let i=0;i<a.length;i++)m=Math.max(m,Math.abs(a[i]-b[i]));return m;};
 function handle(msg){
-  if(msg.type==='error'){showErr(msg.msg);return;}
+  if(msg.cmd==='error'){showErr(msg.msg);return;}
   if(msg.job==='sweep'){sweepResult(msg);setProg();return;}
   doneN++;if(msg.sum!==undefined)ST.sum=Math.max(ST.sum,msg.sum);
-  if(msg.type==='geom'){GEO=msg.g;GEO.H=hsPoints(GEO.S1,GEO.S2);GEO.reg=(x,y)=>GEO.dG.reduce((s,g)=>s+Math.cos(g[0]*x+g[1]*y+g[2]),0);GEO.siteReg=GEO.X.map((x,i)=>GEO.reg(x,GEO.Y[i]));startJobs();updateSub();}
-  else if(msg.job==='path'){ST.path.ev[msg.idx]=msg.ev;ST.msPerK.push(msg.ms);}
-  else if(msg.job==='mesh')ST.mesh.ev[msg.idx]=msg.ev;
-  else if(msg.job==='vecs')ST.vec={ev:msg.ev,w:msg.w,k:P.kL};
+  if(msg.job==='geom'){GEO=msg.g;GEO.H=hsPoints(GEO.S1,GEO.S2);GEO.reg=(x,y)=>GEO.dG.reduce((s,g)=>s+Math.cos(g[0]*x+g[1]*y+g[2]),0);updateSub();P.U>0?startScf():startJobs();}
+  else if(msg.job==='scf')scfResult(msg);
+  else if(msg.job==='path')ST.path.ev[msg.s][msg.idx]=msg.ev;
+  else if(msg.job==='mesh')ST.mesh.evs[msg.s][msg.idx]=msg.ev;
+  else if(msg.job==='vecs'){if(msg.s===view1())ST.vec={ev:msg.ev,xr:msg.xr,xi:msg.xi,k:msg.idx||P.kL,id:++vecId};}
+  else if(msg.job==='arpes'){const a=ST.arpes;if(a&&a.id===msg.idx[0]){a.ev[msg.idx[1]]=msg.ev;a.w[msg.idx[1]]=msg.w;}}
+  else if(msg.job==='chern')chernResult(msg);
   else if(msg.job==='chk'){const c=ST.chk;c[msg.idx+'E']=msg.ev;if(msg.idx==='fold')c.fold=maxDiff(msg.ev,foldedBands(c.k));if(c.refE&&c.rotE)c.rot=maxDiff(c.refE,c.rotE);if(c.refE&&c.trE)c.tr=maxDiff(c.refE,c.trE);}
   if(doneN===total)wallMs=performance.now()-runStart;
   schedule();setProg();
 }
-let pending=false;
-function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;computeStats();drawAll();});}
+let pending=false,drawnAt=0;
+function schedule(){if(pending)return;pending=true;const wait=queue.length?Math.max(0,drawnAt+Math.max(250,4*schedule.ms)-performance.now()):0; // while solving, keep drawing below a fifth of the time
+  setTimeout(()=>requestAnimationFrame(()=>{pending=false;const t=performance.now();computeStats();maybeChern();drawAll();drawnAt=performance.now();schedule.ms=drawnAt-t;}),wait);}
+schedule.ms=0;
 function setProg(){
   const busy=pool.some(s=>s.busy)||queue.length>0;$('progBar').style.width=(busy&&total?100*doneN/total:100)+'%';
-  $('progTxt').textContent=busy?`solving ${doneN}/${total}`:wallMs?`solved in ${(wallMs/1000).toFixed(1)} s`:'idle';
+  $('progTxt').textContent=busy?(P.U>0&&!ST.scf&&ST.runs.length?`self-consistent field: start ${ST.ri+1} of ${ST.runs.length}, step ${ST.runs[ST.ri].it+1}`:`solving ${doneN}/${total}`):wallMs?`solved in ${(wallMs/1000).toFixed(1)} s`:'idle';
 }
 function showErr(m){$('progTxt').textContent='error: '+m;}
-function updateSub(){const L=Math.hypot(...GEO.S1);$('subline').textContent=`θ = ${(GEO.th/D2R).toFixed(3)}° · moiré period ${L.toFixed(2)} a = ${(L*P.aA/10).toFixed(2)} nm · ${GEO.n} atoms · ${GEO.nInter} interlayer hoppings`;}
+function updateSub(){const L=Math.hypot(...GEO.S1);$('subline').textContent=`θ = ${(GEO.th/D2R).toFixed(3)}° · moiré period ${L.toFixed(2)} a = ${(L*P.aA/10).toFixed(2)} nm · ${GEO.n} atoms${P.relax?` · gap ${(GEO.zmin*P.aA).toFixed(2)}–${(GEO.zmax*P.aA).toFixed(2)} Å · atoms shift up to ${(GEO.umax/2*P.aA*100).toFixed(1)} pm`:' · rigid layers'}`;}
+
+/* =================================================================== experiments to try */
+const PRESETS=[
+ ['relaxed','Relaxed bilayer',{},'Two kagome sheets, turned by 9.4° and left to relax. The AA patches push apart, which weakens their coupling, and the flattest band is no longer the one sitting on them. Compare with the rigid version, where it is.'],
+ ['rigid','Rigid bilayer',{relax:false},'The same sheets frozen flat, as most first models assume. A band a millionth of t wide appears on the AA patches. It is a real solution of this model, but it needs flat sheets: with the default relaxation another band becomes the flattest.'],
+ ['chern','Spin–orbit',{m:2,lso:.12},'Spin–orbit hopping gives each sheet’s flat band a Chern number of +1 for spin up. The twist splits the pair into sub-bands and shares the total of +2 out among them, sometimes as larger numbers of opposite sign.'],
+ ['magnet','Repulsion',{m:2,U:1.5},'Repulsion on a half-filled flat manifold makes moments. Each sheet turns ferromagnetic, and the hopping between them makes the two sheets oppose. Below about U = 0.25 t the magnetism dies, because the bilayer bands are not perfectly flat.'],
+ ['mielke','Mielke limit',{m:1,tp:0,relax:false,U:.5},'Uncouple the sheets and each one obeys an exact theorem: a half-filled kagome flat band is fully ferromagnetic however weak the repulsion. The solver must return exactly one μB per kagome cell, and it does.'],
+ ['steep','Small angle',{m:5},'At 6° the moiré cell holds 546 atoms. With graphene-like stiffness they still slide sideways by only about 1% of a, so height matters more than sliding here. Raise the AA energy cost to see the AA patches shrink. This one can take half a minute.'],
+];
+function buildPresets(){$('presets').innerHTML=PRESETS.map(p=>`<button class="btn" data-pre="${p[0]}">${p[1]}</button>`).join('');
+  $('presets').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.pre;if(!id)return;const q=PRESETS.find(p=>p[0]===id);for(const k in PS)if(!['aA','teV','mmax','tiles','vz','bx'].includes(k))P[k]=PS[k].v;Object.assign(P,q[2]);view={mode:'manifold',lo:0,hi:1};setViewBtns();syncControls();setPresetBtn(id);recompute();});}
+function setPresetBtn(id){document.querySelectorAll('[data-pre]').forEach(b=>b.classList.toggle('on',b.dataset.pre===id));const q=PRESETS.find(p=>p[0]===id);$('story').textContent=q?q[3]:'Your own settings. Pick one of the six above to start again from a known point.';}
+
+/*<phys>*/
+/* =================================================================== physics on top of the eigenvectors (main thread) */
+const PH={
+  /* Chern number of each band group on an nk×nk mesh of the moiré zone, by the gauge-invariant link method (Fukui, Hatsugai
+     & Suzuki 2005, with determinants for groups of bands). vec[i*nk+j] = {xr,xi}, rows are bands b0.., at k = (i b1 + j b2)/nk.
+     Phases from true positions make u(k+G) = e^{-iG·r} u(k), which closes the mesh at its edge. Sign: C = ∫Ω/2π with
+     Ω = ∇×i⟨u|∇u⟩, the convention of the Hall-conductivity literature (the 2005 paper uses the opposite one). */
+  chern(vec,nk,n,b0,groups,X,Y,b1,b2){
+    const C=groups.map(()=>0),mx=groups.map(()=>0),ph=[b1,b2].map(b=>{const c=new Float64Array(n),s=new Float64Array(n);for(let i=0;i<n;i++){const f=b[0]*X[i]+b[1]*Y[i];c[i]=Math.cos(f);s[i]=-Math.sin(f);}return [c,s];});
+    const link=(i,j,dir,g)=>{ // arg det ⟨u_a(k)|u_b(k+δ)⟩ over the group
+      const i2=dir?i:i+1,j2=dir?j+1:j,wrap=dir?j2===nk:i2===nk,A=vec[i*nk+j],B=vec[(i2%nk)*nk+(j2%nk)],q=g[1]-g[0]+1,[pc,ps]=ph[dir],M=new Float64Array(q*q),N=new Float64Array(q*q);
+      for(let a=0;a<q;a++)for(let b=0;b<q;b++){const oa=(g[0]-b0+a)*n,ob=(g[0]-b0+b)*n;let r=0,s=0;
+        for(let x=0;x<n;x++){let br=B.xr[ob+x],bi=B.xi[ob+x];if(wrap){const t=br*pc[x]-bi*ps[x];bi=br*ps[x]+bi*pc[x];br=t;}const ar=A.xr[oa+x],ai=A.xi[oa+x];r+=ar*br+ai*bi;s+=ar*bi-ai*br;}
+        M[a*q+b]=r;N[a*q+b]=s;}
+      return PH.argDet(q,M,N);};
+    groups.forEach((g,gi)=>{const U=[],V=[];for(let i=0;i<nk;i++)for(let j=0;j<nk;j++){U.push(link(i,j,0,g));V.push(link(i,j,1,g));}
+      for(let i=0;i<nk;i++)for(let j=0;j<nk;j++){let f=U[i*nk+j]+V[((i+1)%nk)*nk+j]-U[i*nk+(j+1)%nk]-V[i*nk+j];f-=2*Math.PI*Math.round(f/(2*Math.PI));C[gi]-=f/(2*Math.PI);mx[gi]=Math.max(mx[gi],Math.abs(f)/Math.PI);}});
+    return groups.map((g,i)=>({g,C:C[i],worst:mx[i]})); // worst: largest flux through one plaquette, in units of π; reliable when well below 1
+  },
+  argDet(q,M,N){let a=0;for(let c=0;c<q;c++){let p=c,b=-1;for(let r=c;r<q;r++){const v=M[r*q+c]**2+N[r*q+c]**2;if(v>b){b=v;p=r;}}
+    if(p!==c){a+=Math.PI;for(let k=0;k<q;k++){let t=M[c*q+k];M[c*q+k]=M[p*q+k];M[p*q+k]=t;t=N[c*q+k];N[c*q+k]=N[p*q+k];N[p*q+k]=t;}}
+    const dr=M[c*q+c],di=N[c*q+c],dd=dr*dr+di*di;a+=Math.atan2(di,dr);if(!dd)return 0;
+    for(let r=c+1;r<q;r++){const xr=(M[r*q+c]*dr+N[r*q+c]*di)/dd,xi=(N[r*q+c]*dr-M[r*q+c]*di)/dd;if(!xr&&!xi)continue;for(let k=c+1;k<q;k++){M[r*q+k]-=xr*M[c*q+k]-xi*N[c*q+k];N[r*q+k]-=xr*N[c*q+k]+xi*M[c*q+k];}}}return a;},
+  /* Hartree–Fock for the Hubbard term U n↑n↓ with collinear moments. */
+  fermi(evs,Ne,kT){ // evs: [{ev,w}], Σw = 1 per spin; returns μ with Σ w f = Ne
+    let lo=Infinity,hi=-Infinity;for(const {ev} of evs){lo=Math.min(lo,ev[0]);hi=Math.max(hi,ev[ev.length-1]);}lo-=40*kT;hi+=40*kT;
+    for(let it=0;it<90;it++){const mu=(lo+hi)/2;let s=0;for(const {ev,w} of evs)for(const e of ev)s+=w/(1+Math.exp((e-mu)/kT));s<Ne?lo=mu:hi=mu;}return (lo+hi)/2;
+  },
+  scfStart(G,Ne,seed){ // seed 'fm': all moments up; 'afm': layers opposite; 'pm': none
+    const n=G.n,nu=new Float64Array(n),nd=new Float64Array(n),q=Ne/n/2,m=Math.min(q,1-q)*.9;for(let i=0;i<n;i++){const s=seed==='pm'?0:seed==='afm'&&G.L[i]?-m:m;nu[i]=q+s;nd[i]=q-s;}
+    return {Ne,seed,nu,nd,it:0,err:1,hist:[],done:false};
+  },
+  scfPot(S,U){return {up:S.nd.map(v=>U*v),dn:S.nu.map(v=>U*v)};},
+  scfStep(S,U,res,kT,tol=1e-6){ // res: [{s:±1,w,ev,wt(n×n band-by-site weights)}]; energy per moiré cell
+    const n=S.nu.length,mu=PH.fermi(res,S.Ne,kT),out=[new Float64Array(n),new Float64Array(n)];let E=0;
+    for(const r of res){const o=out[r.s>0?0:1];for(let b=0;b<n;b++){const x=(r.ev[b]-mu)/kT,f=1/(1+Math.exp(x));E+=r.w*(r.ev[b]*f);if(f>1e-14&&f<1-1e-14)E+=r.w*kT*(f*Math.log(f)+(1-f)*Math.log(1-f));if(f<1e-14)continue;const c=r.w*f;for(let i=0;i<n;i++)o[i]+=c*r.wt[b*n+i];}}
+    let err=0,dc=0;for(let i=0;i<n;i++){err=Math.max(err,Math.abs(out[0][i]-S.nu[i]),Math.abs(out[1][i]-S.nd[i]));dc+=S.nu[i]*S.nd[i];} // error of the input potential's own double counting is second order once converged
+    S.E=E-U*dc;S.mu=mu;S.err=err;S.it++;
+    // Anderson mixing on the 2n densities, two previous steps
+    const x=[...S.nu,...S.nd],F=[...out[0],...out[1]].map((v,i)=>v-x[i]);S.hist.push({x,F});if(S.hist.length>4)S.hist.shift();
+    const h=S.hist,k=h.length-1,beta=.5;let nx=x.map((v,i)=>v+beta*F[i]);
+    if(k>0){const dF=[],dX=[];for(let a=0;a<k;a++){dF.push(F.map((v,i)=>v-h[a].F[i]));dX.push(x.map((v,i)=>v-h[a].x[i]));}
+      const A=dF.map((p,a)=>dF.map((q,b)=>p.reduce((s,v,i)=>s+v*q[i],0)*(a===b?1+1e-8:1))),B=dF.map(p=>p.reduce((s,v,i)=>s+v*F[i],0)),c=PH.solve(A,B);
+      if(c&&c.every(Number.isFinite))for(let a=0;a<k;a++)for(let i=0;i<nx.length;i++)nx[i]-=c[a]*(dX[a][i]+beta*dF[a][i]);}
+    S.nu=Float64Array.from(nx.slice(0,n));S.nd=Float64Array.from(nx.slice(n));
+    let M=0,Ms=0,L1=0;for(let i=0;i<n;i++){const m=S.nu[i]-S.nd[i];M+=m;Ms+=Math.abs(m);}S.M=M;S.Mabs=Ms;S.done=err<tol;return S;
+  },
+  solve(A,b){const n=b.length;A=A.map(r=>r.slice());b=b.slice();for(let c=0;c<n;c++){let p=c;for(let r=c;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];if(!A[c][c])return null;for(let r=c+1;r<n;r++){const f=A[r][c]/A[c][c];for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c];}}for(let c=n-1;c>=0;c--){for(let k=c+1;k<n;k++)b[c]-=A[c][k]*b[k];b[c]/=A[c][c];}return b;},
+  /* Scanning tunnelling image (Tersoff–Hamann): |ψ(r)|² at a plane `tip` above the top layer, orbitals decaying as e^{-κr}. */
+  stm(G,k,xr,xi,sel,nx,tip,kap){
+    const n=G.n,ztip=G.zmax/2+tip,rc=Math.min(1.6,Math.sqrt((tip+7/kap)**2-tip*tip)),img=new Float64Array(nx*nx),near=[],sh=2;
+    for(let i=0;i<n;i++)if(ztip-G.Z[i]<tip+.35||kap*(ztip-G.Z[i]-tip)<6)for(let u=-sh;u<=sh;u++)for(let v=-sh;v<=sh;v++)near.push([i,G.X[i]+u*G.S1[0]+v*G.S2[0],G.Y[i]+u*G.S1[1]+v*G.S2[1],G.Z[i]]);
+    for(let a=0;a<nx;a++)for(let b=0;b<nx;b++){const x=(a*G.S1[0]+b*G.S2[0])/nx,y=(a*G.S1[1]+b*G.S2[1])/nx,loc=[];
+      for(const [i,X,Y,Z] of near){const dx=X-x,dy=Y-y;if(dx*dx+dy*dy>rc*rc)continue;const f=k[0]*X+k[1]*Y,w=Math.exp(-kap*Math.hypot(dx,dy,ztip-Z));loc.push([i,w*Math.cos(f),w*Math.sin(f)]);}
+      let t=0;for(const q of sel){let r=0,s=0;for(const [i,c,d] of loc){const ur=xr[q*n+i],ui=xi[q*n+i];r+=ur*c-ui*d;s+=ur*d+ui*c;}t+=r*r+s*s;}img[a*nx+b]=t;}
+    return img;
+  },
+};
+/*</phys>*/
 
 /* =================================================================== statistics */
 function computeStats(){
-  if(!GEO||!ST.path)return;const n=GEO.n,N=GEO.N,lo=new Float64Array(n).fill(Infinity),hi=new Float64Array(n).fill(-Infinity);let cnt=0;
-  for(const arr of [ST.path.ev,ST.mesh?ST.mesh.ev:[]])for(const ev of arr){if(!ev)continue;cnt++;for(let b=0;b<n;b++){if(ev[b]<lo[b])lo[b]=ev[b];if(ev[b]>hi[b])hi[b]=ev[b];}}
+  if(!GEO||!ST.path)return;const n=GEO.n,N=GEO.N,sp=view1(),lo=new Float64Array(n).fill(Infinity),hi=new Float64Array(n).fill(-Infinity);let cnt=0;
+  for(const arr of [ST.path.ev[sp],ST.mesh?ST.mesh.evs[sp]:[]])for(const ev of arr){if(!ev)continue;cnt++;for(let b=0;b<n;b++){if(ev[b]<lo[b])lo[b]=ev[b];if(ev[b]>hi[b])hi[b]=ev[b];}}
   if(!cnt){ST.stats=null;return;}
-  const m0=n-2*N,tol=1e-3*P.t;let groups=1,bigGap=0,narrow=Infinity,narrowB=-1;
-  for(let b=m0;b<n;b++){const w=hi[b]-lo[b];if(w<narrow){narrow=w;narrowB=b;}if(b<n-1){const g=lo[b+1]-hi[b];if(g>tol){groups++;bigGap=Math.max(bigGap,g);}}}
-  ST.stats={lo,hi,m0,manLo:lo[m0],manHi:hi[n-1],groups,bigGap,narrow,narrowB,gapBelow:lo[m0]-hi[m0-1],cnt};
+  const m0=n-2*N,tol=1e-3*P.t,pieces=[];let bigGap=0,narrow=Infinity,narrowB=-1,a=m0;
+  for(let b=m0;b<n;b++){const w=hi[b]-lo[b];if(w<narrow){narrow=w;narrowB=b;}const g=b<n-1?lo[b+1]-hi[b]:Infinity;if(g>tol){pieces.push([a,b]);a=b+1;if(b<n-1)bigGap=Math.max(bigGap,g);}}
+  ST.stats={lo,hi,m0,manLo:lo[m0],manHi:hi[n-1],groups:pieces.length,pieces,bigGap,narrow,narrowB,gapBelow:lo[m0]-hi[m0-1],cnt};
   if(ST.E0==null&&cnt>=4)ST.E0=(lo[narrowB]+hi[narrowB])/2;
 }
 
@@ -526,21 +744,25 @@ function drawBands(){
   const step=niceStep((hi-lo)/6);x.textAlign='right';x.strokeStyle=C.soft;
   for(let v=Math.ceil(lo/step)*step;v<=hi+1e-12;v+=step){const y=Y(v);x.beginPath();x.moveTo(pl,y);x.lineTo(w-pr,y);x.stroke();x.fillText((+v.toPrecision(6)).toString(),pl-5,y+3);}
   x.textAlign='center';['Γ','K','M','Γ'].forEach((t,i)=>{const xx=X(ST.path.ticks[i]);x.strokeStyle=C.line;x.beginPath();x.moveTo(xx,pt);x.lineTo(xx,h-pb);x.stroke();x.fillText(t,xx,h-6);});
-  x.save();x.translate(11,(pt+h-pb)/2);x.rotate(-Math.PI/2);x.fillText('energy (units of t = 1)',0,0);x.restore();
+  x.save();x.translate(11,(pt+h-pb)/2);x.rotate(-Math.PI/2);x.fillText('energy (units of t)',0,0);x.restore();
   if(ST.E0!=null){x.fillStyle=rgba(C.win,.16);const y1=Y(ST.E0+P.win),y2=Y(ST.E0-P.win);x.fillRect(pl,y1,w-pl-pr,Math.max(1,y2-y1));x.strokeStyle=rgba(C.win,.8);x.setLineDash([4,3]);x.beginPath();x.moveTo(pl,Y(ST.E0));x.lineTo(w-pr,Y(ST.E0));x.stroke();x.setLineDash([]);}
   x.save();x.beginPath();x.rect(pl,pt,w-pl-pr,h-pt-pb);x.clip();
   const n=GEO.n,xs=ST.path.xs,s=ST.stats,line=(evs,b)=>{x.beginPath();let pen=false;for(let i=0;i<evs.length;i++){const ev=evs[i];if(!ev)continue;pen?x.lineTo(X(xs[i]),Y(ev[b])):x.moveTo(X(xs[i]),Y(ev[b]));pen=true;}x.stroke();};
-  if(P.ghost){x.strokeStyle=rgba(C.ghost,.8);x.setLineDash([2,3]);for(let b=0;b<n;b++)line(ST.ghost,b);x.setLineDash([]);}
-  const m0=n-2*GEO.N;for(let b=0;b<n;b++){if(s&&(s.hi[b]<lo||s.lo[b]>hi))continue;x.strokeStyle=b>=m0?C.flat:rgba(C.ink,.55);x.lineWidth=b>=m0?1.5:1.1;line(ST.path.ev,b);}
+  if(P.ghost&&!P.U){x.strokeStyle=rgba(C.ghost,.8);x.setLineDash([2,3]);for(let b=0;b<n;b++)line(ST.ghost,b);x.setLineDash([]);}
+  const m0=n-2*GEO.N;for(let b=0;b<n;b++){if(s&&(s.hi[b]<lo||s.lo[b]>hi))continue;x.strokeStyle=b>=m0?C.flat:rgba(C.ink,.55);x.lineWidth=b>=m0?1.5:1.1;line(ST.path.ev[view1()],b);}
+  $('lgSpin').hidden=spins().length<2;
+  if(spins().length>1){x.strokeStyle=rgba(C.l1,.75);x.lineWidth=1;const o=ST.path.ev[-view1()];for(let b=0;b<n;b++)line(o,b);}
+  if(ST.scf&&ST.scf.done){const y=Y(ST.scf.mu);x.strokeStyle=C.ink;x.setLineDash([7,4]);x.beginPath();x.moveTo(pl,y);x.lineTo(w-pr,y);x.stroke();x.setLineDash([]);x.fillStyle=C.ink;x.textAlign='left';x.fillText('Fermi level',pl+4,y-4);}
+  if(ST.chern&&ST.chern.r){x.textAlign='right';x.font='500 11px '+mono();let last=-99;for(const q of ST.chern.r.slice().reverse()){const c=Math.round(q.C);if(!c)continue;const y=Y((s.lo[q.g[0]]+s.hi[q.g[1]])/2);if(Math.abs(y-last)<13)continue;last=y;const t=`C = ${c>0?'+':'−'}${Math.abs(c)}${q.worst>.5?'?':''}`,tw=x.measureText(t).width;x.fillStyle=rgba(C.panel,.9);x.fillRect(w-pr-tw-8,y-7,tw+7,14);x.fillStyle=C.win;x.fillText(t,w-pr-4,y+4);}}
   x.restore();drawDos(lo,hi);
 }
 function drawDos(lo,hi){
   const [x,w,h]=fit(cD),pt=10,pb=22,Y=e=>pt+(hi-e)/(hi-lo)*(h-pt-pb);
   x.fillStyle=C.muted;x.font='10px '+mono();x.textAlign='center';x.fillText('states',w/2,h-6);x.strokeStyle=C.line;x.beginPath();x.moveTo(.5,pt);x.lineTo(.5,h-pb);x.stroke();
-  const M=ST.mesh;if(!M||!M.ev.some(Boolean)){x.fillText('…',w/2,h/2);return;}
+  const M=ST.mesh;if(!M||!M.evs[view1()].some(Boolean)){x.fillText('…',w/2,h/2);return;}
   const wt=new Float64Array(M.tasks.length);M.pts.forEach(p=>wt[p.task]+=p.w);
   const R=260,dE=(hi-lo)/R,eta=Math.max(P.eta,dE*.6),D=new Float64Array(R+1),cut=5*eta;let sw=0,mx=0;
-  M.ev.forEach((ev,t)=>{if(!ev)return;sw+=wt[t];for(const e of ev){if(e<lo-cut||e>hi+cut)continue;for(let i=Math.max(0,Math.floor((e-cut-lo)/dE));i<=Math.min(R,Math.ceil((e+cut-lo)/dE));i++){const z=(lo+i*dE-e)/eta;D[i]+=wt[t]*Math.exp(-.5*z*z);}}});
+  for(const sp of spins())M.evs[sp].forEach((ev,t)=>{if(!ev)return;sw+=wt[t];for(const e of ev){if(e<lo-cut||e>hi+cut)continue;for(let i=Math.max(0,Math.floor((e-cut-lo)/dE));i<=Math.min(R,Math.ceil((e+cut-lo)/dE));i++){const z=(lo+i*dE-e)/eta;D[i]+=wt[t]*Math.exp(-.5*z*z);}}});
   for(let i=0;i<=R;i++)mx=Math.max(mx,D[i]);if(!(mx>0))return;
   x.beginPath();x.moveTo(1,Y(lo));for(let i=0;i<=R;i++)x.lineTo(1+(w-6)*D[i]/mx,Y(lo+i*dE));x.lineTo(1,Y(hi));x.closePath();x.fillStyle=rgba(C.flat,.25);x.fill();x.strokeStyle=C.flat;x.lineWidth=1.2;x.stroke();
   if(ST.E0!=null){x.fillStyle=rgba(C.win,.16);const y1=Y(ST.E0+P.win),y2=Y(ST.E0-P.win);x.fillRect(0,y1,w,Math.max(1,y2-y1));}
@@ -571,42 +793,57 @@ function scene(glId,ovId,cam,draw){
   return S;
 }
 const bS=window.gl3d?{sp:new gl3d.Spheres(),tb:new gl3d.Tubes(),ms:new gl3d.Mesh()}:null;
-function ldos(){
-  if(!ST.vec||ST.E0==null)return null;const n=GEO.n,wt=new Float64Array(n);let k=0;
-  for(let j=0;j<n;j++){if(Math.abs(ST.vec.ev[j]-ST.E0)>P.win)continue;k++;for(let i=0;i<n;i++)wt[i]+=ST.vec.w[j*n+i];}
-  return k?{wt,k}:null;
+function chosen(){ // states at the chosen momentum inside the energy window
+  if(!ST.vec||ST.E0==null)return [];const o=[];for(let j=0;j<GEO.n;j++)if(Math.abs(ST.vec.ev[j]-ST.E0)<=P.win)o.push(j);return o;
 }
-const vReal=scene('gReal','oReal',{yaw:-.5,pitch:.62,zoom:1.3},(S,x,W,H)=>{
+function ldos(){
+  const sel=chosen(),n=GEO?GEO.n:0;if(!sel.length)return null;const wt=new Float64Array(n),{xr,xi}=ST.vec;
+  for(const j of sel)for(let i=0;i<n;i++)wt[i]+=xr[j*n+i]**2+xi[j*n+i]**2;return {wt,k:sel.length};
+}
+let stmC={key:null,img:null};
+function stmImage(){
+  const sel=chosen();if(!sel.length)return null;const key=[gen,ST.vec.id,sel[0],sel.length,P.tip].join();if(stmC.key!==key){const nx=P.m<3?40:P.m<5?56:72;stmC={key,nx,img:PH.stm(GEO,GEO.H[ST.vec.k],ST.vec.xr,ST.vec.xi,sel,nx,P.tip,5.5)};let m=0;for(const v of stmC.img)m=Math.max(m,v);stmC.max=m||1;}
+  return stmC;
+}
+function stmAt(q,u,v){const n=q.nx,a=((u%1)+1)%1*n,b=((v%1)+1)%1*n,i=Math.floor(a),j=Math.floor(b),f=a-i,g=b-j,I=(x,y)=>q.img[(x%n)*n+y%n];return Math.sqrt(((1-f)*(1-g)*I(i,j)+f*(1-g)*I(i+1,j)+(1-f)*g*I(i,j+1)+f*g*I(i+1,j+1))/q.max);}
+const vReal=scene('gReal','oReal',{yaw:-.5,pitch:.62,zoom:1.12},(S,x,W,H)=>{
   if(!GEO){x.fillText('building the moiré cell…',12,22);return;}
-  const g=GEO,T=P.tiles,S1=g.S1,S2=g.S2,c0=[T*(S1[0]+S2[0])/2,T*(S1[1]+S2[1])/2],L=Math.hypot(S1[0],S1[1])*T,z=P.vz,floor=-(P.d+P.corr)/2*z-.12*L;
+  const g=GEO,T=P.tiles,S1=g.S1,S2=g.S2,c0=[T*(S1[0]+S2[0])/2,T*(S1[1]+S2[1])/2],L=Math.hypot(S1[0],S1[1])*T,z=P.vz,relaxed=P.relax&&g.zmax-g.zmin>1e-6,zAt=i=>Math.sign(g.Z[i])*(g.zmin/2+(Math.abs(g.Z[i])-g.zmin/2)*P.bx)*z,floor=-(g.zmin+(g.zmax-g.zmin)*P.bx)/2*z-.12*L,fl=$('floorSel').value,sq=fl==='stm'?stmImage():null;
   S.view(W,H,L*.92,[0,0,floor*.35]);const {sp,tb,ms}=bS;sp.clear();tb.clear();ms.clear();
   // floor: stacking registry
-  const base=unit(C.stage),hot=unit(C.hot),cool=unit(C.cool),nf=Math.min(90,26*T),col=(u,v)=>{const X=u*S1[0]+v*S2[0],Y=u*S1[1]+v*S2[1],f=(g.reg(X,Y)+1.5)/4.5;return [X-c0[0],Y-c0[1],floor,f>.4?mix(base,hot,(f-.4)*1.5):mix(base,cool,(.4-f)*1.9)];};
+  const base=unit(C.stage),hot=unit(C.hot),cool=unit(C.cool),nf=Math.min(90,26*T),col=(u,v)=>{const X=u*S1[0]+v*S2[0],Y=u*S1[1]+v*S2[1],f=sq?.4+.6*stmAt(sq,u,v):fl==='gap'?gapFrac(u,v):(g.reg(X,Y)+1.5)/4.5;return [X-c0[0],Y-c0[1],floor,f>.4?mix(base,hot,(f-.4)*1.5):mix(base,cool,(.4-f)*1.9)];};
   const gr=[];for(let i=0;i<=nf;i++){gr.push([]);for(let j=0;j<=nf;j++)gr[i].push(col(i/nf*T,j/nf*T));}
   for(let i=0;i<nf;i++)for(let j=0;j<nf;j++)for(const q of [[i,j],[i+1,j],[i,j+1],[i+1,j],[i+1,j+1],[i,j+1]]){const p=gr[q[0]][q[1]];ms.v(p[0],p[1],p[2],p[3]);}
   S.R.mesh(ms,{flat:true});
   const ink=unit(C.ink),cell=(a,b)=>tb.add(a[0]*S1[0]+a[1]*S2[0]-c0[0],a[0]*S1[1]+a[1]*S2[1]-c0[1],floor+.02,b[0]*S1[0]+b[1]*S2[0]-c0[0],b[0]*S1[1]+b[1]*S2[1]-c0[1],floor+.02,.03,.03,ink);
   for(let i=0;i<=T;i++){cell([i,0],[i,T]);cell([0,i],[T,i]);}
   const ld=ldos(),wt=ld&&ld.wt;let mx=0;if(wt)for(const v of wt)mx=Math.max(mx,v);
+  let mom=0;if(ST.scf&&ST.scf.done)for(let i=0;i<g.n;i++)mom=Math.max(mom,Math.abs(ST.scf.nu[i]-ST.scf.nd[i]));if(mom<1e-3)mom=0;
   const lay=$('layerSel').value,lc=[unit(C.l0),unit(C.l1)],soft=lc.map(c=>mix(c,base,.62));
   for(let u=0;u<T;u++)for(let v=0;v<T;v++){const ox=u*S1[0]+v*S2[0]-c0[0],oy=u*S1[1]+v*S2[1]-c0[1];
-    for(let b=0;b<g.nIntra;b++){const i=g.bi[b],l=g.L[i];if(lay!=='both'&&String(l)!==lay)continue;const X=g.X[i]+ox,Y=g.Y[i]+oy,x2=X+g.bx[b],y2=Y+g.by[b];tb.add(X,Y,g.Z[i]*z,x2,y2,g.Z[g.bj[b]]*z,.035,.035,soft[l]);}
-    for(let i=0;i<g.n;i++){const l=g.L[i];if(lay!=='both'&&String(l)!==lay)continue;const s=wt?Math.sqrt(wt[i]/mx):0;sp.add(g.X[i]+ox,g.Y[i]+oy,g.Z[i]*z,.06+.3*s,s>.08?lc[l]:soft[l]);}}
+    for(let b=0;b<g.nIntra;b++){const i=g.bi[b],l=g.L[i];if(lay!=='both'&&String(l)!==lay)continue;const X=g.X[i]+ox,Y=g.Y[i]+oy,x2=X+g.bx[b],y2=Y+g.by[b];tb.add(X,Y,zAt(i),x2,y2,zAt(g.bj[b]),.035,.035,soft[l]);}
+    for(let i=0;i<g.n;i++){const l=g.L[i];if(lay!=='both'&&String(l)!==lay)continue;const s=wt?Math.sqrt(wt[i]/mx):0;sp.add(g.X[i]+ox,g.Y[i]+oy,zAt(i),mom?.07:.06+.3*s,!mom&&s>.08?lc[l]:soft[l]);
+      if(mom){const mi=ST.scf.nu[i]-ST.scf.nd[i],len=1.5*mi/mom;if(Math.abs(len)>.05)tb.arrow(g.X[i]+ox,g.Y[i]+oy,zAt(i)-len/2,0,0,len,.05,mi>0?lc[1]:lc[0]);}}}
   S.R.tubes(tb);S.R.spheres(sp);
-  $('hReal').textContent=`${T}×${T} moiré cells · vertical ${P.vz===1?'to scale':'×'+P.vz}`;
+  $('hReal').textContent=`${T}×${T} moiré cells · height ${P.vz===1?'to scale':'×'+P.vz}${relaxed&&P.bx>1?` · buckling ×${P.bx}`:''}${mom?` · red up, blue down, largest ${mom.toFixed(2)} μB`:''}`;
   // read-outs
+  drawStm();
   const chips=[];$('rInfo').textContent=ST.vec?`at ${({G:'Γ',K:'K',M:'M'})[ST.vec.k]}`:'solving…';
   if(ST.vec&&!ld)chips.push(`<span class="chip">No state within ±${P.win} of ${ST.E0==null?'…':ST.E0.toFixed(4)} here. Click a band, or widen the window.</span>`);
   if(ld){let s=0,s2=0,l1=0,aa=0,ns=0;for(let i=0;i<g.n;i++){s+=wt[i];s2+=wt[i]**2;if(g.L[i])l1+=wt[i];if(g.siteReg[i]>1.5){aa+=wt[i];ns++;}}const e=ns?(aa/s)/(ns/g.n):0;
     chips.push(`<span class="chip">energy <b>${ST.E0.toFixed(4)} t</b></span>`,`<span class="chip">states <b>${ld.k}</b></span>`,`<span class="chip">spread over <b>${(100*s*s/(g.n*s2)).toFixed(0)}%</b> of atoms</span>`,`<span class="chip">top layer <b>${(100*l1/s).toFixed(0)}%</b></span>`,`<span class="chip ${e>1.3?'hl':''}">AA weight <b>×${e.toFixed(1)}</b> an even spread</span>`);}
   $('rChips').innerHTML=chips.join('');
 });
+function gapFrac(u,v){ // nearest top-layer atom's height, 0 at the closest approach and 1 at the widest
+  const g=GEO;if(!g.zmap||g.zmap.id!==gen){const n=30,a=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){let best=9e9,z=0;const x=(i*g.S1[0]+j*g.S2[0])/n,y=(i*g.S1[1]+j*g.S2[1])/n;for(let q=0;q<g.n;q++)if(g.L[q])for(let s=-1;s<=1;s++)for(let t=-1;t<=1;t++){const d=(g.X[q]+s*g.S1[0]+t*g.S2[0]-x)**2+(g.Y[q]+s*g.S1[1]+t*g.S2[1]-y)**2;if(d<best){best=d;z=g.Z[q];}}a.push(z);}g.zmap={id:gen,n,a};}
+  const q=g.zmap,z=q.a[(Math.floor(u*q.n)%q.n)*q.n+Math.floor(v*q.n)%q.n],r=g.zmax-g.zmin;return r>1e-6?(2*z-g.zmin)/r:.4;}
+$('floorSel').addEventListener('change',()=>vReal.redraw());
 function surfBands(){ // the P.nsurf bands whose mean energies sit closest to E0
   const s=ST.stats;if(!s||ST.E0==null)return null;const n=GEO.n,k=Math.min(P.nsurf,n);let best=0,bd=Infinity;for(let b=0;b<n;b++){const d=Math.max(s.lo[b]-ST.E0,ST.E0-s.hi[b],0)*1e3+Math.abs((s.lo[b]+s.hi[b])/2-ST.E0);if(d<bd){bd=d;best=b;}}
   const a=clamp(best-Math.floor(k/2),0,n-k);return {a,b:a+k-1,c:best};
 }
 const vSurf=scene('gSurf','oSurf',{yaw:-.45,pitch:.36,zoom:1},(S,x,W,H)=>{
-  const M=ST.mesh,q=surfBands();if(!M||!q||!M.ev.every(Boolean)){const n=M?M.ev.filter(Boolean).length:0;x.fillText(M?`solving the zone: ${n} of ${M.ev.length} momenta`:'waiting for the solver…',12,22);$('sfInfo').textContent='';return;}
+  const M=ST.mesh?{...ST.mesh,ev:ST.mesh.evs[view1()]}:null,q=surfBands();if(!M||!q||!M.ev.every(Boolean)){const n=M?M.ev.filter(Boolean).length:0;x.fillText(M?`solving the zone: ${n} of ${M.ev.length} momenta`:'waiting for the solver…',12,22);$('sfInfo').textContent='';return;}
   let lo=Infinity,hi=-Infinity;for(const ev of M.ev){lo=Math.min(lo,ev[q.a]);hi=Math.max(hi,ev[q.b]);}
   const kR=Math.hypot(...GEO.H.K),hgt=1.5,span=Math.max(hi-lo,1e-9),zz=e=>((e-lo)/span-.5)*hgt;S.view(W,H,1.62,[0,0,-.12]);
   const {ms,tb}=bS;ms.clear();tb.clear();const P2=M.pts.map(p=>[p.k[0]/kR,p.k[1]/kR]),nb=q.b-q.a+1,A=unit(C.l0),B=unit(C.flat),D=unit(C.hot);
@@ -631,10 +868,73 @@ $('layerSel').addEventListener('change',drawReal);
 function drawChecks(){
   const c=ST.chk,s=symmetry(),rows=[],row=(ok,l,m)=>rows.push(`<span class="${ok===null?'na':ok?'ok':'no'}">${ok===null?'–':ok?'✓':'✗'}</span><span>${l}</span><span class="m">${m}</span>`),e=v=>v===undefined?'solving…':v.toExponential(0)+' t',t=v=>v===undefined?null:v<1e-9;
   row(ST.path&&ST.sum?ST.sum<1e-9:null,'Eigenvalues add up to the trace of H and of H², at every momentum',ST.sum?ST.sum.toExponential(0):'solving…');
-  row(t(c.fold),'Uncoupled layers reproduce the exact single-layer bands',e(c.fold));
-  row(s.c3?t(c.rot):null,s.c6?'Spectrum is unchanged by a 60° rotation of momentum':s.c3?'Spectrum is unchanged by a 120° rotation of momentum':'Rotation symmetry: broken by the slide',s.c3?e(c.rot):'not expected');
-  row(s.tr?t(c.tr):null,s.tr?'Time reversal: E(k) = E(−k)':'Time reversal: broken by the flux',s.tr?e(c.tr):'not expected');
+  row(t(c.fold),'Uncoupled rigid layers reproduce the exact single-layer bands',e(c.fold));
+  const scfSym=P.U>0?1e-4:1e-9;
+  row(s.c3&&c.rot!==undefined?c.rot<scfSym:null,s.c6?'Spectrum is unchanged by a 60° rotation of momentum':s.c3?'Spectrum is unchanged by a 120° rotation of momentum':'Rotation symmetry: broken by the slide',s.c3?e(c.rot):'not expected');
+  row(s.tr&&c.tr!==undefined?c.tr<scfSym:null,s.tr?'Time reversal: E(k) = E(−k)':P.flux?'Time reversal: broken by the flux':'E(k) = E(−k) within one spin: broken by spin–orbit',s.tr?e(c.tr):'not expected');
+  if(P.relax&&GEO)row(GEO.rres<1e-9,'Relaxed atoms: leftover force balance error',GEO.rres.toExponential(0)+' a');
+  const A=ST.arpes;if(A&&A.w.every(Boolean)){const want=GEO.n/2*(1+A.dep**2);let m=0;for(const w of A.w){let q=0;for(const v of w)q+=v;m=Math.max(m,Math.abs(q/want-1));}row(m<1e-5,'ARPES brightness over all bands adds up to the number of atoms seen',m.toExponential(0));}
+  const K=ST.chern;if(K&&K.r){const q=K.r.reduce((a,r)=>a+r.C,0);row(P.tp===0||P.U||K.below<=1e-3?null:Math.abs(q-Math.round(q))<1e-6,'Chern numbers of all pieces add to a whole number',q.toFixed(3));}
+  if(ST.scf){row(ST.scf.done,'Mean field reproduces itself',ST.scf.err.toExponential(0)+' e');
+    if(P.tp===0&&!P.lso&&!P.flux&&!P.breath&&P.fill==='half'&&P.seed!=='pm')row(Math.abs(ST.scf.Mabs-2*GEO.N)<1e-3,'Mielke’s theorem: one μB per kagome cell in each sheet',`${ST.scf.Mabs.toFixed(3)} of ${2*GEO.N}`);}
   $('chk').innerHTML=rows.join('');
+}
+
+/* =================================================================== instruments */
+const ramp=(u)=>{const a=rgb(C.stage),b=rgb(C.l1),c=rgb(C.win);u=clamp(u,0,1);return u<.55?mix(a,b,u/.55):mix(b,mix(c,document.documentElement.style&&isDark()?[255,255,255]:[255,240,170],.35),(u-.55)/.45);};
+const isDark=()=>{const c=rgb(C.bg);return c[0]+c[1]+c[2]<380;};
+const cA=$('cArpes');let aMap=null;
+function drawArpes(){
+  const [x,w,h]=fit(cA),pl=46,pr=8,pt=8,pb=22,A=ST.arpes;x.font='10px '+mono();x.fillStyle=C.muted;if(!A||!A.ev.some(Boolean)){x.fillText('waiting for the bands…',pl+6,pt+16);$('aInfo').textContent='';return;}
+  let lo=Infinity,hi=-Infinity;for(const ev of A.ev)if(ev){lo=Math.min(lo,ev[0]);hi=Math.max(hi,ev[ev.length-1]);}const pad=.04*(hi-lo)+2*P.res;lo-=pad;hi+=pad;aMap={lo,hi,pt,pb,h};
+  const np=A.ks.length,ne=220,I=new Float32Array(np*ne),de=(hi-lo)/ne;let mx=0;
+  A.ev.forEach((ev,i)=>{if(!ev)return;const wt=A.w[i];for(let b=0;b<ev.length;b++){if(wt[b]<1e-4)continue;const c=(ev[b]-lo)/de-.5,r=Math.ceil(4*P.res/de);for(let q=Math.max(0,Math.floor(c-r));q<=Math.min(ne-1,c+r);q++)I[i*ne+q]+=wt[b]*Math.exp(-.5*((q-c)*de/P.res)**2);}});
+  const so=Float32Array.from(I).sort();mx=so[Math.floor(so.length*.992)]||1;
+  const im=new ImageData(np,ne);for(let i=0;i<np;i++)for(let q=0;q<ne;q++){const c=ramp(Math.pow(I[i*ne+q]/mx,.6)),o=((ne-1-q)*np+i)*4;im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=255;}
+  const t=document.createElement('canvas');t.width=np;t.height=ne;t.getContext('2d').putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(t,pl,pt,w-pl-pr,h-pt-pb);
+  const Y=e=>pt+(hi-e)/(hi-lo)*(h-pt-pb),X=u=>pl+u*(w-pl-pr);
+  x.strokeStyle=rgba(C.ink,.45);x.setLineDash([1.5,4]);for(let b=0;b<3;b++){x.beginPath();A.ks.forEach((k,i)=>{const q=rotv(k,-GEO.th/2),e=monoBands(q[0],q[1],A.s)[b]+P.V/2,xx=X((i+.5)/np);i?x.lineTo(xx,Y(e)):x.moveTo(xx,Y(e));});if(!P.U)x.stroke();}x.setLineDash([]);
+  x.fillStyle=C.muted;x.textAlign='right';const st=niceStep((hi-lo)/6);for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)x.fillText((+v.toPrecision(4)).toString(),pl-5,Y(v)+3);
+  x.textAlign='center';['Γ','K','M','Γ′'].forEach((s,i)=>{const xx=X(A.ticks[i]);x.strokeStyle=rgba(C.muted,.5);x.beginPath();x.moveTo(xx,pt);x.lineTo(xx,h-pb);x.stroke();x.fillText(s,clamp(xx,pl+5,w-10),h-6);});
+  x.save();x.translate(11,(pt+h-pb)/2);x.rotate(-Math.PI/2);x.fillText('energy (units of t)',0,0);x.restore();
+  for(const [e,c] of [[ST.E0,C.win],[ST.scf&&ST.scf.mu,C.ink]])if(e!=null){x.strokeStyle=c;x.setLineDash([4,3]);x.beginPath();x.moveTo(pl,Y(e));x.lineTo(w-pr,Y(e));x.stroke();x.setLineDash([]);}
+  const d=A.ev.filter(Boolean).length;$('aInfo').textContent=d<np?`${d} of ${np} momenta`:`${np} momenta${spins().length>1?A.s>0?' · spin up':' · spin down':''}`;
+}
+cA.addEventListener('click',e=>{if(!aMap)return;const y=e.clientY-cA.getBoundingClientRect().top,m=aMap;ST.E0=clamp(m.hi-(y-m.pt)/(m.h-m.pt-m.pb)*(m.hi-m.lo),m.lo,m.hi);if(ST.vec)ST.E0=ST.vec.ev.reduce((a,b)=>Math.abs(b-ST.E0)<Math.abs(a-ST.E0)?b:a);drawAll();});
+const cT=$('cStm');
+function drawStm(){
+  const [x,w,h]=fit(cT);x.fillStyle=C.stage;x.fillRect(0,0,w,h);x.font='10px '+mono();x.fillStyle=C.muted;const q=GEO&&ST.vec?stmImage():null;if(!q){x.fillText(ST.vec?'No state in the window at this momentum.':'waiting for the states…',12,20);$('tInfo').textContent='';return;}
+  const L=Math.hypot(...GEO.S1),span=2.6*L,sc=w/span,{S1,S2}=GEO,det=S1[0]*S2[1]-S1[1]*S2[0],r=2,nw=Math.round(w/r),nh=Math.round(h/r),im=new ImageData(nw,nh);
+  for(let j=0;j<nh;j++)for(let i=0;i<nw;i++){const X=(i*r-w/2)/sc,Y=-(j*r-h/2)/sc,c=ramp(stmAt(q,(X*S2[1]-Y*S2[0])/det,(S1[0]*Y-S1[1]*X)/det)),o=(j*nw+i)*4;im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=255;}
+  const t=document.createElement('canvas');t.width=nw;t.height=nh;t.getContext('2d').putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(t,0,0,w,h);
+  const c=S1.map((v,i)=>(v+S2[i])/2),p=(a,b)=>[w/2+(a*S1[0]+b*S2[0]-c[0])*sc,h/2-(a*S1[1]+b*S2[1]-c[1])*sc];x.strokeStyle=rgba(C.ink,.6);x.lineWidth=1;x.beginPath();[[0,0],[1,0],[1,1],[0,1]].forEach((q,i)=>{const z=p(...q);i?x.lineTo(...z):x.moveTo(...z);});x.closePath();x.stroke();
+  const nm=niceStep(L*P.aA/10/2),px=nm*10/P.aA*sc;x.fillStyle=rgba(C.panel,.8);x.fillRect(8,h-28,px+16,20);x.fillStyle=C.ink;x.fillRect(16,h-14,px,2);x.textAlign='left';x.fillText(nm+' nm',16,h-18);
+  $('tInfo').textContent=`E = ${ST.E0.toFixed(3)} t · at ${({G:'Γ',K:'K',M:'M'})[ST.vec.k]}`;
+}
+
+/* =================================================================== topology and magnetism read-outs */
+function drawChern(){
+  const c=ST.chern,el=$('chern'),cap=$('chCap'),btn=$('runChern');btn.hidden=!canChern();
+  if(!canChern()){$('cInfo2').textContent='';el.innerHTML='<p class="note">Every Chern number is zero here: without spin–orbit coupling or flux, the states at k and −k cancel. Turn up λ or press Spin–orbit above.</p>';cap.textContent='';return;}
+  if(!c){$('cInfo2').textContent='';el.innerHTML=`<p class="note">${P.m>3?'Large cell: press Compute to run it.':'Runs once the bands are in.'}</p>`;cap.textContent='';return;}
+  if(!c.r){$('cInfo2').textContent=`${c.nk*c.nk-c.left} of ${c.nk*c.nk} momenta`;el.innerHTML='<p class="note">Solving…</p>';cap.textContent='';return;}
+  const tot=c.r.reduce((a,r)=>a+r.C,0),bad=c.r.filter(r=>r.worst>.5).length;$('cInfo2').textContent=`${c.nk}×${c.nk} mesh · spin ${c.s>0?'up':'down'}`;
+  el.innerHTML=`<div class="scroll"><table class="tbl"><thead><tr><th>bands</th><th>energy</th><th>width</th><th>gap</th><th>Chern</th></tr></thead><tbody>${c.r.slice().reverse().map(r=>{const k=Math.round(r.C);return `<tr data-e="${(r.lo+r.hi)/2}"><td>${r.g[0]===r.g[1]?r.g[0]+1:`${r.g[0]+1}–${r.g[1]+1}`}</td><td>${((r.lo+r.hi)/2).toFixed(3)}</td><td>${fmtE(r.hi-r.lo)}</td><td>${r.gap===Infinity?'–':fmtE(r.gap)}</td><td class="${r.worst>.5?'q':'c'}">${k===0?'0':(k>0?'+':'−')+Math.abs(k)}${r.worst>.5?' ?':''}</td></tr>`;}).join('')}</tbody></table></div>`;
+  cap.innerHTML=`Total <b>${Math.round(tot)===0?0:(tot>0?'+':'−')+Math.abs(Math.round(tot))}</b>${c.below<1e-3?', though the manifold touches the bands below, so its total is not protected':''}. ${bad?`<b>${bad} marked ?</b>: the Berry curvature is too sharp for this mesh. Raise the Chern mesh under Sampling. `:''}${spins().length===1&&P.lso&&!P.flux?'Spin down has the opposite signs, so charge does not Hall-conduct but spin does. ':''}Click a row to see where that band lives.`;
+}
+$('chern').addEventListener('click',e=>{const r=e.target.closest('tr[data-e]');if(!r)return;const E=+r.dataset.e;ST.E0=ST.vec?ST.vec.ev.reduce((a,b)=>Math.abs(b-E)<Math.abs(a-E)?b:a):E;drawAll();});
+const SEED={fm:'both layers up',afm:'layers opposite',pm:'no moments'};
+function drawMag(){
+  const cv=$('cScf'),el=$('mag'),cap=$('mCap');
+  if(!(P.U>0)){cv.style.display='none';$('mInfo').textContent='';el.innerHTML='<p class="note">Repulsion is off, so electrons ignore each other and nothing is magnetic. Turn up U or press Repulsion above.</p>';cap.textContent='';return;}
+  cv.style.display='';const [x,w,h]=fit(cv),pl=40,pb=20,pt=8,runs=ST.runs.filter(r=>r.errs&&r.errs.length),cols={pm:C.muted,fm:C.l1,afm:C.l0};x.font='10px '+mono();
+  if(runs.length){const n=Math.max(8,...runs.map(r=>r.errs.length)),X=i=>pl+i/(n-1)*(w-pl-8),Y=v=>pt+(0-Math.log10(Math.max(v,1e-8)))/8*(h-pt-pb);x.strokeStyle=C.soft;x.fillStyle=C.muted;x.textAlign='right';for(let v=0;v>=-8;v-=2){const y=Y(10**v);x.beginPath();x.moveTo(pl,y);x.lineTo(w-8,y);x.stroke();x.fillText('1e'+v,pl-4,y+3);}
+    x.textAlign='center';x.fillText('step · change in electrons per atom',(pl+w)/2,h-5);for(const r of runs){x.strokeStyle=x.fillStyle=cols[r.seed];x.lineWidth=1.6;x.beginPath();r.errs.forEach((e,i)=>i?x.lineTo(X(i),Y(e)):x.moveTo(X(i),Y(e)));x.stroke();}}
+  const e0=runs.length?Math.min(...runs.filter(r=>r.done).map(r=>r.E)):0;
+  el.innerHTML=`<table class="tbl"><thead><tr><th>started from</th><th>energy above lowest</th><th>net moment</th><th>sum of |moments|</th></tr></thead><tbody>${ST.runs.map(r=>`<tr><td style="color:${cols[r.seed]}">${SEED[r.seed]}${r===ST.scf?' ◂ kept':''}</td><td>${r.done?(Math.max(0,r.E-e0)/P.t).toFixed(4)+' t':r.it?'…':'–'}</td><td>${r.done?r.M.toFixed(2)+' μB':'–'}</td><td>${r.done?r.Mabs.toFixed(2)+' μB':'–'}</td></tr>`).join('')}</tbody></table>`;
+  const s=ST.scf;$('mInfo').textContent=s?`U = ${P.U.toFixed(2)} t, per moiré cell`:'solving…';if(!s){cap.textContent='';return;}
+  const sat=P.fill==='half'?2*GEO.N:+P.fill,kind=s.Mabs<.05?'no magnetism':Math.abs(s.M)>.9*s.Mabs?'a ferromagnet':Math.abs(s.M)<.1*s.Mabs?'sheets ordered in opposite directions':'a partly cancelling pattern';
+  cap.innerHTML=`Lowest state found: <b>${kind}</b>, with ${(100*s.Mabs/sat).toFixed(0)}% of the moment the holes could carry. Bands above are drawn with this field included, one colour per spin. Mean field favours order, so small energy differences here should not be trusted.`;
 }
 
 /* =================================================================== flatness */
@@ -643,12 +943,12 @@ function drawFlat(){
   const [x,w,h]=fit(cF),pl=40,pr=8,pt=8,pb=34,s=ST.stats;x.font='10px '+mono();x.fillStyle=C.muted;
   if(!s){x.fillText('waiting for bands…',pl,pt+14);$('fKV').innerHTML='';$('fInfo').textContent='';return;}
   const n=s.lo.length;let eLo=Infinity,eHi=-Infinity;for(let b=0;b<n;b++){eLo=Math.min(eLo,s.lo[b]);eHi=Math.max(eHi,s.hi[b]);}
-  const yMin=-6,yMax=1,X=e=>pl+(e-eLo)/(eHi-eLo)*(w-pl-pr),Y=v=>pt+(yMax-v)/(yMax-yMin)*(h-pt-pb);x.strokeStyle=C.soft;x.textAlign='right';
+  const yMin=-8,yMax=1,X=e=>pl+(e-eLo)/(eHi-eLo)*(w-pl-pr),Y=v=>pt+(yMax-v)/(yMax-yMin)*(h-pt-pb);x.strokeStyle=C.soft;x.textAlign='right';
   for(let v=yMin;v<=yMax;v++){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(w-pr,Y(v));x.stroke();x.fillText(v===0?'1':v===1?'10':`1e${v}`,pl-4,Y(v)+3);}
   x.textAlign='center';const st=niceStep((eHi-eLo)/5);for(let v=Math.ceil(eLo/st)*st;v<=eHi;v+=st)x.fillText((+v.toPrecision(4)).toString(),X(v),h-pb+13);x.fillText('mean energy',(pl+w-pr)/2,h-3);
   x.save();x.translate(9,(pt+h-pb)/2);x.rotate(-Math.PI/2);x.fillText('bandwidth / t',0,0);x.restore();
   if(ST.E0!=null){x.fillStyle=rgba(C.win,.25);x.fillRect(X(ST.E0-P.win)-1,pt,Math.max(2,X(ST.E0+P.win)-X(ST.E0-P.win)+2),h-pt-pb);}
-  for(let b=0;b<n;b++){const man=b>=s.m0;x.fillStyle=man?C.flat:rgba(C.ink,.45);x.beginPath();x.arc(X((s.hi[b]+s.lo[b])/2),Y(clamp(Math.log10(Math.max((s.hi[b]-s.lo[b])/P.t,1e-6)),yMin,yMax)),man?2.6:1.8,0,TAU);x.fill();}
+  for(let b=0;b<n;b++){const man=b>=s.m0;x.fillStyle=man?C.flat:rgba(C.ink,.45);x.beginPath();x.arc(X((s.hi[b]+s.lo[b])/2),Y(clamp(Math.log10(Math.max((s.hi[b]-s.lo[b])/P.t,1e-8)),yMin,yMax)),man?2.6:1.8,0,TAU);x.fill();}
   const Wd=s.manHi-s.manLo,A=Math.abs(GEO.S1[0]*GEO.S2[1]-GEO.S1[1]*GEO.S2[0])*(P.aA*1e-8)**2;$('fInfo').textContent=`${s.cnt} momenta`;
   $('fKV').innerHTML=`<dt>top-band manifold</dt><dd>${2*GEO.N} bands, ${fmtE(Wd)} t wide</dd><dt>narrowest band in it</dt><dd>${fmtE(s.narrow)} t = ${meV(s.narrow)}</dd>`+
     `<dt>gapped pieces</dt><dd>${s.groups}${s.groups>1?` · widest gap ${fmtE(s.bigGap)} t`:''}</dd><dt>gap to the bands below</dt><dd>${s.gapBelow>0?fmtE(s.gapBelow)+' t':'overlap'}</dd><dt>one electron per moiré cell</dt><dd>${(1/A/1e12).toFixed(2)}×10¹² cm⁻²</dd>`;
@@ -661,7 +961,7 @@ const SW={gen:-1,res:{},left:{}};
 $('runSweep').addEventListener('click',()=>{
   SW.gen=Math.random();SW.res={};SW.left={};queue=queue.filter(t=>t.job!=='sweep');
   for(let m=1;m<=P.mmax;m++){const N=cellsOf(m),th=thetaOf(m)*D2R,S1=rotv([m+(m+1)/2,(m+1)*SQ3/2],-th/2),H=hsPoints(S1,rotv(S1,Math.PI/3)),g=(a,b)=>[a*H.b1[0]+b*H.b2[0],a*H.b1[1]+b*H.b2[1]];
-    const ks=[H.G,H.K,H.M,g(.31,.17),g(.43,.62)];SW.left[m]=ks.length;SW.res[m]={th:th/D2R,N,evs:[]};ks.forEach(k=>queue.push({cmd:'evals',job:'sweep',idx:m,k,p:physP({m}),gen:SW.gen}));}
+    const ks=[H.G,H.K,H.M,g(.31,.17),g(.43,.62),g(.12,.08),g(.25,.25),g(.4,.1),g(.55,.2),g(.2,.45)];SW.left[m]=ks.length;SW.res[m]={th:th/D2R,N,evs:[]};ks.forEach(k=>queue.push({cmd:'evals',job:'sweep',idx:m,k,p:physP({m}),s:1,gen:SW.gen}));}
   pump();setProg();$('sInfo').textContent='running…';drawSweep();
 });
 function sweepResult(msg){
@@ -686,18 +986,18 @@ function drawSweep(){
 
 /* =================================================================== boot */
 function drawAll(){
-  $('bLegend').innerHTML=`<span><i style="background:${C.flat}"></i>top-band manifold</span><span><i style="background:${C.ink}"></i>other bands</span>${P.ghost?`<span><i style="background:${C.ghost}"></i>uncoupled layers (exact)</span>`:''}<span><i style="background:${C.win}"></i>energy sent to 3D</span>`;
-  if(GEO)updateSub();drawBands();vReal.redraw();vSurf.redraw();drawChecks();drawFlat();drawSweep();
+  $('bLegend').innerHTML=`<span><i style="background:${C.flat}"></i>top-band manifold</span><span><i style="background:${C.ink}"></i>other bands</span>${P.ghost?`<span><i style="background:${C.ghost}"></i>uncoupled layers (exact)</span>`:''}<span><i style="background:${C.win}"></i>energy sent to 3D</span><span id="lgSpin" hidden><i style="background:var(--l1)"></i>the other spin</span>`;
+  if(GEO)updateSub();drawBands();vReal.redraw();vSurf.redraw();drawChecks();drawFlat();drawSweep();drawArpes();drawChern();drawMag();drawStm();
 }
 readTokens();
 const retheme=()=>{readTokens();drawAll();};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
 const themeObs=new MutationObserver(retheme);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-makePool();buildControls();
+makePool();buildControls();buildPresets();
 let rsT=0;const sizeObs=new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(drawAll,60);});sizeObs.observe(document.querySelector('.main'));
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({P}));
-const start=d=>{if(d&&d.P)for(const k in d.P)if(k in PS)P[k]=d.P[k];syncControls();recompute();};
+const start=d=>{if(d&&d.P)for(const k in d.P)if(k in PS)P[k]=d.P[k];if(!(d&&d.P))setPresetBtn('relaxed');syncControls();recompute();};
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 </script>
 </body>
