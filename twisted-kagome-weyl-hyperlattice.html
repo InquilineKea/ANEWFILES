@@ -355,7 +355,7 @@ select.btn{padding-right:6px}
       <p class="cap"><b>Reading the last three rows:</b> nothing was tuned to match them. Freeing the spins fixes FeSn and makes Co₃Sn₂S₂ worse, so its magnetism is not just arrows turning. HoAgGe’s atoms hold their spins to an axis; with these couplings even a pull of 30 units is too weak to keep its order. These are large-sample runs; the small open sample on screen orders lower and less sharply.</p>
       <p class="cap"><b>Do not lean on 340 K:</b> arrows here have length S. Quantum spins count as √(S(S+1)), which would push the free-spin figures up, by as much as 2 times for FeSn and 6 times for Co₃Sn₂S₂.</p>
       <p class="cap"><b>Electrons:</b> the Co₃Sn₂S₂ model has t = 0.15 eV and a spin splitting of 0.36 eV. Its paper leaves the relative sign of two small spin–orbit terms unclear. The sign used here puts the Weyl nodes 62 meV above the Fermi level; first-principles work says 60.</p>
-      <p class="cap"><b>Still invented:</b> the twist, the many-body K terms, the sheaf, the interface field and the constraint rules. No measured values exist for these. Presets below FeSn in the menu use plain numbers to show an idea, not a crystal.</p>
+      <p class="cap"><b>Still invented:</b> the twist, the many-body K terms, the sheaf, the interface field and the constraint rules. No measured values exist for these. The page opens on untwisted Co₃Sn₂S₂ with all of these off. “Full hyperlattice” turns them on, and there the sheaf term outweighs the measured couplings. Presets under “Toy models” use plain numbers to show an idea, not a crystal.</p>
     </section>
     <section class="pan">
       <h2>Checks and sources</h2>
@@ -554,8 +554,9 @@ const MATERIALS={
  fesn:{aA:5.298,d:.84,breath:0,mtwist:0,J:1,J2:.246,J2b:0,J3:0,Jd:0,Jp:-.459,decay:20,rc:.3,slideX:0,slideY:0,eJ:20.7,dim:'vec',axis:'z',aniso:-.0025},
  fe3sn2:{aA:5.34,breath:.03,mtwist:0,eJ:0,axis:'z',aniso:0},nb3cl8:{aA:6.87,breath:.17,mtwist:0,eJ:0,axis:'z',aniso:0}};
 const TMEAS={cosns:[175],hoagge:[11.6],fesn:[365]},MATNAME={cosns:'Co₃Sn₂S₂',hoagge:'HoAgGe',fesn:'FeSn'};
+const OPENING='magnet',PRESET_GROUPS=[['Real crystals, simplified',['magnet','hoagge','fesn']],['Invented stack',['full']],['Toy models',null]];
 const PRESETS={
- full:{label:'Full hyperlattice (twisted Co₃Sn₂S₂)',P:{layers:3,theta:7,radius:4.5},ON:{},CPL:{}},
+ full:{label:'Full hyperlattice (invented)',P:{layers:3,theta:7,radius:4.5},ON:{},CPL:{}},
  magnet:{label:'Co₃Sn₂S₂, warming up',P:{layers:3,theta:0,radius:6,g:0,init:'ferro',schedule:'anneal',T0:.04,T1:1.6,annealLen:1600,sweeps:2,nodeColor:'spin'},ON:{tense:false,hyper:false,sheaf:false},CPL:{}},
  hoagge:{cam:'top',label:'HoAgGe kagome ice, cooling',P:{material:'hoagge',...MATERIALS.hoagge,layers:1,radius:7,schedule:'anneal',T0:3,T1:.2,annealLen:3000,sweeps:6,bondColor:'sat',nodeColor:'spin'},ON:{tense:false,moire:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
  fesn:{label:'FeSn, sheets opposed',P:{material:'fesn',...MATERIALS.fesn,layers:4,theta:0,radius:5,T:.3,sweeps:4,nodeColor:'spin'},ON:{tense:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
@@ -2314,7 +2315,7 @@ $('cfgApply').addEventListener('click',()=>{
   try{const o=JSON.parse($('cfgText').value);applyState(o.P||{},o.ON||{},o.CPL||{},false);$('cfgMsg').textContent='Applied.';}
   catch(e){$('cfgMsg').textContent='That is not valid JSON: '+e.message;}
 });
-$('cfgReset').addEventListener('click',()=>{applyPreset('full');$('preset').value='full';$('cfgMsg').textContent='Reset to the full hyperlattice preset.';});
+$('cfgReset').addEventListener('click',()=>{applyPreset(OPENING);$('preset').value=OPENING;$('cfgMsg').textContent=`Reset to “${PRESETS[OPENING].label}”.`;});
 function applyState(p,on,cpl,fromDefaults=true){
   const baseP=fromDefaults?DEFAULT_P:P,baseON=fromDefaults?DEFAULT_ON:ON,baseC=fromDefaults?DEFAULT_CPL:CPL;
   const nP={...baseP};for(const k in p)if(k in PARAM)nP[k]=p[k];
@@ -2323,7 +2324,7 @@ function applyState(p,on,cpl,fromDefaults=true){
   syncUI();HH.n=0;HH.t.fill(0);MAV=0;build();weylCompute();surfCompute();runHall();recouple();renderFormula();drawWeyl();TR.i=0;TR.full=false;statsDirty=true;
 }
 function applyPreset(id){const pr=PRESETS[id];applyState(pr.P,pr.ON,pr.CPL,true);if(pr.cam==='top'){cam.yaw=0;cam.pitch=Math.PI/2;cam.zoom=1.15;}else{cam.yaw=-.55;cam.pitch=.42;cam.zoom=1;}}
-$('preset').innerHTML=Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
+{const used=PRESET_GROUPS.flatMap(g=>g[1]||[]);$('preset').innerHTML=PRESET_GROUPS.map(([n,ks])=>`<optgroup label="${n}">${(ks||Object.keys(PRESETS).filter(k=>!used.includes(k))).map(k=>`<option value="${k}">${PRESETS[k].label}</option>`).join('')}</optgroup>`).join('');}
 $('preset').addEventListener('change',e=>applyPreset(e.target.value));
 
 /* ------------------------------------------------------------------ run loop */
@@ -2358,9 +2359,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readTo
 new MutationObserver(()=>{readTokens();renderFormula();drawWeyl();statsDirty=true;}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 buildUI();buildSparks();buildFlow();document.querySelector('.app').classList.add('pin');
 resize();
-const hot=window.claude&&window.claude.hot,start=d=>{applyPreset('full');$('preset').value='full';if(d&&d.cfg)applyState(d.cfg.P,d.cfg.ON,d.cfg.CPL,false);};
+const hot=window.claude&&window.claude.hot,start=d=>{applyPreset(OPENING);$('preset').value=OPENING;if(d&&d.cfg)applyState(d.cfg.P,d.cfg.ON,d.cfg.CPL,false);};
 start(hot&&hot.data);if(hot&&hot.snapshot)hot.snapshot(()=>({cfg:snapshot()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.cfg)start(d);});
-caption('ising','sheaf');
+caption('kagome','ising');
 window.addEventListener('resize',()=>{drawWeyl();statsDirty=true;});
 requestAnimationFrame(loop);
 </script>
