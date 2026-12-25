@@ -31,6 +31,16 @@ class MoireParams:
     V: float = 0.0        # interlayer bias, layer 0 at -V/2
     sx: float = 0.0       # slide of layer 1 (lattice units, before rotation)
     sy: float = 0.0
+    # model of the current moire page; the defaults above/below keep the first model reproducible
+    form: str = "gauss"   # "gauss": tp*exp(-rho^2/2xi^2); "exp": tp*exp(-gamma*(r-d)/d) in 3D distance r
+    gamma: float = 20.0
+    d: float = 0.9        # interlayer spacing at AB stacking
+    corr: float = 0.0     # extra spacing at AA stacking
+    centre: str = "site"  # twist centre: "site" or "hex" (sixfold)
+
+    @classmethod
+    def page(cls, **kw):
+        return cls(**{**dict(form="exp", centre="hex", tp=0.267), **kw})
 
 
 @dataclass
@@ -86,6 +96,8 @@ def moire_build(p: MoireParams) -> Supercell:
     R = int(math.ceil(np.hypot(*S1))) * 2 + 3
     ii, jj = np.meshgrid(np.arange(-R, R + 1), np.arange(-R, R + 1), indexing="ij")
     base = np.stack([ii + jj / 2, jj * SQ3 / 2], -1).reshape(-1, 2)
+    if p.centre == "hex":
+        base = base - np.array([r / 2 + .5, (r + 1) * SQ3 / 6])
     xy, lay, sub = [], [], []
     for l, ang in enumerate((-th / 2, th / 2)):
         shift = np.array([p.sx, p.sy]) if l else np.zeros(2)
@@ -106,7 +118,8 @@ def moire_build(p: MoireParams) -> Supercell:
     sub = np.concatenate(sub)
     n = len(lay)
 
-    shifts = np.array([u * S1 + v * S2 for u in (-1, 0, 1) for v in (-1, 0, 1)])
+    sh = range(-2, 3) if m < 3 else (-1, 0, 1)
+    shifts = np.array([u * S1 + v * S2 for u in sh for v in sh])
     d = xy[None, :, None, :] + shifts[None, None, :, :] - xy[:, None, None, :]  # (i, j, s, 2)
     dist = np.linalg.norm(d, axis=-1)
     same = lay[:, None] == lay[None, :]
@@ -122,7 +135,19 @@ def moire_build(p: MoireParams) -> Supercell:
         i, j, s = np.nonzero(mask)
         I.append(i); J.append(j); D.append(d[i, j, s]); A.append(np.full(len(i), -amp * np.exp(1j * ph)))
     rc = min(p.rc, 4 * p.xi + 0.05)
-    if p.tp != 0:
+    if p.form == "exp":
+        b = np.array([[TAU, -TAU / SQ3], [0, 2 * TAU / SQ3]])
+        b = np.vstack([b, -b.sum(0)])
+        f = sum(np.cos(xy @ (_rot(v, -th / 2) - _rot(v, th / 2)) + v @ np.array([p.sx, p.sy])) for v in b)
+        z = np.where(lay == 1, .5, -.5) * (p.d + p.corr * (f + 1.5) / 4.5)
+        r3max = p.d * (1 + math.log(1e4) / p.gamma)
+        rc = min(2.0, math.sqrt(r3max ** 2 - p.d ** 2))
+        if p.tp != 0:
+            i, j, s = np.nonzero((lay[:, None, None] == 0) & (lay[None, :, None] == 1) & (dist < rc))
+            r3 = np.hypot(dist[i, j, s], z[j] - z[i])
+            I.append(i); J.append(j); D.append(d[i, j, s])
+            A.append((p.tp * np.exp(-p.gamma * (r3 - p.d) / p.d)).astype(complex))
+    elif p.tp != 0:
         mask = (lay[:, None, None] == 0) & (lay[None, :, None] == 1) & (dist < rc)
         i, j, s = np.nonzero(mask)
         I.append(i); J.append(j); D.append(d[i, j, s])

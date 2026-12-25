@@ -1,5 +1,34 @@
 # Claim checks
 
+## Current page model
+
+Both pages now use the published hopping form t⊥·exp(−γ(r−d)/d) in the 3D distance, twisted about a
+hexagon centre (`MoireParams.page()`). `MoireParams()` still gives the first model, so the table
+further down reproduces.
+
+| Script | What it checks | Last result |
+|---|---|---|
+| `check_moire_page.py` | page's band solver vs numpy; sixfold symmetry of the twist centre | 1.7e-14 over 18 solves; C6 holds to 1e-14 for the hexagon centre, broken at 3e-3 to 7e-3 for a site centre |
+| `check_page_claims.py` | first model's physics claims under the new model | see below |
+| `check_buckling.py` | AA localisation when AA patches are spaced wider | not robust, see below |
+| `check_surface_states.py` | Fermi arcs vs a 700-cell slab; net edge modes vs C(kz) | 4e-14; 50 of 50 planes |
+| `check_monte_carlo.cjs` | page's Monte Carlo vs exact enumeration, all spin couplings on (10 sites) | within 0.5σ |
+| `exact_ising.py` | exact Ising curves (Kac–Ward) drawn on the page | kagome Tc 2.1433, residual entropy 0.5018 |
+| `validate_weyl_detector.py` | Weyl-node detector vs brute-force referee | 44/44 |
+
+Under the new model:
+
+- The narrowest band falls from 7.0e-4 t (21.8°) to 9.9e-9 t (6.0°), about exp(−1.6 L_M/a). The whole
+  manifold does not collapse: it widens slightly, 0.335 to 0.408 t.
+- At rigid spacing the narrowest band prefers AA (×3.5 to ×9.2), including at flux 60° and breathing 0.17.
+- With 0.01–0.03 a of extra spacing at AA, the narrowest band is often no longer an AA state. The trend is
+  not monotone, because the AA states sink through the manifold.
+- The very flat band near flux 167.5° belonged to the first model. The narrowest there is now 5e-2 t.
+
+Widths are maxima over a k sample, so they are lower bounds.
+
+## First model
+
 `kagome_core.py` is an independent numpy implementation of both pages' models. It agrees with
 the moiré page's JavaScript solver to 2e-14 on eigenvalues across bias, flux, breathing, slide
 and negative t⊥. `check_claims.py` re-tests the quantitative claims made about the pages and

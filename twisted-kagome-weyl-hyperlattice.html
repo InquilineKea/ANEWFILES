@@ -1,9 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>Twisted Kagome–Weyl Hyperlattice</title>
+<meta name="claude:search" content="Interactive 3D model of stacked, twisted kagome lattices. Combine frustrated Ising spins, moiré interlayer coupling, Weyl nodes with Fermi arcs, many-body hyperedges, a sheaf of local frames and tensegrity mechanics, with every parameter adjustable. Includes live checks against exact results and sources for each part. A condensed-matter physics simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400;1,6..72,500&display=swap">
 <style>
+[hidden]{display:none!important}
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
 /* Layout: instrument bench — parameters left, lattice in the centre well, readouts right; stacks to one column on phones */
 :root{
   --bg:#E6E9EC; --panel:#F3F5F6; --stage:#EEF1F3; --ink:#121922; --muted:#586472; --line:#C4CCD4; --soft:#D9DFE4;
@@ -187,7 +196,20 @@ select.btn{padding-right:6px}
   .hctl{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){ .disclose .chev,.sw span,.sw span::after{transition:none} }
+.stage canvas{position:absolute;inset:0}
+.hud{max-width:calc(100% - 230px)}
+@media (max-width:760px){.hud{max-width:calc(100% - 20px);font-size:10px}}
+.v3{position:relative;height:270px;border-radius:6px;overflow:hidden;background:var(--stage)}
+.v3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.prov{font-size:11px;color:var(--muted);margin:0;line-height:1.45;border-left:2px solid var(--line);padding-left:8px}
+.prov b{color:var(--ink);font-weight:600}.prov a,.src a{color:var(--accent)}
+.chk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;font-size:11.5px;align-items:baseline}
+.chk .m{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.chk .ok{color:var(--accent)}.chk .no{color:var(--viol)}.chk .na{color:var(--muted)}
+.src{margin:0;padding-left:16px;font-size:11.5px;line-height:1.5;display:grid;gap:3px}
 </style>
+</head>
+<body>
 
 <div class="app">
   <header>
@@ -226,6 +248,7 @@ select.btn{padding-right:6px}
   </aside>
 
   <main class="stage" id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
     <canvas id="view" aria-label="3D view of the multilayer lattice. Drag to orbit, scroll to zoom, click a site to flip its spin."></canvas>
     <div class="hud" id="hud"></div>
     <div class="viewbtns">
@@ -263,6 +286,11 @@ select.btn{padding-right:6px}
       <h2>Trace <small id="tInfo"></small></h2>
       <div class="spark" id="sparks"></div>
     </section>
+    <section class="pan">
+      <h2>Against the exact solution <small id="xInfo"></small></h2>
+      <canvas class="plot" id="cExact" height="150"></canvas>
+      <p class="cap" id="xCap"></p>
+    </section>
     <section class="pan" id="mechPan">
       <h2>Tensegrity <small id="mechInfo"></small></h2>
       <dl class="kv" id="mechKV"></dl>
@@ -275,10 +303,9 @@ select.btn{padding-right:6px}
       <canvas class="plot" id="cBands" height="170"></canvas>
       <canvas class="plot" id="cChern" height="120"></canvas>
       <p class="cap">Click the C(k<sub>z</sub>) strip to move the band cut. Jumps in C, and stretches where the gap nearly closes, mark where to look. A node counts only if the gap there converges to zero and the Berry flux through a small sphere around it is nonzero; that flux is its chirality χ.</p>
-      <div class="two">
-        <canvas class="plot" id="cBZ" height="150"></canvas>
-        <div class="tw"><table class="nodes" id="nodeTab"></table></div>
-      </div>
+      <div class="v3"><canvas id="glBZ"></canvas><canvas id="cBZ" aria-label="3D Brillouin zone with Weyl nodes and the Fermi arcs on the crystal's side surface. Drag to orbit."></canvas></div>
+      <p class="cap" id="arcCap"></p>
+      <div class="tw"><table class="nodes" id="nodeTab"></table></div>
     </section>
     <section class="pan">
       <h2>Moiré registry <small id="mInfo"></small></h2>
@@ -293,9 +320,24 @@ select.btn{padding-right:6px}
       <dl class="kv" id="sheafKV"></dl>
       <p class="cap">For SO(2) stalks, a connected component carries a 2-dimensional space of global sections exactly when every cycle's holonomy is the identity. Otherwise it carries none. Computed exactly from a spanning tree.</p>
     </section>
+    <section class="pan">
+      <h2>Checks and sources</h2>
+      <div class="chk" id="chk"></div>
+      <p class="cap">Also checked offline: the Weyl detector against an independent solver (44 of 44 parameter sets), the Fermi arcs against a 700-cell slab, and the number of surface modes against C(k<sub>z</sub>) on 50 of 50 planes.</p>
+      <ul class="src">
+        <li>Kagome antiferromagnet: Kanô &amp; Naya (1953). The exact curve is recomputed here from the Kac–Ward determinant, which returns their residual entropy 0.5018 k<sub>B</sub> per site.</li>
+        <li>Spin-ice order on a real twisted kagome: <a href="https://arxiv.org/abs/2003.06483">HoAgGe, Science 367, 1218 (2020)</a>.</li>
+        <li>Distance law between layers: <a href="https://arxiv.org/abs/2504.08707">Perkins, Chandrasekaran &amp; Betouras, PRB 112, 235134</a>.</li>
+        <li>Chern bands from flux on kagome: <a href="https://arxiv.org/abs/cond-mat/9912206">Ohgushi, Murakami &amp; Nagaosa, PRB 62, R6065</a>.</li>
+        <li>Mechanical twist and floppy edges: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3412002/">Sun, Souslov, Mao &amp; Lubensky, PNAS 109 (2012)</a>.</li>
+        <li>Self-stress as sheaf (co)homology: <a href="https://arxiv.org/abs/2311.12946">Cooperband, Ghrist &amp; Hansen</a>.</li>
+      </ul>
+      <p class="cap"><b>What is not established:</b> no known material combines all seven sectors. The hyperedges, the sheaf and the Weyl interface field are model choices made here, and spins are classical.</p>
+    </section>
   </aside>
 </div>
 
+<script src="gl3d.js"></script>
 <script>
 "use strict";
 const SQ3=Math.sqrt(3), TAU=2*Math.PI, D2R=Math.PI/180;
@@ -309,27 +351,30 @@ const $=id=>document.getElementById(id);
 const f0=v=>v.toFixed(0), f1=v=>v.toFixed(1), f2=v=>v.toFixed(2), f3=v=>v.toFixed(3), deg=v=>v.toFixed(0)+'°', deg1=v=>v.toFixed(1)+'°';
 // kind: struct = rebuild geometry, coup = recompute couplings, weyl = recompute spectrum, dyn = dynamics only, vis = redraw only
 const SECTIONS=[
- {id:'kagome',name:'Kagome',short:'Kg',note:'Corner-sharing triangles carry the frustrated local modes. Switching the sector off swaps in the triangular parent lattice, which keeps the triangles but not the flat band.',params:[
+ {id:'kagome',name:'Kagome',short:'Kg',note:'Corner-sharing triangles carry the frustrated local modes. Switching the sector off swaps in the triangular parent lattice, which keeps the triangles but not the flat band.',prov:['Established','Structure and frustration are textbook physics; HoAgGe, FeSn, CoSn and Co₃Sn₂S₂ contain kagome planes. The spins here are classical.'],params:[
+  {k:'material',l:'Geometry from',type:'select',v:'custom',opts:[['custom','sliders'],['fesn','FeSn'],['cosns','Co₃Sn₂S₂'],['fe3sn2','Fe₃Sn₂'],['hoagge','HoAgGe'],['nb3cl8','Nb₃Cl₈']],kind:'mat',hint:'Sets only the measured shape: spacing, breathing, triangle rotation. Couplings stay yours.'},
   {k:'radius',l:'Sample radius',min:2,max:9,step:.5,v:5,f:v=>v.toFixed(1)+' a',kind:'struct'},
   {k:'breath',l:'Breathing <i>δ</i>',min:-.45,max:.45,step:.01,v:0,f:f2,kind:'struct',hint:'Up triangles scale by 1+δ; J▲ = J(1−δ), J▽ = J(1+δ). Also enters the Weyl hoppings.'},
   {k:'mtwist',l:'Mechanical twist <i>α</i>',min:-30,max:30,step:.5,v:0,f:deg1,kind:'struct',hint:'Rotates every up triangle by α about its centre and shrinks the lattice by cos α, so all bond lengths stay equal (the twisted kagome of Sun, Souslov, Mao and Lubensky). Straight lines of bonds become zigzags. Not the moiré twist.'},
   {k:'J',l:'Exchange <i>J</i>',min:-2,max:2,step:.05,v:-1,f:f2,kind:'coup',hint:'E = −J s<sub>i</sub>s<sub>j</sub>. Negative is antiferromagnetic and frustrated on triangles.'},
   {k:'J2',l:'Next-neighbour <i>J</i>₂',min:-1,max:1,step:.05,v:0,f:f2,kind:'coup'},
+  {k:'aA',l:'Lattice constant <i>a</i>',min:4,max:20,step:.01,v:5.3,f:v=>v.toFixed(2)+' Å',kind:'vis',hint:'Only converts the read-outs to nanometres.'},
  ]},
- {id:'moire',name:'Moiré',short:'Mo',note:'Twisted copies of the lattice. Interlayer bonds connect sites closer than the cutoff, weighted by a Gaussian of their in-plane offset, so bond density follows the moiré registry. Off means a single layer.',params:[
+ {id:'moire',name:'Moiré',short:'Mo',note:'Twisted copies of the lattice. Interlayer bonds connect sites closer than the cutoff, weighted by a Gaussian of their in-plane offset, so bond density follows the moiré registry. Off means a single layer.',prov:['Established geometry, borrowed coupling','Twist and moiré period are exact. Applying the electronic distance law to magnetic exchange is an assumption.'],params:[
   {k:'layers',l:'Layers',min:1,max:4,step:1,v:2,f:f0,kind:'struct'},
   {k:'theta',l:'Twist <i>θ</i>',min:0,max:30,step:.1,v:9.4,f:deg1,kind:'struct'},
   {k:'twistMode',l:'Stacking',type:'select',v:'symmetric',opts:[['symmetric','±θ/2 symmetric'],['helical','helical 0,θ,2θ'],['alternating','alternating 0,θ,0']],kind:'struct'},
   {k:'mismatch',l:'Lattice mismatch <i>ε</i>',min:-.1,max:.1,step:.002,v:0,f:f3,kind:'struct'},
   {k:'slideX',l:'Slide <i>x</i> per layer',min:-.5,max:.5,step:.05,v:0,f:f2,kind:'struct'},
   {k:'slideY',l:'Slide <i>y</i> per layer',min:-.5,max:.5,step:.05,v:0,f:f2,kind:'struct'},
-  {k:'rc',l:'Interlayer cutoff <i>r</i><sub>c</sub>',min:.15,max:1,step:.05,v:.45,f:f2,kind:'struct'},
-  {k:'xi',l:'Decay length <i>ξ</i>',min:.05,max:1,step:.01,v:.22,f:f2,kind:'coup'},
+  {k:'d',l:'Layer spacing <i>d</i>',min:.5,max:1.4,step:.01,v:.9,f:v=>v.toFixed(2)+' a',kind:'struct'},
+  {k:'decay',l:'Decay <i>γ</i>',min:8,max:40,step:1,v:20,f:f0,kind:'struct',hint:'Interlayer strength falls as exp(−γ(r−d)/d) in the full 3D distance r, the law used for electrons in twisted kagome bilayers. Using it for exchange is a modelling choice.'},
+  {k:'rc',l:'Sideways cutoff',min:.15,max:1,step:.05,v:.5,f:v=>v.toFixed(2)+' a',kind:'struct'},
   {k:'Jp',l:'Interlayer <i>J</i>⊥',min:-2,max:2,step:.05,v:.8,f:f2,kind:'coup'},
   {k:'phiC',l:'Coupling phase <i>φ</i>',min:0,max:180,step:1,v:0,f:deg,kind:'coup',hint:'J⊥ ∝ cos(φ + gradient·πx/R). φ = 180° flips interlayer bonds to antiferromagnetic.'},
   {k:'phiGrad',l:'Phase gradient',min:0,max:4,step:.1,v:0,f:v=>v.toFixed(1)+' π/R',kind:'coup'},
  ]},
- {id:'weyl',name:'Weyl',short:'Wy',note:'A separate 3D block: kagome planes with flux Φ, stacked along z with sublattice-dependent vertical hopping. Its 3×3 Bloch Hamiltonian is diagonalised exactly; Weyl nodes are searched for at jumps in the Chern number C(k<sub>z</sub>) and wherever the gap nearly closes, then confirmed by gap convergence and Berry flux. Not the moiré supercell spectrum.',params:[
+ {id:'weyl',name:'Weyl',short:'Wy',note:'A separate 3D block: kagome planes with flux Φ, stacked along z with sublattice-dependent vertical hopping. Its 3×3 Bloch Hamiltonian is diagonalised exactly; Weyl nodes are searched for at jumps in the Chern number C(k<sub>z</sub>) and wherever the gap nearly closes, then confirmed by gap convergence and Berry flux. Not the moiré supercell spectrum.',prov:['Established physics, toy model','Flux on kagome gives Chern bands, and stacking them gives Weyl nodes with Fermi arcs, as seen in Co₃Sn₂S₂. The single orbital per site and the hopping values are not fitted to it.'],params:[
   {k:'t',l:'Hopping <i>t</i>',min:.2,max:2,step:.05,v:1,f:f2,kind:'weyl'},
   {k:'flux',l:'Flux per triangle <i>Φ</i>',min:0,max:360,step:1,v:90,f:deg,kind:'weyl',hint:'Φ = 0 restores time reversal and the exact flat band at E = 2t.'},
   {k:'mA',l:'Sublattice mass <i>m</i><sub>A</sub>',min:-3,max:3,step:.05,v:0,f:f2,kind:'weyl'},
@@ -339,9 +384,10 @@ const SECTIONS=[
   {k:'kzCut',l:'Band cut <i>k</i><sub>z</sub>',min:-180,max:180,step:1,v:0,f:deg,kind:'band'},
   {k:'Nk',l:'Chern grid',min:8,max:32,step:2,v:18,f:v=>v+'²',kind:'weyl'},
   {k:'g',l:'Interface field <i>g</i>',min:0,max:2,step:.05,v:.5,f:f2,kind:'coup',hint:'Bottom-layer field g·cos(Q·r), Q = in-plane momentum of the first detected node. No node, no field.'},
+  {k:'eSurf',l:'Surface energy offset',min:-1,max:1,step:.01,v:0,f:f2,kind:'surf',hint:'Measured from the first Weyl node, where the arcs are cleanest.'},
   {k:'slab',l:'Block slices drawn',min:1,max:5,step:1,v:3,f:f0,kind:'struct'},
  ]},
- {id:'ising',name:'Ising',short:'Is',note:'Single-spin-flip Monte Carlo over every site in every layer, with all active couplings in the local energy, including the sheaf term when spins gauge it.',params:[
+ {id:'ising',name:'Ising',short:'Is',note:'Single-spin-flip Monte Carlo over every site in every layer, with all active couplings in the local energy, including the sheaf term when spins gauge it.',prov:['Established method','Standard single-spin Monte Carlo, compared below with the exact infinite-lattice energy.'],params:[
   {k:'T',l:'Temperature <i>T</i>',min:.01,max:5,step:.01,v:.5,f:f2,kind:'dyn'},
   {k:'h',l:'Uniform field <i>h</i>',min:-2,max:2,step:.05,v:0,f:f2,kind:'coup'},
   {k:'sweeps',l:'Sweeps per frame',min:0,max:8,step:.25,v:1,f:f2,kind:'dyn'},
@@ -352,7 +398,7 @@ const SECTIONS=[
   {k:'annealLen',l:'Anneal length',min:50,max:3000,step:50,v:800,f:v=>v+' sw',kind:'dyn'},
   {k:'init',l:'Reseed as',type:'select',v:'random',opts:[['random','random'],['ferro','all up'],['stripe','stripes']],kind:'dyn'},
  ]},
- {id:'hyper',name:'Hypergraph',short:'Hy',note:'Hyperedges impose joint constraints: −K∏s terms plus an optional penalty rule. Sources are kagome triangles, interlayer triads, and random k-body edges.',params:[
+ {id:'hyper',name:'Hypergraph',short:'Hy',note:'Hyperedges impose joint constraints: −K∏s terms plus an optional penalty rule. Sources are kagome triangles, interlayer triads, and random k-body edges.',prov:['Model','Many-spin terms are well defined and exactly simulated, but no kagome compound with these values is claimed.'],params:[
   {k:'Kup',l:'<i>K</i>▲ up triangles',min:-2,max:2,step:.05,v:0,f:f2,kind:'coup'},
   {k:'Kdn',l:'<i>K</i>▽ down triangles',min:-2,max:2,step:.05,v:0,f:f2,kind:'coup'},
   {k:'Kint',l:'<i>K</i> interlayer triads',min:-2,max:2,step:.05,v:.5,f:f2,kind:'coup'},
@@ -367,7 +413,7 @@ const SECTIONS=[
   {k:'lamC',l:'Penalty <i>λ</i><sub>c</sub>',min:0,max:4,step:.05,v:.8,f:f2,kind:'coup'},
   {k:'seed',l:'Seed',min:1,max:99,step:1,v:7,f:f0,kind:'struct'},
  ]},
- {id:'sheaf',name:'Sheaf',short:'Sh',note:'Each site holds a vector x<sub>i</sub> in ℝ². Each edge holds restriction maps R<sub>ij</sub>, R<sub>ji</sub> ∈ SO(2), so neighbours agree only after transport, not coordinate by coordinate. Gradient flow lowers λΣ‖R<sub>ij</sub>x<sub>i</sub> − R<sub>ji</sub>x<sub>j</sub>‖².',params:[
+ {id:'sheaf',name:'Sheaf',short:'Sh',note:'Each site holds a vector x<sub>i</sub> in ℝ². Each edge holds restriction maps R<sub>ij</sub>, R<sub>ji</sub> ∈ SO(2), so neighbours agree only after transport, not coordinate by coordinate. Gradient flow lowers λΣ‖R<sub>ij</sub>x<sub>i</sub> − R<sub>ji</sub>x<sub>j</sub>‖².',prov:['Mathematical model','A lattice gauge field written as a sheaf. The cohomology is computed exactly; tying it to spins through γ is a choice made here.'],params:[
   {k:'lam',l:'Weight <i>λ</i>',min:0,max:2,step:.05,v:.5,f:f2,kind:'coup'},
   {k:'fluxUp',l:'Map flux <i>Φ</i><sub>s</sub>▲',min:0,max:360,step:1,v:0,f:deg,kind:'coup',hint:'Holonomy carried by each up triangle. Each kagome bond sits in exactly one triangle, so this is set edge by edge.'},
   {k:'fluxDn',l:'Map flux <i>Φ</i><sub>s</sub>▽',min:0,max:360,step:1,v:0,f:deg,kind:'coup'},
@@ -380,7 +426,8 @@ const SECTIONS=[
   {k:'Ts',l:'Stalk noise',min:0,max:1,step:.01,v:.02,f:f2,kind:'dyn'},
   {k:'unit',l:'Keep stalks on the unit circle',type:'check',v:true,kind:'dyn'},
  ]},
- {id:'tense',name:'Tensegrity',short:'Te',note:'Each bond of one layer is a central-force spring. The rigidity matrix C turns site displacements into bond stretches. Its kernel holds floppy modes; the kernel of Cᵀ holds states of self-stress, prestress patterns that balance at every free site: a tensegrity of cables (tension) and struts (compression). Maxwell–Calladine counting checks the solve: zero modes − self-stresses = degrees of freedom − constraints.',params:[
+ {id:'tense',name:'Tensegrity',short:'Te',note:'Each bond of one layer is a central-force spring. The rigidity matrix C turns site displacements into bond stretches. Its kernel holds floppy modes; the kernel of Cᵀ holds states of self-stress, prestress patterns that balance at every free site: a tensegrity of cables (tension) and struts (compression). Maxwell–Calladine counting checks the solve: zero modes − self-stresses = degrees of freedom − constraints.',prov:['Established mechanics','Rigidity theory of spring networks. The result holds for infinitesimal motion of ideal central-force bonds.'],params:[
+  {k:'tDim',l:'Motion allowed',type:'select',v:'2',opts:[['2','in the plane, one layer'],['3','all directions, all layers']],kind:'mech',hint:'With all directions allowed, flat sheets have no first-order resistance to buckling, so many more floppy modes appear.'},
   {k:'tLayer',l:'Layer solved',min:0,max:3,step:1,v:0,f:f0,kind:'mech'},
   {k:'tBC',l:'Boundary',type:'select',v:'pinned',opts:[['pinned','pinned rim'],['free','free']],kind:'mech'},
   {k:'tRim',l:'Pinned rim width',min:.3,max:2,step:.05,v:.8,f:v=>v.toFixed(2)+' a',kind:'mech'},
@@ -397,10 +444,11 @@ const SECTIONS=[
   {k:'kMin',l:'Show hyperedges of order ≥',min:3,max:8,step:1,v:3,f:f0,kind:'vis'},
   {k:'kMax',l:'Show hyperedges of order ≤',min:3,max:8,step:1,v:8,f:f0,kind:'vis'},
   {k:'bondColor',l:'Bond colour',type:'select',v:'coupling',opts:[['coupling','sign of J'],['sat','satisfied / not'],['sheaf','sheaf tension']],kind:'vis'},
-  {k:'layerSep',l:'Layer separation',min:.6,max:8,step:.1,v:3.6,f:f1,kind:'vis'},
+  {k:'vz',l:'Vertical stretch',min:1,max:6,step:.25,v:2,f:v=>v===1?'true scale':'×'+v,kind:'vis',hint:'Pulls the layers apart for viewing. All physics uses the true spacing.'},
   {k:'nodeSize',l:'Site size',min:.3,max:3,step:.1,v:1,f:f1,kind:'vis'},
   {k:'bondAlpha',l:'Bond opacity',min:0,max:1,step:.05,v:.6,f:f2,kind:'vis'},
   {k:'hyperAlpha',l:'Hyperedge opacity',min:0,max:1,step:.05,v:.25,f:f2,kind:'vis'},
+  {k:'spinArrows',l:'Draw spins as arrows',type:'check',v:true,kind:'vis'},
   {k:'arrows',l:'Draw sheaf vectors',type:'check',v:true,kind:'vis'},
   {k:'showSlab',l:'Draw Weyl block',type:'check',v:true,kind:'vis'},
   {k:'labels',l:'Layer labels',type:'check',v:true,kind:'vis'},
@@ -419,7 +467,7 @@ const COUPLINGS={
  'kagome|hyper':{kind:'toggle',on:true,d:'Up and down triangles become 3-body hyperedges with K▲, K▽.'},
  'kagome|sheaf':{kind:'toggle',on:true,d:'In-plane restriction maps carry flux Φs per triangle.'},
  'moire|weyl':{kind:'none',d:'Not modeled. The Weyl block is solved in an untwisted unit cell; a moiré supercell spectrum needs a far larger Hamiltonian.'},
- 'moire|ising':{kind:'toggle',on:true,d:'Interlayer exchange J⊥·w(r)·cos φ, so coupling strength follows the moiré registry.'},
+ 'moire|ising':{kind:'toggle',on:true,d:'Interlayer exchange J⊥·w(r)·cos φ with w falling in the true 3D distance r, so coupling follows the moiré registry.'},
  'moire|hyper':{kind:'toggle',on:true,d:'Interlayer triads: a site, its in-plane neighbour, and their partner across the twist.'},
  'moire|sheaf':{kind:'toggle',on:true,d:'Twist-locked interlayer maps rotate by κ·Δα (stalk frames ride with each sheet).'},
  'weyl|ising':{kind:'toggle',on:true,d:'Interface field g·cos(Q·r) on the bottom layer, Q from a detected Weyl node. Zero when no node exists. A toy stand-in for an RKKY-type channel.'},
@@ -429,7 +477,7 @@ const COUPLINGS={
  'ising|sheaf':{kind:'toggle',on:true,d:'Spins act as a gauge field on the sheaf: anti-aligned pairs add γπ to the transport, and spin flips pay the sheaf cost.'},
  'hyper|sheaf':{kind:'toggle',on:true,d:'Clique expansion: members of each active hyperedge get extra sheaf edges of weight μ.'},
  'kagome|tense':{kind:'struct',d:'The bonds of the solved layer are the springs: cables under tension, struts under compression. The mechanical twist α reshapes them.'},
- 'moire|tense':{kind:'none',d:'Not modeled. Mechanics is solved one layer at a time in the plane; interlayer springs would make it a 3D problem.'},
+ 'moire|tense':{kind:'toggle',on:true,d:'Interlayer springs wherever the interlayer weight is at least 0.3. They act only when the tensegrity solver allows motion in all directions.'},
  'weyl|tense':{kind:'none',d:'Not modeled.'},
  'ising|tense':{kind:'none',d:'Not modeled.'},
  'hyper|tense':{kind:'toggle',on:false,d:'Hyperedges inside the solved layer become membranes: k-body constraints that hold the area of their polygon fixed. On kagome triangles they duplicate the three bonds, so each adds one self-stress (a pressure); larger polygons remove floppy modes.'},
@@ -444,16 +492,17 @@ function cp(k){const [a,b]=k.split('|');return !!CPL[k]&&(a==='kagome'||ON[a])&&
 
 const PRESETS={
  full:{label:'Full hyperlattice',P:{layers:3,theta:7,radius:4.5},ON:{},CPL:{}},
- kagome:{label:'Frustrated kagome Ising',P:{radius:6,J:-1,T:.25,nodeColor:'spin',bondColor:'sat'},ON:{moire:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
- bilayer:{label:'Twisted bilayer exchange',P:{layers:2,theta:5,radius:7,J:.4,Jp:-1.2,xi:.25,rc:.5,T:.6,bondColor:'coupling'},ON:{weyl:false,hyper:false,sheaf:false},CPL:{}},
- xorsat:{label:'Hypergraph parity (XOR-SAT)',P:{J:0,J2:0,Kup:0,Kdn:0,Kint:0,Krand:0,density:.3,order:3,locality:'global',constraint:'odd',cScope:'rand',lamC:1.5,T:.15,schedule:'anneal',T0:2,T1:.05,annealLen:600,hyperAlpha:.18,bondAlpha:.15},ON:{moire:false,weyl:false,sheaf:false},CPL:{}},
- sheafflux:{label:'Sheaf with triangle flux',P:{fluxUp:120,fluxDn:120,nodeColor:'sheaf',bondColor:'sheaf',lam:1,sSteps:4,Ts:0},ON:{weyl:false,hyper:false,ising:false},CPL:{}},
- gauge:{label:'Spins gauge the sheaf',P:{layers:1,gamma:.5,lam:1,J:0,T:.3,nodeColor:'sheaf',bondColor:'sheaf',sSteps:3},ON:{moire:false,weyl:false,hyper:false},CPL:{}},
- weyl:{label:'Weyl node check',P:{flux:90,mA:0,dz:.8,tz:0,g:1,J:0,Jp:0,T:.2,nodeColor:'field',layers:1},ON:{moire:false,hyper:false,sheaf:false},CPL:{}},
- triangular:{label:'Triangular parent lattice',P:{radius:5,J:-1,T:.3,bondColor:'sat'},ON:{kagome:false,weyl:false},CPL:{}},
+ kagome:{label:'Frustrated kagome Ising',P:{radius:6,J:-1,T:.25,nodeColor:'spin',bondColor:'sat'},ON:{tense:false,moire:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
+ bilayer:{label:'Twisted bilayer exchange',P:{layers:2,theta:5,radius:7,J:.4,Jp:-1.2,rc:.6,T:.6,bondColor:'coupling'},ON:{tense:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
+ xorsat:{label:'Hypergraph parity (XOR-SAT)',P:{J:0,J2:0,Kup:0,Kdn:0,Kint:0,Krand:0,density:.3,order:3,locality:'global',constraint:'odd',cScope:'rand',lamC:1.5,T:.15,schedule:'anneal',T0:2,T1:.05,annealLen:600,hyperAlpha:.18,bondAlpha:.15},ON:{tense:false,moire:false,weyl:false,sheaf:false},CPL:{}},
+ sheafflux:{label:'Sheaf with triangle flux',P:{fluxUp:120,fluxDn:120,nodeColor:'sheaf',bondColor:'sheaf',lam:1,sSteps:4,Ts:0},ON:{tense:false,weyl:false,hyper:false,ising:false},CPL:{}},
+ gauge:{label:'Spins gauge the sheaf',P:{layers:1,gamma:.5,lam:1,J:0,T:.3,nodeColor:'sheaf',bondColor:'sheaf',sSteps:3},ON:{tense:false,moire:false,weyl:false,hyper:false},CPL:{}},
+ weyl:{label:'Weyl node check',P:{flux:90,mA:0,dz:.8,tz:0,g:1,J:0,Jp:0,T:.2,nodeColor:'field',layers:1},ON:{tense:false,moire:false,hyper:false,sheaf:false},CPL:{}},
+ triangular:{label:'Triangular parent lattice',P:{radius:5,J:-1,T:.3,bondColor:'sat'},ON:{tense:false,kagome:false,weyl:false},CPL:{}},
  tensegrity:{cam:'top',label:'Kagome tensegrity (pinned rim)',P:{layers:1,radius:5,mtwist:0,tBC:'pinned',tShow:'stress',tPick:'uniform',nodeColor:'layer',hyperAlpha:.1},ON:{moire:false,weyl:false,ising:false,sheaf:false,hyper:false},CPL:{}},
- twisted:{cam:'top',label:'Twisted kagome: cables and struts',P:{layers:1,radius:5,mtwist:18,tBC:'pinned',tShow:'stress',tPick:'uniform',nodeColor:'layer'},ON:{moire:false,weyl:false,ising:false,sheaf:false,hyper:false},CPL:{}},
+ twisted:{cam:'top',label:'Twisted kagome: cables and struts',P:{layers:1,radius:5,mtwist:15.5,tBC:'pinned',tShow:'stress',tPick:'uniform',nodeColor:'layer'},ON:{moire:false,weyl:false,ising:false,sheaf:false,hyper:false},CPL:{}},
  floppy:{cam:'top',label:'Twisted kagome: floppy edge modes',P:{layers:1,radius:5,mtwist:18,tBC:'free',tShow:'mode',tIdx:0,tAmp:.4,nodeColor:'layer'},ON:{moire:false,weyl:false,ising:false,sheaf:false,hyper:false},CPL:{}},
+ tense3d:{label:'Two sheets tied by springs (3D)',P:{layers:2,theta:9.4,radius:4,tDim:'3',tBC:'pinned',tShow:'mode',tIdx:0,tAmp:.6,nodeColor:'layer'},ON:{weyl:false,ising:false,sheaf:false,hyper:false},CPL:{}},
  membranes:{cam:'top',label:'Tensegrity with k-body membranes',P:{layers:1,radius:5,mtwist:10,tBC:'free',tShow:'mode',density:.1,order:4,orderMax:6,locality:'local',hyperAlpha:.3,nodeColor:'layer',Kup:0,Kdn:0},ON:{moire:false,weyl:false,ising:false,sheaf:false,hyper:true},CPL:{'hyper|tense':true,'kagome|hyper':false}},
  higher:{label:'Higher-order interactions',P:{layers:1,radius:5.5,J:-.6,Kup:.4,Kdn:-.4,Krand:.9,density:.14,order:3,orderMax:7,locality:'local',constraint:'nae',cScope:'rand',hyperColor:'order',nodeColor:'hoload',hyperAlpha:.32,T:.4},ON:{moire:false,weyl:false,sheaf:false,tense:false},CPL:{}},
 };
@@ -474,6 +523,7 @@ function rgba(hex,a){const k=hex+a.toFixed(2);let v=RGBA.get(k);if(v)return v;le
   v=`rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a.toFixed(2)})`;RGBA.set(k,v);return v;}
 
 /* ------------------------------------------------------------------ geometry */
+const wInter=rho=>Math.exp(-P.decay*(Math.hypot(rho,P.d)-P.d)/P.d); // interlayer weight at sideways offset rho, spacing d
 let G=null;
 function layerT(l,L){
   const th=P.theta*D2R, e=P.mismatch; let a,s;
@@ -585,7 +635,7 @@ function buildHyper(){
     if(G.L>1){ // interlayer triads
       const seen=new Set();
       for(let e=0;e<G.M;e++){if(G.bt[e]!==3)continue;const i=G.bi[e],j=G.bj[e];
-        if(Math.exp(-G.bd[e]*G.bd[e]/(2*P.xi*P.xi))<.5)continue;
+        if(wInter(G.bd[e])<.5)continue;
         let best=-1,bd=1e9;
         for(let q=G.adj.start[i];q<G.adj.start[i+1];q++){const b=G.adj.list[q];if(G.bt[b]>1)continue;const k=G.bi[b]===i?G.bj[b]:G.bi[b];
           const d=Math.hypot(G.X[k]-G.X[j],G.Y[k]-G.Y[j]);if(d<bd){bd=d;best=k;}}
@@ -663,7 +713,7 @@ function recouple(){
     if(t===0){v=kag?J*(1-d):J;on=intra;}
     else if(t===1){v=kag?J*(1+d):J;on=intra;}
     else if(t===2){v=P.J2;on=intra&&P.J2!==0;}
-    else{const w=Math.exp(-G.bd[e]*G.bd[e]/(2*P.xi*P.xi));const xm=(G.X[G.bi[e]]+G.X[G.bj[e]])/2;
+    else{const w=wInter(G.bd[e]);const xm=(G.X[G.bi[e]]+G.X[G.bj[e]])/2;
       v=P.Jp*w*Math.cos(P.phiC*D2R+P.phiGrad*Math.PI*xm/G.R);on=inter;}
     G.bJ[e]=on?v:0;G.bOn[e]=on?1:0;
   }
@@ -942,6 +992,42 @@ function bandsOnly(){ // recompute only the cut when kz slider moves
   save.bands=bands;save.bw=bw;
 }
 
+/* ------------------------------------------------------------------ surface states: Fermi arcs */
+// Half-infinite crystal cut along a2: k2 and kz stay good, cells stack along a1. Surface Green's function by the
+// decimation scheme of Lopez Sancho et al. (each step doubles the slab thickness).
+const c3=()=>[new Float64Array(9),new Float64Array(9)];
+function cmul(A,B,O){for(let i=0;i<3;i++)for(let j=0;j<3;j++){let r=0,s=0;for(let k=0;k<3;k++){const a=A[0][i*3+k],b=A[1][i*3+k],c=B[0][k*3+j],d=B[1][k*3+j];r+=a*c-b*d;s+=a*d+b*c;}O[0][i*3+j]=r;O[1][i*3+j]=s;}return O;}
+function cinv(A,O){const [R,I]=A,cf=(a,b,c,d)=>[R[a]*R[d]-I[a]*I[d]-R[b]*R[c]+I[b]*I[c],R[a]*I[d]+I[a]*R[d]-R[b]*I[c]-I[b]*R[c]];
+  const m=[cf(4,5,7,8),cf(2,1,8,7),cf(1,2,4,5),cf(5,3,8,6),cf(0,2,6,8),cf(2,0,5,3),cf(3,4,6,7),cf(1,0,7,6),cf(0,1,3,4)];
+  let dr=0,di=0;[0,1,2].forEach(k=>{const [x,y]=m[k*3];dr+=R[k]*x-I[k]*y;di+=R[k]*y+I[k]*x;});
+  const n=dr*dr+di*di;for(let k=0;k<9;k++){const [x,y]=m[k];O[0][k]=(x*dr+y*di)/n;O[1][k]=(y*dr-x*di)/n;}return O;}
+const SG={a:c3(),b:c3(),e:c3(),s:c3(),u:c3(),g:c3(),w:c3(),x:c3(),y:c3(),z:c3()};
+function surfaceDOS(k2,kz,En,eta){ // returns [spectral weight on the surface cell facing -a1, same facing +a1]
+  const {a,b,e,s,u,g,w,x,y,z}=SG,P0=[],P1=[],P2=[];
+  blochH(0,k2,kz);P0.push(HR.slice(),HI.slice());blochH(Math.PI,k2,kz);P1.push(HR.slice(),HI.slice());blochH(Math.PI/2,k2,kz);P2.push(HR.slice(),HI.slice());
+  for(let q=0;q<9;q++){const hr=(P0[0][q]+P1[0][q])/2,hi=(P0[1][q]+P1[1][q])/2,ar=(P0[0][q]-P1[0][q])/2,ai=(P0[1][q]-P1[1][q])/2,br=P2[1][q]-hi,bi=-(P2[0][q]-hr);
+    e[0][q]=s[0][q]=u[0][q]=hr;e[1][q]=s[1][q]=u[1][q]=hi;a[0][q]=(ar+br)/2;a[1][q]=(ai+bi)/2;} // H(k1) = H0 + a e^{ik1} + h.c.
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){b[0][i*3+j]=a[0][j*3+i];b[1][i*3+j]=-a[1][j*3+i];}
+  const G0=(H,O)=>{for(let q=0;q<9;q++){w[0][q]=-H[0][q];w[1][q]=-H[1][q];}for(let q=0;q<9;q+=4){w[0][q]+=En;w[1][q]+=eta;}return cinv(w,O);};
+  for(let it=0;it<40;it++){
+    G0(e,g);cmul(a,g,x);cmul(b,g,y);
+    cmul(x,b,z);for(let q=0;q<9;q++){s[0][q]+=z[0][q];s[1][q]+=z[1][q];e[0][q]+=z[0][q];e[1][q]+=z[1][q];}
+    cmul(y,a,z);for(let q=0;q<9;q++){u[0][q]+=z[0][q];u[1][q]+=z[1][q];e[0][q]+=z[0][q];e[1][q]+=z[1][q];}
+    cmul(x,a,z);a[0].set(z[0]);a[1].set(z[1]);cmul(y,b,z);b[0].set(z[0]);b[1].set(z[1]);
+    let m=0;for(let q=0;q<9;q++)m=Math.max(m,Math.abs(a[0][q])+Math.abs(a[1][q]),Math.abs(b[0][q])+Math.abs(b[1][q]));if(m<1e-9)break;}
+  G0(s,g);const r1=-(g[1][0]+g[1][4]+g[1][8])/Math.PI;G0(u,g);return [r1,-(g[1][0]+g[1][4]+g[1][8])/Math.PI];
+}
+let SURF=null;
+function surfCompute(){
+  if(!WEYL){SURF=null;return;}
+  const W_=WEYL,gl=W_.gl,n=72;let E0;
+  if(W_.nodes.length){const q=W_.nodes[0];blochH(q.k1,q.k2,q.kz);E0=eig3()[gl];}
+  else{let a=-1e9,b=1e9;for(let i=0;i<10;i++)for(let j=0;j<10;j++)for(let k=0;k<10;k++){blochH(TAU*i/10,TAU*j/10,TAU*k/10);const e=eig3();a=Math.max(a,e[gl]);b=Math.min(b,e[gl+1]);}E0=(a+b)/2;}
+  const En=E0+P.eSurf,A=new Float32Array((n+1)*(n+1));
+  for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)A[i*(n+1)+j]=surfaceDOS(-Math.PI+TAU*i/n,-Math.PI+TAU*j/n,En,.025*P.t)[0];
+  SURF={n,A,En,E0};
+}
+
 /* ------------------------------------------------------------------ tensegrity: rigidity matrix, self-stress, floppy modes */
 function mechCore(self){
   function tred2(a,n,d,e,vec){
@@ -995,10 +1081,11 @@ function mechCore(self){
     const zeroIdx=order.filter(i=>dM[i]<tol),rank=dof-zeroIdx.length;
     const col=i=>{const v=new Float64Array(dof);for(let k=0;k<dof;k++)v[k]=M[k*dof+i];return v;};
     let rb=[];
-    if(rigid){const nf=dof/2,tx=new Float64Array(dof),ty=new Float64Array(dof),ro=new Float64Array(dof);let cx=0,cy=0;
-      for(let i=0;i<nf;i++){cx+=rigid[2*i];cy+=rigid[2*i+1];}cx/=nf;cy/=nf;
-      for(let i=0;i<nf;i++){tx[2*i]=1;ty[2*i+1]=1;ro[2*i]=-(rigid[2*i+1]-cy);ro[2*i+1]=rigid[2*i]-cx;}
-      rb=gs([tx,ty,ro],[]);}
+    if(rigid){const D=t.D,nf=dof/D,c=new Float64Array(D),gen=[];
+      for(let i=0;i<nf;i++)for(let q=0;q<D;q++)c[q]+=rigid[D*i+q]/nf;
+      for(let q=0;q<D;q++){const v=new Float64Array(dof);for(let i=0;i<nf;i++)v[D*i+q]=1;gen.push(v);}
+      for(let p=0;p<D;p++)for(let q=p+1;q<D;q++){const v=new Float64Array(dof);for(let i=0;i<nf;i++){v[D*i+p]=-(rigid[D*i+q]-c[q]);v[D*i+q]=rigid[D*i+p]-c[p];}gen.push(v);}
+      rb=gs(gen,[]);}
     const floppy=gs(zeroIdx.map(col),rb); // rigid-body motions projected out
     const modes=[],lam=[];
     for(const v of floppy){if(modes.length>=60)break;modes.push(v);lam.push(0);}
@@ -1032,26 +1119,32 @@ function mechWorker(){
 function scheduleMech(){clearTimeout(mechTimer);mechTimer=setTimeout(runMech,150);}
 function runMech(){
   if(!G||!ON.tense){MECH=null;dirty=true;statsDirty=true;return;}
-  const l=Math.min(P.tLayer,G.L-1),a0=G.layerStart[l],a1=G.layerStart[l+1],t=G.LT[l];
-  let rmax=0;for(let i=a0;i<a1;i++)rmax=Math.max(rmax,Math.hypot(G.X[i]-t.sx,G.Y[i]-t.sy));
-  const free=new Int32Array(G.N).fill(-1),pinned=[],coords=[];let nf=0;
-  for(let i=a0;i<a1;i++){if(P.tBC==='pinned'&&Math.hypot(G.X[i]-t.sx,G.Y[i]-t.sy)>rmax-P.tRim){pinned.push(i);continue;}free[i]=nf++;coords.push(G.X[i],G.Y[i]);}
+  const D=P.tDim==='3'?3:2,layers=D===3?G.LT.map((_,l)=>l):[Math.min(P.tLayer,G.L-1)],cap=D===3?200:1e9;
+  const dist=i=>{const t=G.LT[G.LY[i]];return Math.hypot(G.X[i]-t.sx,G.Y[i]-t.sy);},zt=i=>(G.LY[i]-(G.L-1)/2)*P.d;
+  const all=[];let rmax=0;for(const l of layers)for(let i=G.layerStart[l];i<G.layerStart[l+1];i++){all.push(i);rmax=Math.max(rmax,dist(i));}
+  // free region; in 3D it shrinks until at most `cap` sites move, so the solve stays quick
+  let rf=P.tBC==='pinned'?rmax-P.tRim+1e-9:rmax+1;const ds=all.map(dist).sort((a,b)=>a-b);let cropped=false;if(ds.filter(v=>v<=rf).length>cap){rf=ds[cap-1]-1e-6;cropped=true;}
+  const free=new Int32Array(G.N).fill(-1),coords=[],pin=new Set();let nf=0;
+  for(const i of all)if(dist(i)<=rf){free[i]=nf++;coords.push(G.X[i],G.Y[i]);if(D===3)coords.push(zt(i));}
   const rs=[0],rc=[],rv=[],rowRef=[],bondRow=[];
-  for(const e of G.layerIdx[l].b){const ty=G.bt[e];if(ty>2||(ty===2&&!P.tNNN))continue;const a=G.bi[e],b=G.bj[e];if(free[a]<0&&free[b]<0)continue;
-    const dx=G.X[b]-G.X[a],dy=G.Y[b]-G.Y[a],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
-    if(free[a]>=0){rc.push(2*free[a],2*free[a]+1);rv.push(-ux,-uy);}if(free[b]>=0){rc.push(2*free[b],2*free[b]+1);rv.push(ux,uy);}
-    rs.push(rc.length);rowRef.push(e);bondRow.push(1);}
-  if(ON.hyper&&cp('hyper|tense'))for(const h of G.layerIdx[l].h){if(!G.hAct[h]||G.hKind[h]===2)continue;
+  const spring=e=>{const a=G.bi[e],b=G.bj[e];if(free[a]<0&&free[b]<0)return;if(P.tBC==='free'&&(free[a]<0||free[b]<0))return;
+    const v=[G.X[b]-G.X[a],G.Y[b]-G.Y[a]];if(D===3)v.push(zt(b)-zt(a));const len=Math.hypot(...v);
+    for(const [s,sg] of [[a,-1],[b,1]]){if(free[s]<0){pin.add(s);continue;}for(let q=0;q<D;q++){rc.push(D*free[s]+q);rv.push(sg*v[q]/len);}}
+    rs.push(rc.length);rowRef.push(e);bondRow.push(1);};
+  for(const l of layers)for(const e of G.layerIdx[l].b){const ty=G.bt[e];if(ty>2||(ty===2&&!P.tNNN))continue;spring(e);}
+  if(D===3&&cp('moire|tense'))for(const l of layers)for(const e of G.layerIdx[l].x)if(wInter(G.bd[e])>=.3)spring(e);
+  const pinned=P.tBC==='pinned'?(D===3?[...pin]:all.filter(i=>free[i]<0)):[];
+  if(ON.hyper&&cp('hyper|tense'))for(const l of layers)for(const h of G.layerIdx[l].h){if(!G.hAct[h]||G.hKind[h]===2)continue;
     const vs=[];for(let q=G.hS[h];q<G.hS[h+1];q++)vs.push(G.hN[q]);
     let cx=0,cy=0;for(const v of vs){cx+=G.X[v];cy+=G.Y[v];}cx/=vs.length;cy/=vs.length;
     vs.sort((u,w)=>Math.atan2(G.Y[u]-cy,G.X[u]-cx)-Math.atan2(G.Y[w]-cy,G.X[w]-cx));
     const k=vs.length,ent=[]; // gradient of the shoelace area of the polygon (k-body membrane)
-    for(let m=0;m<k;m++){const i=vs[m],ip=vs[(m+1)%k],im=vs[(m+k-1)%k];if(free[i]<0)continue;ent.push([2*free[i],.5*(G.Y[ip]-G.Y[im])],[2*free[i]+1,.5*(G.X[im]-G.X[ip])]);}
+    for(let m=0;m<k;m++){const i=vs[m],ip=vs[(m+1)%k],im=vs[(m+k-1)%k];if(free[i]<0)continue;ent.push([D*free[i],.5*(G.Y[ip]-G.Y[im])],[D*free[i]+1,.5*(G.X[im]-G.X[ip])]);}
     const nrm=Math.hypot(...ent.map(z=>z[1]));if(!ent.length||nrm<1e-12)continue;
     for(const [c2,v] of ent){rc.push(c2);rv.push(v/nrm);}rs.push(rc.length);rowRef.push(h);bondRow.push(0);}
-  const dof=2*nf,nRows=rowRef.length,rowOf=new Map();rowRef.forEach((e,r)=>{if(bondRow[r])rowOf.set(e,r);});
-  MECH={pending:true,ready:false,gen:++mechGen,layer:l,free,pinned,rowRef,bondRow,rowOf,dof,nRows,nf};
-  mechWorker().postMessage({gen:mechGen,dof,nRows,rs:Int32Array.from(rs),rc:Int32Array.from(rc),rv:Float64Array.from(rv),rigid:P.tBC==='free'?Float64Array.from(coords):null,bondRow:Uint8Array.from(bondRow)});
+  const dof=D*nf,nRows=rowRef.length,rowOf=new Map();rowRef.forEach((e,r)=>{if(bondRow[r])rowOf.set(e,r);});
+  MECH={pending:true,ready:false,gen:++mechGen,layer:layers[layers.length-1],layers,D,cropped,rf,free,pinned,rowRef,bondRow,rowOf,dof,nRows,nf};
+  mechWorker().postMessage({gen:mechGen,D,dof,nRows,rs:Int32Array.from(rs),rc:Int32Array.from(rc),rv:Float64Array.from(rv),rigid:P.tBC==='free'?Float64Array.from(coords):null,bondRow:Uint8Array.from(bondRow)});
   dirty=true;statsDirty=true;
 }
 function mechResult(r){if(!MECH||r.gen!==MECH.gen)return;Object.assign(MECH,r,{pending:false,ready:true});dirty=true;statsDirty=true;}
@@ -1068,12 +1161,14 @@ let W=0,H=0,DPR=1,dirty=true,statsDirty=true;
 let px=new Float32Array(0),py=new Float32Array(0),ps=new Float32Array(0),spx=new Float32Array(0),spy=new Float32Array(0),sps=new Float32Array(0);
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);dirty=true;}
 new ResizeObserver(resize).observe(cv);
-function layerZ(l){return (l-(G.L-1)/2)*P.layerSep;}
-function slabZ(z){return layerZ(0)-P.layerSep*(1.1+.55*z)-.6;}
+function layerZ(l){return (l-(G.L-1)/2)*P.d*P.vz;}
+function slabZ(z){return layerZ(0)-P.d*P.vz*(1+z)-.5;}
+let QX=new Float32Array(0),QY=QX,QZ=QX,VW=null; // displayed site positions; camera of the last frame
 function projector(){
   const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp_=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
-  const R=G.R,D=3.2*R+6,ext=Math.max(R+1.2,.5*(G.L-1)*P.layerSep+(ON.weyl&&P.showSlab?P.layerSep*(1.1+.55*P.slab)*.5:0)+1),F=.46*Math.min(W,H)*D/ext*cam.zoom;
-  const zc=ON.weyl&&P.showSlab?(slabZ(P.slab-1)+layerZ(G.L-1))/2:0;
+  const slabOn=ON.weyl&&P.showSlab,zt=layerZ(G.L-1),zb=slabOn?slabZ(P.slab-1):layerZ(0);
+  const R=G.R,D=3.2*R+6,ext=Math.max(R+1.2,.6*(zt-zb)+1.2),F=.46*Math.min(W,H)*D/ext*cam.zoom,zc=(zt+zb)/2;
+  VW={W,H,dpr:DPR,yaw:cam.yaw,pitch:cam.pitch,D,F,tgt:[0,0,zc],ext:Math.max(ext,R),bg:C.stage,fog:.5};
   return (x,y,z,out,k)=>{
     z-=zc;const x1=x*cy-y*sy,y1=x*sy+y*cy,up=z*cp_+y1*sp,dep=y1*cp_-z*sp,sc=F/(D+dep);
     out[0][k]=W/2+x1*sc;out[1][k]=H/2-up*sc;out[2][k]=sc;
@@ -1081,12 +1176,14 @@ function projector(){
 }
 function projectAll(){
   if(px.length!==G.N){px=new Float32Array(G.N);py=new Float32Array(G.N);ps=new Float32Array(G.N);}
+  if(QX.length!==G.N){QX=new Float32Array(G.N);QY=new Float32Array(G.N);QZ=new Float32Array(G.N);}
+  for(let i=0;i<G.N;i++){QX[i]=G.X[i];QY[i]=G.Y[i];QZ[i]=layerZ(G.LY[i]);}
   if(spx.length!==G.slab.n){spx=new Float32Array(G.slab.n);spy=new Float32Array(G.slab.n);sps=new Float32Array(G.slab.n);}
   const pr=projector(),o=[px,py,ps],so=[spx,spy,sps];
-  for(let i=0;i<G.N;i++)pr(G.X[i],G.Y[i],layerZ(G.LY[i]),o,i);
   const mv=ON.tense&&P.tShow==='mode'?mechMode():null;
-  if(mv){let mx=1e-12;for(let k=0;k<mv.length;k++)mx=Math.max(mx,Math.abs(mv[k]));const amp=.5*P.tAmp*animPhase()/mx,l=MECH.layer;
-    for(let i=G.layerStart[l];i<G.layerStart[l+1];i++){const f=MECH.free[i];if(f<0)continue;pr(G.X[i]+amp*mv[2*f],G.Y[i]+amp*mv[2*f+1],layerZ(l),o,i);}}
+  if(mv){const D=MECH.D;let mx=1e-12;for(let k=0;k<mv.length;k++)mx=Math.max(mx,Math.abs(mv[k]));const amp=.5*P.tAmp*animPhase()/mx;
+    for(let i=0;i<G.N;i++){const f=MECH.free[i];if(f<0)continue;QX[i]+=amp*mv[D*f];QY[i]+=amp*mv[D*f+1];if(D===3)QZ[i]+=amp*mv[D*f+2];}}
+  for(let i=0;i<G.N;i++)pr(QX[i],QY[i],QZ[i],o,i);
   for(let i=0;i<G.slab.n;i++)pr(G.slab.X[i],G.slab.Y[i],slabZ(G.slab.Z[i]),so,i);
   return pr;
 }
@@ -1108,18 +1205,81 @@ function bondStyle(e){
   const mag=clamp(Math.abs(J)/1.5,.15,1);
   return [J<0?C.afm:C.fm,a*mag];
 }
+function makeStyle(){
+  // map bond -> sheaf edge for tension colouring (bonds come first in sheaf edge list, in order, skipping type 2)
+  let bond2sheaf=null;
+  if(P.bondColor==='sheaf'&&ON.sheaf){bond2sheaf=new Int32Array(G.M).fill(-1);let k=0;for(let e=0;e<G.M;e++){if(G.bt[e]===2)continue;bond2sheaf[e]=k++;}}
+  return e=>{
+    if(bond2sheaf){const se=bond2sheaf[e];if(se<0)return [C.muted,P.bondAlpha*.3];const t=sheafEdgeE(se)/4;return t<.02?[C.muted,P.bondAlpha*.35]:[C.accent,clamp(P.bondAlpha*(.25+1.6*t),0,1)];}
+    return bondStyle(e);
+  };
+}
+/* WebGL scene: real spheres, rods and translucent faces. The 2D canvas above it carries labels and highlights. */
+const GLR=window.gl3d?gl3d.GL3($('gl')):null;
+const B3=GLR?{sp:new gl3d.Spheres(),tb:new gl3d.Tubes(),ms:new gl3d.Mesh(),fc:new gl3d.Mesh()}:null;
+if(GLR)GLR.onrestore=()=>{dirty=true;};
+function tint(css,a){const c=gl3d.rgb(css),b=gl3d.rgb(C.stage),k=(a===undefined?1:a)*c[3];return [b[0]+(c[0]-b[0])*k,b[1]+(c[1]-b[1])*k,b[2]+(c[2]-b[2])*k];}
+const CUBE=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
+function drawGL(){
+  const pr=projectAll(),{sp,tb,ms,fc}=B3,ns=P.nodeSize;sp.clear();tb.clear();ms.clear();fc.clear();
+  const rod=(i,j,r,c)=>tb.add(QX[i],QY[i],QZ[i],QX[j],QY[j],QZ[j],r,r,c);
+  const mechB=mechOn(),styleOf=makeStyle();
+  // Weyl block
+  if(ON.weyl&&P.showSlab&&G.slab.n){const S=G.slab,Q=WEYL?WEYL.Q:[0,0],nd=WEYL&&WEYL.nodes.length,cw=tint(C.weyl,.45),cv_=tint(C.weyl,.2);
+    for(let b=0;b<S.bi.length;b++){const i=S.bi[b],j=S.bj[b];tb.add(S.X[i],S.Y[i],slabZ(S.Z[i]),S.X[j],S.Y[j],slabZ(S.Z[j]),.022,.022,cw);}
+    for(let b=0;b<S.vert.length;b+=2){const i=S.vert[b],j=S.vert[b+1];tb.add(S.X[i],S.Y[i],slabZ(S.Z[i]),S.X[j],S.Y[j],slabZ(S.Z[j]),.008,.008,cv_);}
+    for(let i=0;i<S.n;i++){const v=nd?Math.cos(Q[0]*S.X[i]+Q[1]*S.Y[i]):0;sp.add(S.X[i],S.Y[i],slabZ(S.Z[i]),.065*ns,nd?tint(v>=0?C['chi-p']:C['chi-m'],.35+.65*Math.abs(v)):tint(C.weyl,.7));}
+    if(cp('weyl|ising'))for(let b=0;b<S.iface.length;b+=2){const i=S.iface[b],j=S.iface[b+1];tb.add(S.X[i],S.Y[i],slabZ(0),QX[j],QY[j],QZ[j],.006,.006,cv_);}}
+  // bonds
+  for(let e=0;e<G.M;e++){const t=G.bt[e];if(t===2&&!G.bOn[e])continue;if(mechB&&MECH.rowOf.has(e))continue;const [c,a]=styleOf(e);
+    if(t===3){const w=wInter(G.bd[e]);if(w<.1)continue;rod(G.bi[e],G.bj[e],.003+.012*w,tint(c,clamp(.12+.8*a*w,0,1)));}else rod(G.bi[e],G.bj[e],t===2?.011:.024,tint(c,clamp(.2+a,0,1)));}
+  // springs: thin cables, thick struts, membranes as faces
+  const face=(vs,c,a)=>{let x=0,y=0,z=0;for(const v of vs){x+=QX[v];y+=QY[v];z+=QZ[v];}const o=[x/vs.length,y/vs.length,z/vs.length],p=v=>[QX[v],QY[v],QZ[v]];
+    if(vs.length===3)fc.tri(p(vs[0]),p(vs[1]),p(vs[2]),c,a);else vs.forEach((v,n)=>fc.tri(o,p(v),p(vs[(n+1)%vs.length]),c,a));};
+  const ring=h=>{const vs=[];let x=0,y=0;for(let q=G.hS[h];q<G.hS[h+1];q++){const v=G.hN[q];vs.push(v);x+=QX[v];y+=QY[v];}x/=vs.length;y/=vs.length;return vs.map(v=>[Math.atan2(QY[v]-y,QX[v]-x),v]).sort((a,b)=>a[0]-b[0]).map(z=>z[1]);};
+  if(mechB){const sv=P.tShow==='stress'?mechStress():null;let mx=1e-12,mm=1e-12;if(sv)for(let r=0;r<MECH.nRows;r++){const v=Math.abs(sv[r]);if(MECH.bondRow[r])mx=Math.max(mx,v);mm=Math.max(mm,v);}
+    for(let r=0;r<MECH.nRows;r++){const e=MECH.rowRef[r];
+      if(!MECH.bondRow[r]){if(sv&&Math.abs(sv[r])/mm>.02)face(ring(e),gl3d.rgb(sv[r]>0?C.kpos:C.kneg),.15+.5*Math.abs(sv[r])/mm);continue;}
+      const th=G.bt[e]===3?.6:1;if(!sv){rod(G.bi[e],G.bj[e],.03*th,tint(G.bt[e]===3?C.kpos:C.ink,.7));continue;}
+      const v=sv[r]/mx,m=Math.abs(v);m<.02?rod(G.bi[e],G.bj[e],.014*th,tint(C.muted,.4)):v>0?rod(G.bi[e],G.bj[e],(.016+.022*m)*th,tint(C.accent,.5+.5*m)):rod(G.bi[e],G.bj[e],(.035+.06*m)*th,tint(C.ink,.6+.4*m));}
+    const c=tint(C.muted,1);for(const i of MECH.pinned){const s=.085*ns,p=k=>[QX[i]+(k&1?s:-s),QY[i]+(k&2?s:-s),QZ[i]+(k&4?s:-s)];for(const f of CUBE){ms.tri(p(f[0]),p(f[1]),p(f[2]),c);ms.tri(p(f[0]),p(f[2]),p(f[3]),c);}}}
+  // sites, spins, sheaf vectors
+  const pins=mechB?new Set(MECH.pinned):null,arrows=P.spinArrows&&ON.ising&&P.nodeColor==='spin',sheafV=ON.sheaf&&P.arrows,ink=tint(C.ink,.85);
+  for(let i=0;i<G.N;i++){if(pins&&pins.has(i))continue;const c=tint(nodeColor(i));
+    if(arrows){const L=.2*ns*G.s[i];sp.add(QX[i],QY[i],QZ[i],.062*ns,c);tb.arrow(QX[i],QY[i],QZ[i]-L,0,0,2*L,.026*ns,c);}else sp.add(QX[i],QY[i],QZ[i],.09*ns,c);
+    if(sheafV){const al=G.LT[G.LY[i]].a,ca=Math.cos(al),sa=Math.sin(al),vx=ca*G.vx[i]-sa*G.vy[i],vy=sa*G.vx[i]+ca*G.vy[i],L=.21*Math.min(1.4,Math.hypot(vx,vy)+.25);tb.arrow(QX[i],QY[i],QZ[i],vx*L,vy*L,0,.012,ink);}}
+  // hyperedges as translucent faces
+  if(ON.hyper&&P.hyperAlpha>0){const glob=new Set(G.hGlobal);
+    for(let h=0;h<G.nH;h++){if(!G.hAct[h])continue;const k=G.hS[h+1]-G.hS[h],K=G.hK[h],viol=G.hCon[h]&&G.hViol[h];if(k<P.kMin||k>Math.max(P.kMin,P.kMax))continue;
+      const col=P.hyperColor==='order'?orderColor(k):K>0?C.kpos:K<0?C.kneg:C.muted,a=P.hyperAlpha*(G.hKind[h]===2?.28:1),vs=ring(h);
+      if(glob.has(h)){let x=0,y=0,z=0;for(const v of vs){x+=QX[v]/k;y+=QY[v]/k;z+=QZ[v]/k;}const c=tint(viol?C.viol:col,clamp(a*2.2,.15,1));for(const v of vs)tb.add(x,y,z,QX[v],QY[v],QZ[v],.008,.008,c);sp.add(x,y,z,.045,c);continue;}
+      face(vs,gl3d.rgb(col),K===0?a*.3:a*(.45+.5*Math.min(1,Math.abs(K))));
+      if(viol&&G.hKind[h]!==2){const c=tint(C.viol,clamp(a*2.4,0,1));vs.forEach((v,n)=>rod(v,vs[(n+1)%k],.03,c));}}}
+  GLR.begin(Object.assign(VW,{dim:FOCUS?.72:0}));GLR.mesh(ms);GLR.tubes(tb);GLR.spheres(sp);GLR.mesh(fc,{translucent:true});
+  // overlay
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  const tag=(s,a,b)=>{ctx.strokeStyle=C.stage;ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText(s,a,b);ctx.fillText(s,a,b);};
+  if(P.labels){const o=[[0],[0],[0]];ctx.font='500 11px '+FONTS.mono;ctx.fillStyle=C.muted;
+    for(let l=0;l<G.L;l++){pr(G.R+.5,0,layerZ(l),o,0);const t=G.LT[l],s=`L${l} · ${(t.a/D2R).toFixed(1)}°${P.mismatch?` · ×${t.s.toFixed(3)}`:''}`;tag(s,Math.min(o[0][0]+4,W-ctx.measureText(s).width-6),o[1][0]+4);}
+    if(ON.weyl&&P.showSlab){pr(-Math.min(G.R,4.5)-.4,0,slabZ(0),o,0);ctx.fillStyle=C.weyl;const n=WEYL?WEYL.nodes.length:0,s=n?`Weyl block · ${n} nodes`:'Weyl block · no nodes';tag(s,Math.max(6,o[0][0]-6-ctx.measureText(s).width),o[1][0]+4);}}
+  finishFrame();
+}
+function finishFrame(){
+  ctx.globalAlpha=1;
+  if(FOCUS){const n=drawFocus();if(n!==FOCUS.n){FOCUS.n=n;renderFocusBar();}}
+  drawLegend();
+  $('hud').textContent=`${G.N} sites · ${G.L} layer${G.L>1?'s':''} · height ${P.vz===1?'to scale':'×'+P.vz}${ON.ising?` · T ${Tcur.toFixed(3)} · ${sweepCount.toFixed(0)} sweeps`:''}`+
+    (ON.tense?(MECH&&MECH.pending?` · solving rigidity…`:mechOn()?` · ${MECH.D===3?'3D':'L'+MECH.layer}: ${MECH.nSS} self-stresses, ${MECH.nFloppy} floppy modes`:''):'');
+}
 function draw(){
+  if(!G||!W)return;if(GLR){if(!GLR.lost())drawGL();}else draw2D();
+}
+function draw2D(){ // fallback without WebGL2
   if(!G||!W)return;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.globalAlpha=FOCUS?.24:1;
   const pr=projectAll();
   const ns=P.nodeSize,showSheaf=ON.sheaf&&P.arrows;
-  // map bond -> sheaf edge for tension colouring (bonds come first in sheaf edge list, in order, skipping type 2)
-  let bond2sheaf=null;
-  if(P.bondColor==='sheaf'&&ON.sheaf){bond2sheaf=new Int32Array(G.M).fill(-1);let k=0;for(let e=0;e<G.M;e++){if(G.bt[e]===2)continue;bond2sheaf[e]=k++;}}
-  const styleOf=e=>{
-    if(bond2sheaf){const se=bond2sheaf[e];if(se<0)return [C.muted,P.bondAlpha*.3];const t=sheafEdgeE(se)/4;return t<.02?[C.muted,P.bondAlpha*.35]:[C.accent,clamp(P.bondAlpha*(.25+1.6*t),0,1)];}
-    return bondStyle(e);
-  };
+  const styleOf=makeStyle();
   // Weyl slab
   if(ON.weyl&&P.showSlab&&G.slab.n){
     const S=G.slab,Q=WEYL?WEYL.Q:[0,0],hasNode=WEYL&&WEYL.nodes.length;
@@ -1136,7 +1296,7 @@ function draw(){
       const lab=hasNode?`Weyl block · ${WEYL.nodes.length} nodes`:'Weyl block · no nodes';ctx.fillText(lab,Math.max(ctx.measureText(lab).width+6,o[0][0]-6),o[1][0]+4);ctx.textAlign='left';}
   }
   for(let l=0;l<G.L;l++){
-    const LI=G.layerIdx[l],mechHere=mechOn()&&l===MECH.layer;
+    const LI=G.layerIdx[l],mechHere=mechOn()&&MECH.layers.includes(l);
     drawHyper(LI.h);
     if(mechHere&&P.tShow==='stress')drawMembranes();
     // bonds batched by style
@@ -1160,20 +1320,14 @@ function draw(){
       const t=G.LT[l];ctx.fillText(`L${l} · ${(t.a/D2R).toFixed(1)}°${P.mismatch?` · ×${t.s.toFixed(3)}`:''}`,o[0][0]+4,o[1][0]+4);}
     if(l<G.L-1){
       const buckets2=new Map();
-      for(const e of LI.x){const st=styleOf(e);if(!st)continue;const k=st[0]+'|'+st[1].toFixed(2);let arr=buckets2.get(k);if(!arr){arr=[];buckets2.set(k,arr);}arr.push(e);}
+      for(const e of LI.x){if(mechOn()&&MECH.rowOf.has(e))continue;const st=styleOf(e);if(!st)continue;const k=st[0]+'|'+st[1].toFixed(2);let arr=buckets2.get(k);if(!arr){arr=[];buckets2.set(k,arr);}arr.push(e);}
       for(const [k,arr] of buckets2){const [col,al]=k.split('|');ctx.strokeStyle=rgba(col,+al*.55);ctx.lineWidth=.9;ctx.beginPath();
         for(const e of arr){ctx.moveTo(px[G.bi[e]],py[G.bi[e]]);ctx.lineTo(px[G.bj[e]],py[G.bj[e]]);}ctx.stroke();}
       drawHyper(LI.hx,false,.45);
     }
   }
   drawHyper(G.hGlobal,true);
-  ctx.globalAlpha=1;
-  if(FOCUS){const n=drawFocus();if(n!==FOCUS.n){FOCUS.n=n;renderFocusBar();}}
-  drawLegend();
-  // hud
-  const t=Tcur;
-  $('hud').textContent=`${G.N} sites · ${G.L} layer${G.L>1?'s':''}${ON.ising?` · T ${t.toFixed(3)}`:''}${ON.ising?` · ${sweepCount.toFixed(0)} sweeps`:''}`+
-    (ON.tense?(MECH&&MECH.pending?` · solving rigidity of L${MECH.layer}…`:mechOn()?` · L${MECH.layer}: ${MECH.nSS} self-stresses, ${MECH.nFloppy} floppy modes`:''):'');
+  finishFrame();
 }
 function drawHyper(list,global,dim){
   if(!ON.hyper||P.hyperAlpha<=0||!list.length)return;
@@ -1234,25 +1388,19 @@ function drawLegend(){
   if(ON.hyper){if(P.hyperColor==='order'){for(let k=Math.max(3,P.kMin);k<=Math.min(8,Math.max(P.kMin,P.kMax));k++)items.push(['sq',orderColor(k),k+'-body']);}
     else items.push(['sq',C.kpos,'K > 0 hyperedge'],['sq',C.kneg,'K < 0']);items.push(['sq',C.viol,'constraint broken']);}
   if(ON.tense)items.push(['sq',C.accent,'cable (tension)'],['sq',C.ink,'strut (compression)'],['sq',C.muted,'pinned site']);
+  if(mechOn()&&MECH.D===3&&P.tShow==='mode')items.push(['sq',C.kpos,'spring between layers']);
   if(ON.weyl&&P.showSlab)items.push(['sq',C.weyl,'Weyl block']);
   const key=JSON.stringify(items);if(key===legendKey)return;legendKey=key;
   $('legend').innerHTML=items.map(([t,c,l])=>`<span><i class="${t==='sq'?'sq':''}" style="background:${c}"></i>${l}</span>`).join('');
 }
 
 /* ------------------------------------------------------------------ interaction */
-let drag=null;
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:0,yaw:cam.yaw,pitch:cam.pitch};cv.setPointerCapture(e.pointerId);cv.classList.add('drag');});
-cv.addEventListener('pointermove',e=>{
-  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));
-    cam.yaw=drag.yaw-dx*.008;cam.pitch=clamp(drag.pitch+dy*.006,.02,Math.PI/2);dirty=true;$('tip').hidden=true;return;}
-  hover(e);
-});
-cv.addEventListener('pointerup',e=>{cv.classList.remove('drag');if(drag&&drag.moved<4){const i=pick(e);if(i>=0&&ON.ising){
-  energies();const before={...E};if(G.hViol)before.viol=E.viol;G.s[i]=-G.s[i];energies();reportFlip(i,before,E);statsDirty=true;dirty=true;hover(e);}}drag=null;});
+cam.min=-Math.PI/2;
+gl3d.orbit(cv,cam,()=>{dirty=true;$('tip').hidden=true;},e=>{const i=pick(e);if(i>=0&&ON.ising){
+  energies();const before={...E};if(G.hViol)before.viol=E.viol;G.s[i]=-G.s[i];energies();reportFlip(i,before,E);statsDirty=true;dirty=true;hover(e);}},e=>hover(e));
 cv.addEventListener('pointerleave',()=>{$('tip').hidden=true;if(SITE){SITE=null;renderBars();}});
-cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=clamp(cam.zoom*Math.exp(-e.deltaY*.0012),.3,6);dirty=true;},{passive:false});
 function pick(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=100;
-  for(let i=0;i<G.N;i++){const d=(px[i]-x)**2+(py[i]-y)**2;if(d<bd){bd=d;best=i;}}return best;}
+  for(let i=0;i<G.N;i++){const d=(px[i]-x)**2+(py[i]-y)**2+(ps[i]?40/ps[i]:0);if(d<bd){bd=d;best=i;}}return best;}
 function hover(e){
   if(!G)return;const i=pick(e),tip=$('tip');if(i<0){tip.hidden=true;return;}
   const r=cv.getBoundingClientRect();
@@ -1298,7 +1446,6 @@ function canvasFocus(id,fn){const c=$(id);const go=(e,pin)=>{const r=c.getBoundi
 canvasFocus('cOrder',(x,y,w)=>{const NK=E.NbyK||[];let kmax=4;for(let k=3;k<10;k++)if(NK[k])kmax=Math.max(kmax,k);const n=kmax-1,i=Math.floor((x-26)/((w-34)/n));if(i<0||i>=n)return null;const k=i+2;
   return k===2?['bonds:intra','pair bonds (k = 2)']:['hyper:k'+k,k+'-body hyperedges'];});
 canvasFocus('cStress',(x,y,w)=>x<w/2-4?['mech:struts','struts (compression)']:x>w/2+4?['mech:cables','cables (tension)']:['mech:all','the displayed self-stress']);
-canvasFocus('cBZ',()=>['weyl:Q','interface field from the Weyl node']);
 canvasFocus('cMoire',()=>['moire:w','interlayer bonds by weight']);
 function drawFocus(){
   const k=FOCUS.key,hl=C.accent,bad=C.viol;let n=0;
@@ -1308,7 +1455,7 @@ function drawFocus(){
   const poly=(h,col)=>{const vs=mechPoly(h);ctx.beginPath();vs.forEach((u,m)=>m?ctx.lineTo(px[u],py[u]):ctx.moveTo(px[u],py[u]));ctx.closePath();ctx.fillStyle=rgba(col,.5);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.stroke();};
   if(k==='bonds:intra'){for(let e=0;e<G.M;e++)if(G.bt[e]<3&&(G.bOn[e]||!ON.ising)){line(G.bi[e],G.bj[e],rgba(hl,.9),2);n++;}}
   else if(k==='bonds:frustrated'){for(let e=0;e<G.M;e++)if(G.bt[e]<2&&G.bOn[e]&&G.bJ[e]*G.s[G.bi[e]]*G.s[G.bj[e]]<0){line(G.bi[e],G.bj[e],bad,2.6);n++;}}
-  else if(k==='bonds:inter'||k==='moire:w'){for(let e=0;e<G.M;e++)if(G.bt[e]===3){const w=Math.exp(-(G.bd[e]**2)/(2*P.xi*P.xi));line(G.bi[e],G.bj[e],rgba(hl,.25+.75*w),.8+2.4*w);n++;}}
+  else if(k==='bonds:inter'||k==='moire:w'){for(let e=0;e<G.M;e++)if(G.bt[e]===3){const w=wInter(G.bd[e]);line(G.bi[e],G.bj[e],rgba(hl,.25+.75*w),.8+2.4*w);n++;}}
   else if(k.startsWith('hyper:')){const q=k.slice(6);
     for(let h=0;h<G.nH;h++){if(!G.hAct[h])continue;const kk=G.hS[h+1]-G.hS[h];
       if(q==='all'||(q==='violated'&&G.hCon[h]&&G.hViol[h])||q==='k'+kk){poly(h,q==='violated'?bad:orderColor(kk));n++;}}}
@@ -1373,9 +1520,10 @@ const FLOW_EDGES=[
   ['moire','sheaf','moire|sheaf','sheaf:defect','twist-locked sheaf maps',null,64],
   ['hyper','sheaf','hyper|sheaf','sheaf:tension','hyperedge cliques in the sheaf',null],
   ['hyper','tense','hyper|tense','mech:all','hyperedges as membranes',null],
+  ['moire','tense','moire|tense','mech:all','springs between layers',null],
   ['kagome','tense','kagome|tense','mech:all','bonds as cables and struts',null],
 ];
-function flowActive(key){const info=COUPLINGS[key],[a,b]=key.split('|');return info.kind==='toggle'?cp(key):info.kind==='struct'&&(a==='kagome'||ON[a])&&(b==='kagome'||ON[b]);}
+function flowActive(key){if(key==='moire|tense'&&(P.tDim!=='3'||G.L<2))return false;const info=COUPLINGS[key],[a,b]=key.split('|');return info.kind==='toggle'?cp(key):info.kind==='struct'&&(a==='kagome'||ON[a])&&(b==='kagome'||ON[b]);}
 function buildFlow(){
   const svg=$('flow'),NS='http://www.w3.org/2000/svg';let h='';
   FLOW_EDGES.forEach((ed,i)=>{h+=`<path id="fl-a${i}" class="ar"/><path id="fl-h${i}" class="ar"/>`;});
@@ -1423,7 +1571,7 @@ function buildUI(){
     const open=!sec.collapsed;
     el.innerHTML=`<div class="sec-h"><button class="disclose" aria-expanded="${open}" aria-controls="secb-${sec.id}"><span class="chev">▶</span><span class="nm">${sec.name}</span><span class="pill" id="pill-${sec.id}"></span></button>`+
       (sec.noToggle?'':`<label class="sw" title="Switch the ${sec.name} sector on or off"><input type="checkbox" id="on-${sec.id}" aria-label="${sec.name} sector on"><span></span></label>`)+
-      `</div><div class="sec-b" id="secb-${sec.id}" ${open?'':'hidden'}>${sec.note?`<p class="note">${sec.note}</p>`:''}</div>`;
+      `</div><div class="sec-b" id="secb-${sec.id}" ${open?'':'hidden'}>${sec.note?`<p class="note">${sec.note}</p>`:''}${sec.prov?`<p class="prov"><b>${sec.prov[0]}.</b> ${sec.prov[1]}</p>`:''}</div>`;
     host.appendChild(el);
     const body=el.querySelector('.sec-b');
     sec.params.forEach(p=>{
@@ -1458,16 +1606,22 @@ function onParam(p){
   else if(p.kind==='weyl'){scheduleWeyl();}
   else if(p.kind==='band'){bandsOnly();drawWeyl();}
   else if(p.kind==='mech'){scheduleMech();}
+  else if(p.kind==='surf'){surfCompute();drawWeyl();}
+  else if(p.kind==='mat'){applyMaterial();}
+  if(['breath','mtwist','d','aA'].includes(p.k)&&P.material!=='custom'){P.material='custom';$('p-material').value='custom';}
   if(p.k==='breath')scheduleWeyl();
   dirty=true;statsDirty=true;renderFormula();
 }
+// measured geometry only; a value left out was not found in a source and is not changed
+const MATERIALS={fesn:{aA:5.298,d:.84,breath:0,mtwist:0},cosns:{aA:5.368,d:.82,breath:0,mtwist:0},fe3sn2:{aA:5.34,breath:.03,mtwist:0},hoagge:{breath:0,mtwist:15.5},nb3cl8:{aA:6.87,breath:.17,mtwist:0}};
+function applyMaterial(){const m=MATERIALS[P.material];if(!m)return;Object.assign(P,m);syncUI();build();scheduleWeyl();}
 function onComp(id){
   secEls[id].classList.toggle('off',!ON[id]&&id!=='kagome');
   if(id==='moire'||id==='hyper'||id==='kagome'){build();}
   if(id==='weyl'||id==='kagome')scheduleWeyl();
   recouple();renderMatrix();renderFormula();dirty=true;statsDirty=true;scheduleMech();
 }
-function scheduleWeyl(){clearTimeout(weylTimer);weylTimer=setTimeout(()=>{weylCompute();recouple();drawWeyl();statsDirty=true;},60);}
+function scheduleWeyl(){clearTimeout(weylTimer);weylTimer=setTimeout(()=>{weylCompute();surfCompute();recouple();drawWeyl();statsDirty=true;},60);}
 
 function buildMatrix(){
   const g=$('mgrid');g.innerHTML='<div></div>'+COMP.map(c=>`<div class="lab" title="${COMP_NAME[c]}">${COMP_SHORT[c]}</div>`).join('');
@@ -1487,7 +1641,7 @@ function buildMatrix(){
 }
 function caption(a,b){
   const el=$('mcap');
-  if(a===b){el.innerHTML=`<b>${COMP_NAME[a]}</b> sector is ${ON[a]?'on':'off'}. ${a==='kagome'?'Off swaps in the triangular parent lattice.':a==='moire'?'Off keeps a single layer.':a==='tense'?'Solves the rigidity of one layer: self-stresses and floppy modes.':'Click to switch.'}`;return;}
+  if(a===b){el.innerHTML=`<b>${COMP_NAME[a]}</b> sector is ${ON[a]?'on':'off'}. ${a==='kagome'?'Off swaps in the triangular parent lattice.':a==='moire'?'Off keeps a single layer.':a==='tense'?'Solves spring networks for self-stresses and floppy modes.':'Click to switch.'}`;return;}
   const k=ckey(a,b),info=COUPLINGS[k];
   const st=info.kind==='toggle'?(cp(k)?'active':CPL[k]?'switched on, but a sector is off':'switched off'):info.kind==='struct'?'structural':'not modeled';
   el.innerHTML=`<b>${COMP_NAME[k.split('|')[0]]} × ${COMP_NAME[k.split('|')[1]]}</b> · ${st}. ${info.d}`;
@@ -1515,7 +1669,7 @@ function renderFormula(){
    ` <span class="${cls(tH)}" style="color:${C['chi-p']}">−Σ <i>h<sub>i</sub>s<sub>i</sub></i></span>`;
   const c=[];
   if(tJ)c.push(`J ${P.J.toFixed(2)}`+(P.J2?` · J₂ ${P.J2.toFixed(2)}`:'')+(G&&G.kag&&P.breath?` · δ ${P.breath.toFixed(2)}`:''));
-  if(tP)c.push(`J⊥ ${P.Jp.toFixed(2)} · ξ ${P.xi.toFixed(2)} · φ ${P.phiC}°`);
+  if(tP)c.push(`J⊥ ${P.Jp.toFixed(2)} · γ ${P.decay} · d ${P.d.toFixed(2)} · φ ${P.phiC}°`);
   if(tK)c.push(`K▲ ${P.Kup.toFixed(2)} · K▽ ${P.Kdn.toFixed(2)} · K× ${P.Kint.toFixed(2)} · Kʳ ±${P.Krand.toFixed(2)}`);
   if(tS)c.push(`λ ${P.lam.toFixed(2)} · Φs ${P.fluxUp}°/${P.fluxDn}°`+(gaugeOn?` · γ ${P.gamma.toFixed(2)}`:''));
   if(tC)c.push(`λc ${P.lamC.toFixed(2)} · ${PARAM.constraint.opts.find(o=>o[0]===P.constraint)[1]}`);
@@ -1564,9 +1718,9 @@ function renderStats(){
   // moiré
   const L=G.L,th=P.theta*D2R,e=P.mismatch;
   const LM=L>1?(1+e)/Math.sqrt(e*e+2*(1+e)*(1-Math.cos(th))||1e-12):Infinity;
-  let nX=0,wsum=0;for(let b=0;b<G.M;b++)if(G.bt[b]===3){nX++;wsum+=Math.exp(-(G.bd[b]**2)/(2*P.xi*P.xi));}
+  let nX=0,wsum=0;for(let b=0;b<G.M;b++)if(G.bt[b]===3){nX++;wsum+=wInter(G.bd[b]);}
   $('mInfo').textContent=L>1?`L_M ≈ ${isFinite(LM)&&LM<1e4?LM.toFixed(2)+' a':'∞'}`:'single layer';
-  $('moireKV').innerHTML=L>1?`<dt>twist θ</dt><dd>${P.theta.toFixed(1)}°</dd><dt>mismatch ε</dt><dd>${e.toFixed(3)}</dd><dt>moiré period</dt><dd>${isFinite(LM)&&LM<1e4?LM.toFixed(2)+' a':'∞'}</dd><dt>periods across sample</dt><dd>${isFinite(LM)?(2*G.R/LM).toFixed(1):'0'}</dd><dt data-focus="moire:w" data-flabel="interlayer bonds by weight">interlayer bonds</dt><dd data-focus="moire:w" data-flabel="interlayer bonds by weight">${nX}</dd><dt data-focus="moire:w" data-flabel="interlayer bonds by weight">mean weight w</dt><dd data-focus="moire:w" data-flabel="interlayer bonds by weight">${nX?(wsum/nX).toFixed(3):'–'}</dd>`:
+  $('moireKV').innerHTML=L>1?`<dt>twist θ</dt><dd>${P.theta.toFixed(1)}°</dd><dt>mismatch ε</dt><dd>${e.toFixed(3)}</dd><dt>moiré period</dt><dd>${isFinite(LM)&&LM<1e4?LM.toFixed(2)+' a':'∞'}</dd><dt>in nanometres</dt><dd>${isFinite(LM)&&LM<1e4?(LM*P.aA/10).toFixed(2)+' nm':'∞'}</dd><dt>periods across sample</dt><dd>${isFinite(LM)?(2*G.R/LM).toFixed(1):'0'}</dd><dt data-focus="moire:w" data-flabel="interlayer bonds by weight">interlayer bonds</dt><dd data-focus="moire:w" data-flabel="interlayer bonds by weight">${nX}</dd><dt data-focus="moire:w" data-flabel="interlayer bonds by weight">mean weight w</dt><dd data-focus="moire:w" data-flabel="interlayer bonds by weight">${nX?(wsum/nX).toFixed(3):'–'}</dd>`:
     `<dt>layers</dt><dd>1</dd><dt>note</dt><dd>switch Moiré on</dd>`;
   // sheaf
   $('sInfo').textContent=ON.sheaf?`dim H⁰ = ${COH.h0}`:'off';
@@ -1581,7 +1735,7 @@ function renderStats(){
   pill('sheaf',ON.sheaf?`H⁰ = ${COH.h0}`:'off');
   $('subline').textContent=`${G.kag?'kagome':'triangular'} · ${L} layer${L>1?'s':''} · ${N} sites · ${G.M} bonds · ${G.nH} hyperedges · ${G.sE} sheaf edges`;
   pill('tense',ON.tense?(mechOn()?`${MECH.nSS} stresses · ${MECH.nFloppy} floppy`:MECH&&MECH.pending?'solving…':'…'):'off');
-  renderMech();renderOrders();updateFlow();markHot();
+  renderMech();renderOrders();renderExact();renderChecks();updateFlow();markHot();
   drawMoire(LM);
 }
 function renderMech(){
@@ -1589,13 +1743,13 @@ function renderMech(){
   if(!ON.tense){$('mechInfo').textContent='off';kv.innerHTML='<dt>sector</dt><dd>off</dd>';fitCanvas($('cStress'),74);return;}
   if(!mechOn()){$('mechInfo').textContent=MECH&&MECH.pending?'solving…':'';kv.innerHTML='<dt>status</dt><dd>solving the rigidity matrix…</dd>';fitCanvas($('cStress'),74);return;}
   const M_=MECH,nb=M_.bondRow.reduce((a,b)=>a+b,0),nm=M_.nRows-nb,lhs=M_.nZero-M_.nSS,rhs=M_.dof-M_.nRows;
-  $('mechInfo').textContent=`layer ${M_.layer} · ${M_.ms.toFixed(0)} ms`;
+  $('mechInfo').textContent=`${M_.D===3?'3D, '+M_.layers.length+' layer'+(M_.layers.length>1?'s':''):'layer '+M_.layer} · ${M_.ms.toFixed(0)} ms`;
   let shown='';
   if(P.tShow==='stress'){const usingUni=P.tPick==='uniform'&&M_.uniform&&M_.uniFrac>1e-9;
     shown=M_.nSS?(usingUni?'self-stress closest to uniform tension':`self-stress basis state ${Math.min(P.tIdx,M_.stresses.length-1)+1} of ${M_.nSS}`):'no self-stress exists';}
   else{const i=Math.min(P.tIdx,M_.modes.length-1);shown=M_.modes.length?(M_.lam[i]===0?`floppy mode ${i+1} of ${M_.nFloppy}`:`softest mode (λ/λmax = ${M_.lam[i].toExponential(1)}), no floppy mode left`):'no modes';}
   kv.innerHTML=`<dt data-focus="mech:pinned" data-flabel="pinned sites">free sites · pinned</dt><dd data-focus="mech:pinned" data-flabel="pinned sites">${M_.nf} · ${M_.pinned.length}</dd><dt>degrees of freedom</dt><dd>${M_.dof}</dd>`+
-    `<dt>constraints (bonds + membranes)</dt><dd>${nb} + ${nm}</dd><dt>rank of C</dt><dd>${M_.rank}</dd>`+
+    (M_.cropped?`<dt>solved patch</dt><dd>centre, radius ${M_.rf.toFixed(1)} a</dd>`:'')+`<dt>constraints (bonds + membranes)</dt><dd>${nb} + ${nm}</dd><dt>rank of C</dt><dd>${M_.rank}</dd>`+
     `<dt>zero modes</dt><dd>${M_.nZero}${M_.nRigid?` (${M_.nRigid} rigid)`:''}</dd><dt>floppy modes</dt><dd>${M_.nFloppy}</dd>`+
     `<dt data-focus="mech:all" data-flabel="the displayed self-stress">self-stresses</dt><dd data-focus="mech:all" data-flabel="the displayed self-stress">${M_.nSS}${M_.ssFound!=null&&M_.ssFound!==M_.nSS?` (direct count ${M_.ssFound})`:''}</dd>`+
     `<dt>Maxwell–Calladine</dt><dd>${lhs} = ${rhs} ${lhs===rhs?'✓':'✗'}</dd>`+
@@ -1657,7 +1811,7 @@ const mix=(a,b,t)=>{t=clamp(t,0,1);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t
 function drawWeyl(){
   const pan=$('weylPan');
   if(!ON.weyl||!WEYL){$('wInfo').textContent='off';$('wVerdict').textContent='Weyl sector is switched off.';
-    ['cBands','cChern','cBZ'].forEach(id=>{const c=$(id);fitCanvas(c,+c.getAttribute('height'));});$('nodeTab').innerHTML='';void pan;return;}
+    ['cBands','cChern','cBZ'].forEach(id=>{const c=$(id);if(id!=='cBZ')fitCanvas(c,+c.getAttribute('height'));});drawBZ();$('arcCap').textContent='';$('nodeTab').innerHTML='';void pan;return;}
   const Wd=WEYL,n=Wd.nodes.length;
   $('wInfo').textContent=`gap ${P.gapSel==='12'?'1|2':'2|3'} · ${P.Nk}² grid`;
   const Cset=[...new Set(Wd.Cs.filter((c,i)=>Wd.gaps[i]>=GAPTOL))];
@@ -1697,20 +1851,75 @@ function drawWeyl(){
     x.fillStyle=C.muted;x.textAlign='center';['−π','0','π'].forEach((t,i)=>x.fillText(t,X(-Math.PI+i*Math.PI),h-5));x.textAlign='left';x.fillText('k_z',w-pr+4,h-5);
     c._map={pl,pr,w};
   }
-  // BZ
-  {const c=$('cBZ'),[x,w,h]=fitCanvas(c,150),cx=w/2,cy=h/2,sc=Math.min(w,h)/2/(4*Math.PI/3)*.86;
-    x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();for(let i=0;i<=6;i++){const a=i*Math.PI/3,r=4*Math.PI/3;const X=cx+r*Math.cos(a)*sc,Y=cy-r*Math.sin(a)*sc;i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();
-    x.fillStyle=C.muted;x.font='10px '+FONTS.mono;x.fillText('Γ',cx+3,cy-3);x.fillText('K',cx+4*Math.PI/3*sc+2,cy+3);
-    x.beginPath();x.arc(cx,cy,1.5,0,TAU);x.fill();
-    Wd.nodes.forEach(nd=>{const X=cx+nd.kx*sc,Y=cy-nd.ky*sc;x.fillStyle=nd.chi>0?C['chi-p']:C['chi-m'];x.beginPath();x.arc(X,Y,5,0,TAU);x.fill();
-      x.fillStyle=C.panel;x.font='bold 9px '+FONTS.mono;x.textAlign='center';x.fillText(nd.chi>0?'+':'−',X,Y+3);x.textAlign='left';});
-    if(n&&cp('weyl|ising')){const Q=Wd.Q;x.strokeStyle=C.kpos;x.lineWidth=1.4;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Q[0]*sc,cy-Q[1]*sc);x.stroke();x.fillStyle=C.kpos;x.fillText('Q',cx+Q[0]*sc*.5+4,cy-Q[1]*sc*.5-4);}
-  }
+  drawBZ();
   $('nodeTab').innerHTML=n?`<tr><th>χ</th><th>k<sub>x</sub></th><th>k<sub>y</sub></th><th>k<sub>z</sub></th><th>gap</th></tr>`+Wd.nodes.map(nd=>`<tr data-focus="weyl:Q" data-flabel="interface field from the Weyl node"><td style="color:${nd.chi>0?C['chi-p']:C['chi-m']}">${nd.chi>0?'+'+nd.chi:'−'+(-nd.chi)}</td><td>${nd.kx.toFixed(2)}</td><td>${nd.ky.toFixed(2)}</td><td>${nd.kz.toFixed(2)}</td><td>${nd.gap<1e-3?nd.gap.toExponential(0):nd.gap.toFixed(3)}</td></tr>`).join(''):`<tr><td style="text-align:left;color:var(--muted)">No nodes to list.</td></tr>`;
+}
+const bzCam={yaw:-.75,pitch:.3,zoom:1},BZR=window.gl3d?gl3d.GL3($('glBZ')):null,BB=BZR?{sp:new gl3d.Spheres(),tb:new gl3d.Tubes(),ms:new gl3d.Mesh()}:null;
+let bzQ=false;const bzSoon=()=>{if(!bzQ){bzQ=true;requestAnimationFrame(()=>{bzQ=false;drawBZ();});}};
+if(BZR){gl3d.orbit($('cBZ'),bzCam,bzSoon);BZR.onrestore=bzSoon;}
+function drawBZ(){
+  const c=$('cBZ'),r=c.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.max(10,r.width),h=Math.max(10,r.height);
+  c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.font='11px '+FONTS.mono;x.fillStyle=C.muted;
+  if(!BZR){x.fillText('This 3D view needs WebGL2.',8,18);return;}if(BZR.lost())return;
+  const D=26,ext=7.4,v={W:w,H:h,dpr:d,yaw:bzCam.yaw,pitch:bzCam.pitch,D,F:.5*Math.min(w*.92,h*1.18)*D/ext*bzCam.zoom,tgt:[2.4,-1.4,0],ext,bg:C.stage,fog:.35};
+  BZR.begin(v);if(!WEYL||!SURF)return;const {sp,tb,ms}=BB;sp.clear();tb.clear();ms.clear();
+  const K=4*Math.PI/3,ln=tint(C.muted,.75),v6=i=>[K*Math.cos(i*Math.PI/3),K*Math.sin(i*Math.PI/3)];
+  for(let i=0;i<6;i++){const a=v6(i),b=v6(i+1);for(const z of [-Math.PI,Math.PI])tb.add(a[0],a[1],z,b[0],b[1],z,.035,.035,ln);tb.add(a[0],a[1],-Math.PI,a[0],a[1],Math.PI,.035,.035,ln);}
+  // side-surface zone: axis s = k along the cut direction a2, height kz, standing off along the surface normal
+  const n=[SQ3/2,-.5],s=[.5,SQ3/2],off=7,pos=(k2,kz)=>[n[0]*off+s[0]*k2,n[1]*off+s[1]*k2,kz],{n:N,A}=SURF,lo=gl3d.rgb(C.stage),mid=gl3d.rgb(C.afm),hi=gl3d.rgb(C.kpos);
+  const srt=Float32Array.from(A).sort(),top=Math.max(srt[Math.floor(srt.length*.985)],1e-6),col=q=>{const u=Math.min(1,Math.sqrt(Math.max(q,0)/top));return u<.55?mix(lo,mid,u/.55*.75):mix(mix(lo,mid,.75),hi,(u-.55)/.45);};
+  const P2=[],Cl=[];for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){P2.push(pos(-Math.PI+TAU*i/N,-Math.PI+TAU*j/N));Cl.push(col(A[i*(N+1)+j]));}
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(const q of [[i,j],[i+1,j],[i,j+1],[i+1,j],[i+1,j+1],[i,j+1]]){const k=q[0]*(N+1)+q[1];ms.v(P2[k][0],P2[k][1],P2[k][2],Cl[k]);}
+  const cr=[pos(-Math.PI,-Math.PI),pos(Math.PI,-Math.PI),pos(Math.PI,Math.PI),pos(-Math.PI,Math.PI)];cr.forEach((a,i)=>{const b=cr[(i+1)%4];tb.add(...a,...b,.035,.035,ln);});
+  for(const nd of WEYL.nodes){const c2=tint(nd.chi>0?C['chi-p']:C['chi-m']);sp.add(nd.kx,nd.ky,nd.kz,.3,c2);
+    const q=pos(wrap(nd.k2),nd.kz),e=[q[0]-n[0]*.05,q[1]-n[1]*.05,q[2]];tb.add(nd.kx,nd.ky,nd.kz,...e,.025,.025,tint(nd.chi>0?C['chi-p']:C['chi-m'],.55));sp.add(...e,.13,c2);}
+  const kc=P.kzCut*D2R,g=tint(C.kpos,.9);for(let i=0;i<6;i++){const a=v6(i),b=v6(i+1);tb.add(a[0],a[1],kc,b[0],b[1],kc,.025,.025,g);}
+  BZR.mesh(ms,{flat:true});BZR.tubes(tb);BZR.spheres(sp);
+  const pj=gl3d.projector(v),lab=(t,p,cl)=>{const o=pj(...p);x.fillStyle=cl||C.muted;x.textAlign='center';x.fillText(t,clamp(o[0],22,w-22),clamp(o[1],12,h-5));};
+  for(const nd of WEYL.nodes){const o=pj(nd.kx,nd.ky,nd.kz);x.fillStyle=C.panel;x.textAlign='center';x.font='600 12px '+FONTS.mono;x.fillText(nd.chi>0?'+':'−',o[0],o[1]+4);}
+  x.font='11px '+FONTS.mono;lab('bulk zone',[0,0,Math.PI+1.1]);lab('side surface',pos(0,-Math.PI-1));x.textAlign='left';
+  $('arcCap').innerHTML=(WEYL.nodes.length?`Left: Weyl nodes in the bulk Brillouin zone. Right: how strongly the crystal's side face conducts at the energy of the first node (${SURF.En.toFixed(2)} t). The bright line is a <b>Fermi arc</b>; it runs between the shadows of a + and a − node.`:`No nodes here. The panel on the right shows the side face at mid-gap, E = ${SURF.En.toFixed(2)} t; a line running the full height is the edge mode of a stacked Chern insulator.`)+' The gold outline marks the band cut.';
 }
 function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const m=r/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
 $('cChern').addEventListener('click',e=>{const c=$('cChern'),m=c._map;if(!m)return;const r=c.getBoundingClientRect();const u=(e.clientX-r.left-m.pl)/(m.w-m.pl-m.pr);
   P.kzCut=Math.round(clamp(u*360-180,-180,180));syncOut(PARAM.kzCut);$('p-kzCut').value=P.kzCut;bandsOnly();drawWeyl();});
+
+/* ------------------------------------------------------------------ exact 2D Ising benchmark */
+// energy per site of the infinite lattice, |J| = 1 (analysis/exact_ising.py, Kac–Ward determinant)
+const EXACT={"kagome":{"T":[0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0],"afm":[-0.6667,-0.6667,-0.6667,-0.6667,-0.6666,-0.6665,-0.6664,-0.6661,-0.6656,-0.6648,-0.6638,-0.6624,-0.6608,-0.6588,-0.6564,-0.6538,-0.6507,-0.6438,-0.6358,-0.6268,-0.6171,-0.6069,-0.5963,-0.5854,-0.5744,-0.5633,-0.5523,-0.5413,-0.5305,-0.5198,-0.5094,-0.4991,-0.4891,-0.4794,-0.4699,-0.4607,-0.4517,-0.443,-0.4346,-0.4264,-0.4185,-0.4108,-0.4033,-0.3961,-0.389,-0.3822,-0.3756,-0.3692,-0.363,-0.357,-0.3511,-0.3454,-0.3399,-0.3346,-0.3294,-0.3243,-0.3194],"fm":[-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-1.9999,-1.9998,-1.9996,-1.9993,-1.9988,-1.9981,-1.9971,-1.9938,-1.9882,-1.9793,-1.9662,-1.9475,-1.9218,-1.8872,-1.8413,-1.7804,-1.6979,-1.5768,-1.3784,-1.2595,-1.1709,-1.0989,-1.0378,-0.9847,-0.9379,-0.8959,-0.858,-0.8235,-0.7919,-0.7628,-0.7358,-0.7108,-0.6874,-0.6656,-0.6451,-0.6259,-0.6078,-0.5907,-0.5745,-0.5592,-0.5446,-0.5308,-0.5177,-0.5051,-0.4932,-0.4818,-0.4709]},"triangular":{"T":[0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0],"afm":[-1.0,-1.0,-1.0,-0.9999,-0.9996,-0.9988,-0.9973,-0.995,-0.9916,-0.9872,-0.9817,-0.9752,-0.9677,-0.9595,-0.9506,-0.9411,-0.9311,-0.9104,-0.8889,-0.8673,-0.8459,-0.825,-0.8047,-0.7851,-0.7661,-0.7479,-0.7305,-0.7137,-0.6976,-0.6823,-0.6675,-0.6533,-0.6397,-0.6266,-0.614,-0.6019,-0.5903,-0.5791,-0.5683,-0.5579,-0.5479,-0.5382,-0.5288,-0.5198,-0.5111,-0.5026,-0.4944,-0.4865,-0.4788,-0.4714,-0.4642,-0.4572,-0.4504,-0.4438,-0.4374,-0.4311,-0.4251],"fm":[-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-2.9999,-2.9998,-2.9994,-2.9988,-2.9977,-2.9959,-2.9931,-2.9892,-2.9838,-2.9767,-2.9675,-2.9559,-2.9416,-2.9243,-2.9035,-2.8789,-2.85,-2.8163,-2.7773,-2.7323,-2.6803,-2.6204,-2.551,-2.47,-2.3739,-2.2564,-2.0957,-1.8695,-1.7213,-1.6085,-1.5147,-1.4339,-1.363,-1.2997,-1.2429,-1.1912,-1.1441,-1.1008,-1.0609,-1.0239,-0.9895]}};
+const XB={key:'',sum:0,sq:0,n:0};
+const pureIsing=()=>ON.ising&&cp('kagome|ising')&&!P.J2&&P.breath===0&&!(G.L>1&&cp('moire|ising')&&P.Jp)&&!(hyperSpin&&(E.EbyK&&E.EbyK.some((v,k)=>k>2&&v!==0)||E.nCon))&&!(gaugeOn&&P.lam>0&&P.gamma>0)&&!P.h&&!(ON.weyl&&cp('weyl|ising')&&P.g&&WEYL&&WEYL.nodes.length);
+function interiorE(){ // in-plane bond energy per site, away from the open edge
+  let e=0,n=0;for(let i=0;i<G.N;i++){const t=G.LT[G.LY[i]];if(Math.hypot(G.X[i]-t.sx,G.Y[i]-t.sy)>G.R-Math.min(2.5,.45*G.R))continue;n++;for(let q=G.adj.start[i];q<G.adj.start[i+1];q++){const b=G.adj.list[q];if(G.bt[b]>1)continue;e-=G.s[G.bi[b]]*G.s[G.bj[b]]/2;}}
+  return n?e*Math.sign(P.J)/n:NaN;}
+function pushExact(){
+  if(!ON.ising||!P.J||P.schedule==='anneal'){XB.n=0;XB.key='';return;}
+  const k=[P.T,P.J,P.J2,P.breath,P.Jp,P.h,G.N,P.Krand,P.Kint,P.Kup,P.Kdn,P.lamC,P.constraint,P.g,P.lam,P.gamma,JSON.stringify(ON),JSON.stringify(CPL)].join();
+  if(k!==XB.key){Object.assign(XB,{key:k,sum:0,n:0,skip:120});return;}
+  if(XB.skip>0){XB.skip--;return;}XB.sum+=interiorE();XB.n++;}
+const exactE=(lat,sgn,t)=>{const q=EXACT[lat],a=sgn<0?q.afm:q.fm,T=q.T;if(t<=T[0])return a[0];if(t>=T[T.length-1])return NaN;let i=1;while(T[i]<t)i++;return a[i-1]+(a[i]-a[i-1])*(t-T[i-1])/(T[i]-T[i-1]);};
+function renderExact(){
+  const [x,w,h]=fitCanvas($('cExact'),150),lat=G.kag?'kagome':'triangular',pl=34,pr=8,pt=8,pb=26;x.font='10px '+FONTS.mono;x.fillStyle=C.muted;
+  if(!ON.ising||!P.J){x.fillText(ON.ising?'J = 0: nothing to compare':'Ising sector is off',4,16);$('xInfo').textContent='';$('xCap').textContent='';return;}
+  const q=EXACT[lat],a=P.J<0?q.afm:q.fm,lo=Math.min(...a)*1.06,hi=0,tm=5,X=t=>pl+t/tm*(w-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(h-pt-pb);
+  x.strokeStyle=C.soft;x.textAlign='right';for(let v=0;v>=lo;v-=niceStep(-lo/3)){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(w-pr,Y(v));x.stroke();x.fillText(v.toFixed(1),pl-4,Y(v)+3);}
+  x.textAlign='center';for(let t=0;t<=5;t++)x.fillText(t,X(t),h-14);x.fillText('T / |J|',(pl+w-pr)/2,h-2);
+  x.strokeStyle=C.ink;x.lineWidth=1.6;x.beginPath();q.T.forEach((t,i)=>i?x.lineTo(X(t),Y(a[i])):x.moveTo(X(t),Y(a[i])));x.stroke();
+  const pure=pureIsing(),t=Tcur/Math.abs(P.J),ex=exactE(lat,P.J,t),me=XB.n>20?XB.sum/XB.n:interiorE();XB.pure=pure;XB.dev=XB.n>20&&isFinite(ex)?me-ex:null;
+  if(t<=tm){x.fillStyle=pure?C.accent:C.kpos;x.beginPath();x.arc(X(t),Y(me),4.5,0,TAU);x.fill();}
+  x.textAlign='left';$('xInfo').textContent=`${lat}, J ${P.J<0?'< 0':'> 0'}`;
+  $('xCap').innerHTML=`Line: exact in-plane energy per site of an infinite ${lat} sheet, in units of |J|. Dot: this simulation${XB.n>20?`, averaged over ${XB.n} frames`:''}, away from the open edge: <b>${me.toFixed(3)}</b> against <b>${isFinite(ex)?ex.toFixed(3):'–'}</b>. `+(pure?'Only J acts, so the two should agree.':'Other couplings are acting too, so the gap between dot and line is how far they push the sheet from the pure kagome magnet.');
+}
+function renderChecks(){
+  const r=[],row=(ok,l,m)=>r.push(`<span class="${ok===null?'na':ok?'ok':'no'}">${ok===null?'–':ok?'✓':'✗'}</span><span>${l}</span><span class="m">${m}</span>`);
+  if(ON.ising&&P.J){const p=XB.pure&&XB.dev!=null;row(p?Math.abs(XB.dev)<.04:null,'Monte Carlo energy matches the exact solution',p?(XB.dev>=0?'+':'')+XB.dev.toFixed(3):XB.pure?'averaging…':'other couplings on');}
+  if(ON.ising&&G.kag&&P.J<0&&!P.J2&&P.breath===0){let f=0,n=0;for(let t=0;t<G.nTri;t++){const s=G.s[G.tri[3*t]]+G.s[G.tri[3*t+1]]+G.s[G.tri[3*t+2]];n++;if(Math.abs(s)===3)f++;}row(E.unsat>=n-1e-9,'Every triangle keeps at least one frustrated bond',`${E.unsat} ≥ ${n}`);}
+  if(ON.weyl&&WEYL)row(WEYL.nodes.length?WEYL.chiSum===0:null,'Weyl charges cancel (Nielsen–Ninomiya)',WEYL.nodes.length?`Σχ = ${WEYL.chiSum}`:'no nodes');
+  if(mechOn())row(MECH.nZero-MECH.nSS===MECH.dof-MECH.nRows&&(MECH.ssFound==null||MECH.ssFound===MECH.nSS),'Floppy modes − self-stresses = Maxwell count',`${MECH.nZero} − ${MECH.nSS} = ${MECH.dof} − ${MECH.nRows}`);
+  if(mechOn()&&P.tBC==='free')row(MECH.nRigid===(MECH.D===3?6:3),'A free piece has exactly its rigid motions',`${MECH.nRigid} of ${MECH.D===3?6:3}`);
+  if(ON.tense&&MECH&&MECH.pending)row(null,'Floppy modes − self-stresses = Maxwell count','solving…');
+  setHTML($('chk'),r.join('')||'<span></span><span>No checkable sector is on.</span><span></span>');
+}
 
 /* ------------------------------------------------------------------ config + presets */
 function snapshot(){return {P,ON,CPL};}
@@ -1729,7 +1938,7 @@ function applyState(p,on,cpl,fromDefaults=true){
   const nP={...baseP};for(const k in p)if(k in PARAM)nP[k]=p[k];
   P=nP;ON={...baseON,...on};CPL={...baseC};for(const k in cpl)if(k in DEFAULT_CPL)CPL[k]=!!cpl[k];
   Tcur=P.schedule==='anneal'?P.T0:P.T;
-  syncUI();build();weylCompute();recouple();drawWeyl();TR.i=0;TR.full=false;statsDirty=true;
+  syncUI();build();weylCompute();surfCompute();recouple();renderFormula();drawWeyl();TR.i=0;TR.full=false;statsDirty=true;
 }
 function applyPreset(id){const pr=PRESETS[id];applyState(pr.P,pr.ON,pr.CPL,true);if(pr.cam==='top'){cam.yaw=0;cam.pitch=Math.PI/2;cam.zoom=1.15;}else{cam.yaw=-.55;cam.pitch=.42;cam.zoom=1;}}
 $('preset').innerHTML=Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
@@ -1748,7 +1957,7 @@ function tick(force){
     if(ON.ising&&P.sweeps>0){isingSweep(Math.max(1,Math.round(P.sweeps*G.N)));sweepCount+=P.sweeps;}
     if(ON.sheaf)for(let k=0;k<P.sSteps;k++)sheafStep();
     if(P.autorot)cam.yaw+=.003;
-    energies();if(frame%6===0)cohomology();pushTrace();dirty=true;
+    energies();if(frame%6===0)cohomology();pushTrace();pushExact();dirty=true;
     if(frame%8===0)statsDirty=true;
   }
   frame++;
@@ -1767,9 +1976,11 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readTo
 new MutationObserver(()=>{readTokens();renderFormula();drawWeyl();statsDirty=true;}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 buildUI();buildSparks();buildFlow();document.querySelector('.app').classList.add('pin');
 resize();
-applyPreset('full');
-$('preset').value='full';
+const hot=window.claude&&window.claude.hot,start=d=>{applyPreset('full');$('preset').value='full';if(d&&d.cfg)applyState(d.cfg.P,d.cfg.ON,d.cfg.CPL,false);};
+start(hot&&hot.data);if(hot&&hot.snapshot)hot.snapshot(()=>({cfg:snapshot()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.cfg)start(d);});
 caption('ising','sheaf');
 window.addEventListener('resize',()=>{drawWeyl();statsDirty=true;});
 requestAnimationFrame(loop);
 </script>
+</body>
+</html>

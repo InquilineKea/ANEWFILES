@@ -4,7 +4,7 @@
   "ambiguous": 0,
   "old_correct": 37,
   "new_correct": 44,
-  "mean_ms_new": 28.363636363636363
+  "mean_ms_new": 56.95454545454545
  },
  "rows": [
   {
@@ -24,7 +24,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 74
+   "ms": 178
   },
   {
    "breath": -0.046004130616454586,
@@ -43,7 +43,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 33
+   "ms": 61
   },
   {
    "breath": 0.15210786520488395,
@@ -62,7 +62,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 34
+   "ms": 85
   },
   {
    "breath": -0.027901266311609108,
@@ -81,7 +81,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 25
+   "ms": 83
   },
   {
    "breath": 0.15021880357803152,
@@ -100,7 +100,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 27
+   "ms": 39
   },
   {
    "breath": 0.1348739644641202,
@@ -119,7 +119,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 37
+   "ms": 34
   },
   {
    "breath": 0.009641151328727227,
@@ -138,7 +138,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 17
+   "ms": 15
   },
   {
    "breath": 0.25037862287454155,
@@ -157,7 +157,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 14
+   "ms": 15
   },
   {
    "breath": 0.08479690148362495,
@@ -195,7 +195,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 11
+   "ms": 16
   },
   {
    "breath": 0.10997214360195429,
@@ -214,7 +214,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 32
+   "ms": 35
   },
   {
    "breath": -0.25106842958189235,
@@ -233,7 +233,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 15
+   "ms": 32
   },
   {
    "breath": -0.13557096683176903,
@@ -252,7 +252,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 20
+   "ms": 21
   },
   {
    "breath": -0.13087330358127472,
@@ -271,7 +271,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 42
+   "ms": 40
   },
   {
    "breath": -0.2096851017472935,
@@ -290,7 +290,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": false,
-   "ms": 23
+   "ms": 54
   },
   {
    "breath": -0.28530559350398205,
@@ -309,7 +309,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 41
+   "ms": 43
   },
   {
    "breath": 0.09621322831231399,
@@ -328,7 +328,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": false,
-   "ms": 24
+   "ms": 29
   },
   {
    "breath": -0.26236924645753906,
@@ -347,7 +347,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 14
+   "ms": 20
   },
   {
    "breath": 0.11480222116664474,
@@ -366,7 +366,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 42
+   "ms": 53
   },
   {
    "breath": -0.04728671146262686,
@@ -385,7 +385,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 14
+   "ms": 33
   },
   {
    "breath": 0.09231960664103661,
@@ -404,7 +404,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 10
+   "ms": 48
   },
   {
    "breath": -0.0949231656359322,
@@ -423,7 +423,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 28
+   "ms": 56
   },
   {
    "breath": -0.14587951966373836,
@@ -461,7 +461,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 18
+   "ms": 11
   },
   {
    "breath": 0.05191099609531885,
@@ -480,7 +480,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 18
+   "ms": 13
   },
   {
    "breath": -0.07938025818599603,
@@ -499,7 +499,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 26
+   "ms": 31
   },
   {
    "breath": -0.11217128470803739,
@@ -518,7 +518,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 14
+   "ms": 29
   },
   {
    "breath": 0.15556110032374798,
@@ -537,7 +537,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 13
+   "ms": 23
   },
   {
    "breath": -0.25374971489967674,
@@ -556,7 +556,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 13
+   "ms": 25
   },
   {
    "breath": 0.1710511755581754,
@@ -575,7 +575,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 21
+   "ms": 32
   },
   {
    "breath": 0.2789806463878414,
@@ -594,7 +594,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 26
+   "ms": 43
   },
   {
    "breath": 0.14015427664422203,
@@ -613,7 +613,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 26
+   "ms": 48
   },
   {
    "breath": -0.06595526883608296,
@@ -632,7 +632,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 14
+   "ms": 9
   },
   {
    "breath": -0.11461908055464531,
@@ -651,7 +651,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 25
+   "ms": 23
   },
   {
    "breath": 0.15498351720229103,
@@ -670,7 +670,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 13
+   "ms": 42
   },
   {
    "breath": 0.002281770116717763,
@@ -689,7 +689,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 11
+   "ms": 35
   },
   {
    "breath": 0.14893077544596728,
@@ -708,7 +708,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 26
+   "ms": 46
   },
   {
    "breath": -0.1178946440402936,
@@ -727,7 +727,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 14
+   "ms": 7
   },
   {
    "breath": 0.18362142451627417,
@@ -746,7 +746,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 25
+   "ms": 13
   },
   {
    "breath": -0.03191222895932888,
@@ -765,7 +765,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": true,
-   "ms": 25
+   "ms": 19
   },
   {
    "breath": 0.08479690148362495,
@@ -784,7 +784,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": false,
-   "ms": 18
+   "ms": 14
   },
   {
    "breath": 0.0,
@@ -803,7 +803,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": false,
-   "ms": 127
+   "ms": 395
   },
   {
    "breath": 0.0,
@@ -822,7 +822,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": false,
-   "ms": 97
+   "ms": 325
   },
   {
    "breath": 0.0,
@@ -841,7 +841,7 @@
    "extended": false,
    "new_ok": true,
    "old_ok": false,
-   "ms": 55
+   "ms": 287
   }
  ]
 }
