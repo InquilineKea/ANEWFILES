@@ -78,6 +78,8 @@ loses a state wherever it crosses another. Followed by its shape, the AA state s
 - FeSn's 340 K comes from samples of 648 to 10,800 spins: heat capacity peaks at 1.35 to 1.40 units, Binder curves cross
   near 1.42. Runs of a few hundred sweeps scatter by 10%.
 - HoAgGe stays locked on the page. Its √3×√3 order comes back at a pull of about 120 meV, and no measured value was found.
+- Tin and sulfur are drawn at their crystal sites (Co₃Sn₂S₂: R-3m, S at z = 0.283, arXiv 2102.07050) but carry no spin. With the
+  sheets twisted by 7° some interlayer tin ends up 2.2 Å from cobalt instead of 2.69 Å, so that twist is not a realistic structure.
 - Triangle phases (half the solid angle of three spins) are shown but do not act on the electrons, so the page has no
   topological Hall effect.
 - The Co₃Sn₂S₂ spin waves miss two of the four measured energies by about 20%. Those couplings are the published fit.

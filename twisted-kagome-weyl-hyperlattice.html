@@ -498,7 +498,8 @@ const SECTIONS=[
   {k:'kMin',l:'Show hyperedges of order ≥',min:3,max:8,step:1,v:3,f:f0,kind:'vis'},
   {k:'kMax',l:'Show hyperedges of order ≤',min:3,max:8,step:1,v:8,f:f0,kind:'vis'},
   {k:'bondColor',l:'Bond colour',type:'select',v:'coupling',opts:[['coupling','sign of J'],['sat','satisfied / not'],['sheaf','sheaf tension']],kind:'vis'},
-  {k:'vz',l:'Vertical stretch',min:1,max:6,step:.25,v:2,f:v=>v===1?'true scale':'×'+v,kind:'vis',hint:'Pulls the layers apart for viewing. All physics uses the true spacing.'},
+  {k:'vz',l:'Vertical stretch',min:1,max:6,step:.25,v:1,f:v=>v===1?'true scale':'×'+v,kind:'vis',hint:'Pulls the layers apart for viewing. All physics uses the true spacing.'},
+  {k:'showFill',l:'Draw tin and sulfur',type:'check',v:true,kind:'vis',hint:'Co₃Sn₂S₂ and FeSn only. They carry no spin here. When sheets are twisted, each atom stays with its own sheet.'},
   {k:'nodeSize',l:'Site size',min:.3,max:3,step:.1,v:1,f:f1,kind:'vis'},
   {k:'bondAlpha',l:'Bond opacity',min:0,max:1,step:.05,v:.6,f:f2,kind:'vis'},
   {k:'hyperAlpha',l:'Hyperedge opacity',min:0,max:1,step:.05,v:.25,f:f2,kind:'vis'},
@@ -1569,6 +1570,20 @@ const B3=GLR?{sp:new gl3d.Spheres(),tb:new gl3d.Tubes(),ms:new gl3d.Mesh(),fc:ne
 if(GLR)GLR.onrestore=()=>{dirty=true;};
 function tint(css,a){const c=gl3d.rgb(css),b=gl3d.rgb(C.stage),k=(a===undefined?1:a)*c[3];return [b[0]+(c[0]-b[0])*k,b[1]+(c[1]-b[1])*k,b[2]+(c[2]-b[2])*k];}
 const CUBE=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
+/* Atoms that hold the sheets together, at their crystal sites. up/dn = triangle centres, hex = hexagon centres.
+   Co₃Sn₂S₂ (R-3m, next sheet shifted by (a1+a2)/3): Sn in the hexagons, S 1.54 Å above down and below up triangles, Sn halfway between
+   sheets over up triangles. FeSn (P6/mmm): Sn in the hexagons, and halfway between sheets over every triangle. */
+function fillAtoms(){
+  if(!P.showFill||!G.kag||(P.material!=='cosns'&&P.material!=='fesn'))return [];
+  if(G.fill&&G.fillKey===P.material)return G.fill;const F=[],co=P.material==='cosns',hs=1.54/P.aA;
+  for(let t=0;t<G.nTri;t++){const [a,b,c]=G.tri.subarray(3*t,3*t+3),l=G.triL[t],up=!G.triT[t],x=(G.X[a]+G.X[b]+G.X[c])/3,y=(G.Y[a]+G.Y[b]+G.Y[c])/3;
+    if(up)F.push({x:G.X[b]+G.X[c]-G.X[a],y:G.Y[b]+G.Y[c]-G.Y[a],l,h:0,S:0});
+    if(co)F.push({x,y,l,h:up?-hs:hs,S:1});
+    if(l<G.L-1&&(up||!co))F.push({x,y,l,h:P.d/2,S:0});}
+  G.fillKey=P.material;return G.fill=F;
+}
+const FILLC={S:'#c8b400',Sn:'#8d97a3'},fillZ=q=>layerZ(q.l)+q.h*P.vz;
+const blockNote=()=>P.wm==='cosns'&&P.material==='cosns'?'same crystal, drawn separately':'drawn separately';
 function drawGL(){
   const pr=projectAll(),{sp,tb,ms,fc}=B3,ns=P.nodeSize;sp.clear();tb.clear();ms.clear();fc.clear();
   const rod=(i,j,r,c)=>tb.add(QX[i],QY[i],QZ[i],QX[j],QY[j],QZ[j],r,r,c);
@@ -1579,6 +1594,7 @@ function drawGL(){
     for(let b=0;b<S.vert.length;b+=2){const i=S.vert[b],j=S.vert[b+1];tb.add(S.X[i],S.Y[i],slabZ(S.Z[i]),S.X[j],S.Y[j],slabZ(S.Z[j]),.008,.008,cv_);}
     for(let i=0;i<S.n;i++){const v=nd?Math.cos(Q[0]*S.X[i]+Q[1]*S.Y[i]):0;sp.add(S.X[i],S.Y[i],slabZ(S.Z[i]),.065*ns,nd?tint(v>=0?C['chi-p']:C['chi-m'],.35+.65*Math.abs(v)):tint(C.weyl,.7));}
     if(cp('weyl|ising'))for(let b=0;b<S.iface.length;b+=2){const i=S.iface[b],j=S.iface[b+1];tb.add(S.X[i],S.Y[i],slabZ(0),QX[j],QY[j],QZ[j],.006,.006,cv_);}}
+  for(const q of fillAtoms())sp.add(q.x,q.y,fillZ(q),(q.S?.05:.07)*ns,tint(q.S?FILLC.S:FILLC.Sn,.5));
   // bonds
   for(let e=0;e<G.M;e++){const t=G.bt[e];if(far(t)&&!G.bOn[e])continue;if(mechB&&MECH.rowOf.has(e))continue;const [c,a]=styleOf(e);
     if(t===3){const w=wInter(G.bd[e]);if(w<.1)continue;rod(G.bi[e],G.bj[e],.003+.012*w,tint(c,clamp(.12+.8*a*w,0,1)));}else rod(G.bi[e],G.bj[e],t===2?.011:.024,tint(c,clamp(.2+a,0,1)));}
@@ -1610,7 +1626,7 @@ function drawGL(){
   const tag=(s,a,b)=>{ctx.strokeStyle=C.stage;ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText(s,a,b);ctx.fillText(s,a,b);};
   if(P.labels){const o=[[0],[0],[0]];ctx.font='500 11px '+FONTS.mono;ctx.fillStyle=C.muted;
     for(let l=0;l<G.L;l++){pr(G.R+.5,0,layerZ(l),o,0);const t=G.LT[l],s=`L${l} · ${(t.a/D2R).toFixed(1)}°${P.mismatch?` · ×${t.s.toFixed(3)}`:''}`;tag(s,Math.min(o[0][0]+4,W-ctx.measureText(s).width-6),o[1][0]+4);}
-    if(ON.weyl&&P.showSlab){pr(-Math.min(G.R,4.5)-.4,0,slabZ(0),o,0);ctx.fillStyle=C.weyl;const n=WEYL?WEYL.nodes.length:0,s=n?`Weyl block · ${n} nodes`:'Weyl block · no nodes';tag(s,Math.max(6,o[0][0]-6-ctx.measureText(s).width),o[1][0]+4);}}
+    if(ON.weyl&&P.showSlab){pr(-Math.min(G.R,4.5)-.4,0,slabZ(1),o,0);ctx.fillStyle=C.weyl;const n=WEYL?WEYL.nodes.length:0,s=n?`Weyl block · ${n} nodes`:'Weyl block · no nodes';const q=blockNote(),w=ctx.measureText(q).width,x=Math.max(6,o[0][0]-6-Math.max(w,ctx.measureText(s).width));tag(s,x,o[1][0]+4);tag(q,x,o[1][0]+18);}}
   finishFrame();
 }
 function finishFrame(){
@@ -1641,9 +1657,10 @@ function draw2D(){ // fallback without WebGL2
       ctx.beginPath();ctx.arc(spx[i],spy[i],r,0,TAU);ctx.fill();}
     if(cp('weyl|ising')){ctx.setLineDash([3,3]);ctx.strokeStyle=rgba(C.weyl,.45);ctx.beginPath();
       for(let b=0;b<S.iface.length;b+=2){ctx.moveTo(spx[S.iface[b]],spy[S.iface[b]]);ctx.lineTo(px[S.iface[b+1]],py[S.iface[b+1]]);}ctx.stroke();ctx.setLineDash([]);}
-    if(P.labels){const o=[[0],[0],[0]];pr(-Math.min(G.R,4.5)-.4,0,slabZ(0),o,0);ctx.fillStyle=C.weyl;ctx.font='500 11px '+getFont('mono');ctx.textAlign='right';
-      const lab=hasNode?`Weyl block · ${WEYL.nodes.length} nodes`:'Weyl block · no nodes';ctx.fillText(lab,Math.max(ctx.measureText(lab).width+6,o[0][0]-6),o[1][0]+4);ctx.textAlign='left';}
+    if(P.labels){const o=[[0],[0],[0]];pr(-Math.min(G.R,4.5)-.4,0,slabZ(1),o,0);ctx.fillStyle=C.weyl;ctx.font='500 11px '+getFont('mono');ctx.textAlign='right';
+      const lab=hasNode?`Weyl block · ${WEYL.nodes.length} nodes`:'Weyl block · no nodes';const q=blockNote(),x=Math.max(ctx.measureText(lab).width+6,ctx.measureText(q).width+6,o[0][0]-6);ctx.fillText(lab,x,o[1][0]+4);ctx.fillText(q,x,o[1][0]+18);ctx.textAlign='left';}
   }
+  {const o=[[0],[0],[0]];for(const q of fillAtoms()){pr(q.x,q.y,fillZ(q),o,0);ctx.fillStyle=rgba(q.S?FILLC.S:FILLC.Sn,.5);ctx.beginPath();ctx.arc(o[0][0],o[1][0],Math.max(1,(q.S?.04:.055)*o[2][0]*ns),0,TAU);ctx.fill();}}
   for(let l=0;l<G.L;l++){
     const LI=G.layerIdx[l],mechHere=mechOn()&&MECH.layers.includes(l);
     drawHyper(LI.h);
@@ -1739,6 +1756,7 @@ function drawLegend(){
   if(ON.tense)items.push(['sq',C.accent,'cable (tension)'],['sq',C.ink,'strut (compression)'],['sq',C.muted,'pinned site']);
   if(mechOn()&&MECH.D===3&&P.tShow==='mode')items.push(['sq',C.kpos,'spring between layers']);
   if(ON.weyl&&P.showSlab)items.push(['sq',C.weyl,'Weyl block']);
+  if(fillAtoms().length){items.push(['dot',FILLC.Sn,'tin, no spin']);if(P.material==='cosns')items.push(['dot',FILLC.S,'sulfur, no spin']);}
   const key=JSON.stringify(items);if(key===legendKey)return;legendKey=key;
   $('legend').innerHTML=items.map(([t,c,l])=>`<span><i class="${t==='sq'?'sq':''}" style="background:${c}"></i>${l}</span>`).join('');
 }
