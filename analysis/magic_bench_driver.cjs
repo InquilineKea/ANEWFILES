@@ -1,5 +1,5 @@
 // Runs the magic-angle bench of the moiré page in Node, extracted from the HTML.
-// Usage: node magic_bench_driver.cjs <out.json> <bands|topo|kagome|wave>   (called by check_magic_bench.py)
+// Usage: node magic_bench_driver.cjs <out.json> <bands|topo|kagome|wave|rival>   (called by check_magic_bench.py, check_charge_wave.py and check_fractional_rival.py)
 const fs = require('fs'), h = fs.readFileSync(__dirname + '/../twisted-kagome-moire-bands.html', 'utf8');
 const cut = (a, b) => h.slice(h.indexOf(a) + a.length, h.indexOf(b));
 let T; new Function('self', cut('/*<core>*/', '/*</core>*/') + ';solverCore(self)')({ test: x => T = x });
@@ -27,5 +27,9 @@ if (part === 'kagome') {
 if (part === 'wave') {
   const run = (o, nu, ids) => { const q = { ...gr, ...o }, m = T.hfSetup(q, 6, 10, 200), c = BP.orders(6, nu, false).filter(x => ids.includes(x.id)).map(({ id, fam, s }) => { const r = T.hfSolve(m, nu, s, { it: 300 }); return { id, fam, r, w: BP.wave(r, 6) }; }).sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id)); const aa = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) aa.push(BP.density(c[0].r.n, 6, i, j)); const R = 2 * Math.PI / (m.g1[0] * m.g2[1] - m.g1[1] * m.g2[0]); return { q, nu, c, aa, cells: BP.cells(c[0].r.n, 6, [R * m.g2[1], -R * m.g2[0]], [-R * m.g1[1], R * m.g1[0]]) }; };
   out.wave = process.argv[4] === 'hbn' ? run({ mb: .015 }, -11 / 3, ['tri', 'copies']) : run({ th: 1.16 * D }, 0, ['ivc0', 'copies']);
+}
+if (part === 'rival') { // 21 cells, 7 electrons: the page's exact solve, realistic or with a band made flat
+  const flat = process.argv[4] === 'flat', q = { ...gr, mb: .015, ...(flat ? { w0: 0 } : {}) }, keep = flat ? 0 : 1, m = T.edSetup(q, 10, 200, keep), secs = m.ks.map((_, K) => T.edSector(m, K)), a = BP.rival(secs), fin = T.edFinish(m, a.l.slice(0, 3).map(x => secs[x.K])), g = T.bmGeom(q), b = T.bmBuild(q), R = 2 * Math.PI / (b.g1[0] * b.g2[1] - b.g1[1] * b.g2[0]);
+  out.rival = { q, keep, W: m.W, secs: secs.map(({ k, E }) => ({ k, E })), xi: [...fin.xi], SK: fin.SK, pair: fin.pair, state: BP.rival(secs, fin).state, cells: BP.cells(fin.pair, 21, [R * b.g2[1], -R * b.g2[0]], [-R * b.g1[1], R * b.g1[0]]) };
 }
 fs.writeFileSync(process.argv[2], JSON.stringify(out));
