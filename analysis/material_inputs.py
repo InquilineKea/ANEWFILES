@@ -36,7 +36,8 @@ tmp = tempfile.mkdtemp()
 RUNS = {  # J1 J2short J2long J3 Jd | straight-up, sideways .29 a, sideways .58 a | T from, to, steps, sweeps
     "Co3Sn2S2": ("ising 12 12 abc 0 -.193 -.193 0 1 0 .3861 .0568 1.9 2.4 11 1000", 5.54, 135, 175),
     "FeSn": ("ising 10 10 aa 1 .246 .246 0 0 -.459 0 0 3.9 4.9 11 1000", 20.7, 1060, 365),
-    "FeSn, spins free to turn": ("heis 9 10 aa 1 .246 .246 0 0 -.459 0 0 1.15 1.75 9 600", 20.7, 350, 365),
+    "FeSn, free spins": ("heis 9 10 aa 1 .246 .246 0 0 -.459 0 0 1.2 1.6 9 4000 -.0025 z", 20.7, 340, 365),
+    "Co3Sn2S2, free spins": ("heis 9 12 abc 0 -.193 -.193 0 1 0 .3861 .0568 .5 .8 7 700 .0455 z", 5.54, 42, 175),
     "HoAgGe": ("ising 18 1 aa -1.183 .213 .115 -.102 -.179 0 0 0 1.1 .55 10 5500", 1., 9, 11.6)}
 mc = {}
 if "--no-mc" not in sys.argv:
@@ -238,5 +239,7 @@ for k, p in mc.items():
     T0 = T[cap.argmax()] * u
     print(f"{k}: heat capacity peaks at {T0:.0f} K (page says {RUNS[k][2]}, measured {RUNS[k][3]})")
     report("  against the page's figure, relative", abs(T0 / RUNS[k][2] - 1), .1)
+M = D["MATERIALS"]
+report("easy axis: Co3Sn2S2 1.36 S meV and FeSn 0.052 meV (into the sheet) in page units", max(abs(M["cosns"]["aniso"] - 1.36 * S / unit), abs(M["fesn"]["aniso"] + .052 / 20.7)), 1e-3)
 print("all passed" if not bad else f"{bad} FAILED")
 sys.exit(bool(bad))

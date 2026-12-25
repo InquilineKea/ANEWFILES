@@ -333,6 +333,11 @@ select.btn{padding-right:6px}
       <p class="cap">For SO(2) stalks, a connected component carries a 2-dimensional space of global sections exactly when every cycle's holonomy is the identity. Otherwise it carries none. Computed exactly from a spanning tree.</p>
     </section>
     <section class="pan">
+      <h2>Phase picked up around loops</h2>
+      <dl class="kv" id="holKV"></dl>
+      <p class="cap" id="holCap"></p>
+    </section>
+    <section class="pan">
       <h2>The materials behind the numbers</h2>
       <div class="tw"><table class="nodes mat"><thead><tr><th></th><th>Co₃Sn₂S₂</th><th>HoAgGe</th><th>FeSn</th></tr></thead><tbody>
         <tr><td>one energy unit</td><td>5.54 meV</td><td>1 meV</td><td>20.7 meV</td></tr>
@@ -341,13 +346,16 @@ select.btn{padding-right:6px}
         <tr><td>along chain J₃</td><td>0</td><td>−0.10</td><td>–</td></tr>
         <tr><td>across hexagon J<sub>d</sub></td><td>1</td><td>−0.18</td><td>–</td></tr>
         <tr><td>between sheets</td><td>0.39, 0.06</td><td>not known</td><td>−0.46</td></tr>
+        <tr><td>easy axis (pull A)</td><td>stack (0.045)</td><td>in sheet, locked</td><td>any in-sheet (−0.003)</td></tr>
         <tr><td>couplings from</td><td>neutrons</td><td>empirical, plus dipoles</td><td>neutrons</td></tr>
         <tr><td>really orders at</td><td>175 K</td><td>11.6 K</td><td>365 K</td></tr>
-        <tr><td>these spins order at</td><td>about 135 K</td><td>about 9 K</td><td>about 1060 K</td></tr>
+        <tr><td>free spins order at</td><td>about 42 K</td><td>lose their order</td><td>about 340 K</td></tr>
+        <tr><td>locked spins order at</td><td>about 135 K</td><td>about 9 K</td><td>about 1060 K</td></tr>
       </tbody></table></div>
-      <p class="cap"><b>Reading the last two rows:</b> nothing was tuned to match them. FeSn fails because its real spins can point anywhere, and spins here only point up or down. Letting them turn gives about 350 K. These are large-sample runs. The sample on screen is small and has open edges: its three sheets of Co₃Sn₂S₂ lose their order near 80 K. HoAgGe’s spins lie in the sheet, so there “up” means pointing into an upward triangle.</p>
+      <p class="cap"><b>Reading the last three rows:</b> nothing was tuned to match them. Freeing the spins fixes FeSn and makes Co₃Sn₂S₂ worse, so its magnetism is not just arrows turning. HoAgGe’s atoms hold their spins to an axis; with these couplings even a pull of 30 units is too weak to keep its order. These are large-sample runs; the small open sample on screen orders lower and less sharply.</p>
+      <p class="cap"><b>Do not lean on 340 K:</b> arrows here have length S. Quantum spins count as √(S(S+1)), which would push the free-spin figures up, by as much as 2 times for FeSn and 6 times for Co₃Sn₂S₂.</p>
       <p class="cap"><b>Electrons:</b> the Co₃Sn₂S₂ model has t = 0.15 eV and a spin splitting of 0.36 eV. Its paper leaves the relative sign of two small spin–orbit terms unclear. The sign used here puts the Weyl nodes 62 meV above the Fermi level; first-principles work says 60.</p>
-      <p class="cap"><b>Still invented:</b> the twist, the many-body K terms, the sheaf, the interface field and the constraint rules. No measured values exist for these. Presets below HoAgGe and FeSn in the menu use plain numbers to show an idea, not a crystal.</p>
+      <p class="cap"><b>Still invented:</b> the twist, the many-body K terms, the sheaf, the interface field and the constraint rules. No measured values exist for these. Presets below FeSn in the menu use plain numbers to show an idea, not a crystal.</p>
     </section>
     <section class="pan">
       <h2>Checks and sources</h2>
@@ -366,7 +374,7 @@ select.btn{padding-right:6px}
         <li>Mechanical twist and floppy edges: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3412002/">Sun, Souslov, Mao &amp; Lubensky, PNAS 109 (2012)</a>.</li>
         <li>Self-stress as sheaf (co)homology: <a href="https://arxiv.org/abs/2311.12946">Cooperband, Ghrist &amp; Hansen</a>.</li>
       </ul>
-      <p class="cap"><b>What is not established:</b> no known material combines all seven sectors. The hyperedges, the sheaf and the Weyl interface field are model choices made here. Spins are classical and point only up or down, and electrons feel their average, not each spin.</p>
+      <p class="cap"><b>What is not established:</b> no known material combines all seven sectors. The hyperedges, the sheaf and the Weyl interface field are model choices made here. Spins are classical arrows, and electrons feel their average, not each spin.</p>
     </section>
   </aside>
 </div>
@@ -430,9 +438,12 @@ const SECTIONS=[
   {k:'gE',l:'Electrons push back on spins',min:0,max:4,step:.1,v:0,f:v=>v===0?'off':v.toFixed(1)+' × <i>t</i>/|<i>J</i>|',kind:'hall',hint:'Adds the electrons’ free energy to every spin flip and closes the loop: spins split the bands, the bands favour aligned spins. Leave it off with measured couplings: a neutron fit already contains this push.'},
   {k:'slab',l:'Block slices drawn',min:1,max:5,step:1,v:3,f:f0,kind:'struct'},
  ]},
- {id:'ising',name:'Ising',short:'Is',note:'Single-spin-flip Monte Carlo over every site in every layer, with all active couplings in the local energy, including the sheaf term when spins gauge it.',prov:['Established method','Standard single-spin Monte Carlo, compared below with the exact infinite-lattice energy.'],params:[
+ {id:'ising',name:'Spins',short:'Sp',note:'Monte Carlo over every site in every layer, with all active couplings in the local energy. Spins are arrows of fixed length that can point anywhere, or be locked to one axis. Many-body terms K, constraint rules and the interface field act on the part of each arrow along its own axis.',prov:['Established method','Locked spins are compared below with an exact solution. Free spins are checked by reading the temperature back from the torques on them.'],params:[
+  {k:'dim',l:'Spins can point',type:'select',v:'vec',opts:[['vec','in any direction'],['ising','only along their axis']],kind:'spin',hint:'Free suits Co₃Sn₂S₂ and FeSn. HoAgGe’s spins really are locked by the crystal.'},
+  {k:'axis',l:'Favoured axis',type:'select',v:'z',opts:[['z','along the stack'],['tri','in the sheet, into triangles']],kind:'spin'},
+  {k:'aniso',l:'Pull toward that axis <i>A</i>',min:-2,max:10,step:.0005,v:.0455,f:v=>Math.abs(v)<.1?v.toFixed(4):v.toFixed(2),kind:'coup',hint:'Energy −A cos² of the angle to the axis. Negative pushes spins flat against it. Only acts on free spins.'},
   {k:'T',l:'Temperature <i>T</i>',min:.01,max:5,step:.01,v:.5,f:v=>v.toFixed(2)+(P&&P.eJ?` = ${(v*P.eJ/KB).toFixed(0)} K`:''),kind:'dyn'},
-  {k:'h',l:'Uniform field <i>h</i>',min:-2,max:2,step:.05,v:0,f:f2,kind:'coup'},
+  {k:'h',l:'Uniform field <i>h</i>',min:-2,max:2,step:.05,v:0,f:f2,kind:'coup',hint:'Points along the stack. For free spins with in-sheet axes it points along x. For locked in-sheet spins it favours “into the triangle” everywhere, which no real uniform field does.'},
   {k:'sweeps',l:'Sweeps per frame',min:0,max:8,step:.25,v:1,f:f2,kind:'dyn'},
   {k:'rule',l:'Update rule',type:'select',v:'metropolis',opts:[['metropolis','Metropolis'],['heatbath','Heat bath (Glauber)']],kind:'dyn'},
   {k:'schedule',l:'Schedule',type:'select',v:'fixed',opts:[['fixed','fixed T'],['anneal','geometric anneal']],kind:'dyn'},
@@ -482,7 +493,7 @@ const SECTIONS=[
   {k:'tAnim',l:'Animate the mode',type:'check',v:true,kind:'tvis'},
  ]},
  {id:'view',name:'View',noToggle:true,collapsed:true,params:[
-  {k:'nodeColor',l:'Site colour',type:'select',v:'spin',opts:[['spin','Ising spin'],['sheaf','sheaf angle'],['energy','local energy'],['field','local field h'],['hoload','higher-order load'],['layer','layer'],['sub','sublattice']],kind:'vis'},
+  {k:'nodeColor',l:'Site colour',type:'select',v:'spin',opts:[['spin','spin direction'],['sheaf','sheaf angle'],['energy','local energy'],['field','local field h'],['hoload','higher-order load'],['layer','layer'],['sub','sublattice']],kind:'vis'},
   {k:'hyperColor',l:'Hyperedge colour',type:'select',v:'sign',opts:[['sign','sign of K'],['order','order k']],kind:'vis'},
   {k:'kMin',l:'Show hyperedges of order ≥',min:3,max:8,step:1,v:3,f:f0,kind:'vis'},
   {k:'kMax',l:'Show hyperedges of order ≤',min:3,max:8,step:1,v:8,f:f0,kind:'vis'},
@@ -502,7 +513,7 @@ const PARAM={}; SECTIONS.forEach(s=>s.params.forEach(p=>{p.sec=s.id;PARAM[p.k]=p
 const DEFAULT_P={}; for(const k in PARAM) DEFAULT_P[k]=PARAM[k].v;
 const COMP=['kagome','moire','weyl','ising','hyper','sheaf','tense'];
 const COMP_SHORT={kagome:'Kg',moire:'Mo',weyl:'Wy',ising:'Is',hyper:'Hy',sheaf:'Sh',tense:'Te'};
-const COMP_NAME={kagome:'Kagome',moire:'Moiré',weyl:'Weyl',ising:'Ising',hyper:'Hypergraph',sheaf:'Sheaf',tense:'Tensegrity'};
+const COMP_NAME={kagome:'Kagome',moire:'Moiré',weyl:'Weyl',ising:'Spins',hyper:'Hypergraph',sheaf:'Sheaf',tense:'Tensegrity'};
 const COUPLINGS={
  'kagome|moire':{kind:'struct',d:'Every layer is a kagome sheet; the twist rotates whole sheets.'},
  'kagome|weyl':{kind:'struct',d:'The Weyl block reuses the kagome unit cell, the breathing δ and hopping t.'},
@@ -534,19 +545,20 @@ let P={...DEFAULT_P}, ON={...DEFAULT_ON}, CPL={...DEFAULT_CPL};
 function cp(k){const [a,b]=k.split('|');return !!CPL[k]&&(a==='kagome'||ON[a])&&(b==='kagome'||ON[b]);}
 
 /* plain numbers for the presets that illustrate an idea rather than a crystal */
-const TOY={material:'custom',J:-1,J2:0,J2b:0,J3:0,Jd:0,Jp:.8,decay:20,rc:.5,d:.9,aA:5.3,slideX:0,slideY:0,eJ:0,wm:'flux',gapSel:'12',dex:2,T:.5};
+const TOY={material:'custom',dim:'ising',axis:'z',aniso:0,J:-1,J2:0,J2b:0,J3:0,Jd:0,Jp:.8,decay:20,rc:.5,d:.9,aA:5.3,slideX:0,slideY:0,eJ:0,wm:'flux',gapSel:'12',dex:2,T:.5};
 /* Energies are per bond with E = −J s s and s = ±1. Sources and conversions: analysis/material_inputs.py */
 const MATERIALS={
- cosns:{aA:5.37,d:.818,breath:0,mtwist:0,J:0,J2:-.193,J2b:0,J3:0,Jd:1,Jp:.785,decay:11.7,rc:.65,slideX:.5,slideY:.2887,eJ:5.54},
- hoagge:{aA:7.08,breath:0,mtwist:15.6,J:-1.183,J2:.213,J2b:.115,J3:-.102,Jd:-.179,Jp:0,d:.592,slideX:0,slideY:0,eJ:1},
- fesn:{aA:5.298,d:.84,breath:0,mtwist:0,J:1,J2:.246,J2b:0,J3:0,Jd:0,Jp:-.459,decay:20,rc:.3,slideX:0,slideY:0,eJ:20.7},
- fe3sn2:{aA:5.34,breath:.03,mtwist:0,eJ:0},nb3cl8:{aA:6.87,breath:.17,mtwist:0,eJ:0}};
+ cosns:{aA:5.37,d:.818,breath:0,mtwist:0,J:0,J2:-.193,J2b:0,J3:0,Jd:1,Jp:.785,decay:11.7,rc:.65,slideX:.5,slideY:.2887,eJ:5.54,dim:'vec',axis:'z',aniso:.0455},
+ hoagge:{aA:7.08,breath:0,mtwist:15.6,J:-1.183,J2:.213,J2b:.115,J3:-.102,Jd:-.179,Jp:0,d:.592,slideX:0,slideY:0,eJ:1,dim:'ising',axis:'tri',aniso:10},
+ fesn:{aA:5.298,d:.84,breath:0,mtwist:0,J:1,J2:.246,J2b:0,J3:0,Jd:0,Jp:-.459,decay:20,rc:.3,slideX:0,slideY:0,eJ:20.7,dim:'vec',axis:'z',aniso:-.0025},
+ fe3sn2:{aA:5.34,breath:.03,mtwist:0,eJ:0,axis:'z',aniso:0},nb3cl8:{aA:6.87,breath:.17,mtwist:0,eJ:0,axis:'z',aniso:0}};
 const TMEAS={cosns:[175],hoagge:[11.6],fesn:[365]},MATNAME={cosns:'Co₃Sn₂S₂',hoagge:'HoAgGe',fesn:'FeSn'};
 const PRESETS={
  full:{label:'Full hyperlattice (twisted Co₃Sn₂S₂)',P:{layers:3,theta:7,radius:4.5},ON:{},CPL:{}},
- magnet:{label:'Co₃Sn₂S₂, warming up',P:{layers:3,theta:0,radius:6,g:0,init:'ferro',schedule:'anneal',T0:.3,T1:2.9,annealLen:2400,sweeps:2,nodeColor:'spin'},ON:{tense:false,hyper:false,sheaf:false},CPL:{}},
+ magnet:{label:'Co₃Sn₂S₂, warming up',P:{layers:3,theta:0,radius:6,g:0,init:'ferro',schedule:'anneal',T0:.04,T1:1.6,annealLen:1600,sweeps:2,nodeColor:'spin'},ON:{tense:false,hyper:false,sheaf:false},CPL:{}},
  hoagge:{cam:'top',label:'HoAgGe kagome ice, cooling',P:{material:'hoagge',...MATERIALS.hoagge,layers:1,radius:7,schedule:'anneal',T0:3,T1:.2,annealLen:3000,sweeps:6,bondColor:'sat',nodeColor:'spin'},ON:{tense:false,moire:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
- fesn:{label:'FeSn, sheets opposed',P:{material:'fesn',...MATERIALS.fesn,layers:4,theta:0,radius:5,T:1.5,sweeps:4,nodeColor:'spin'},ON:{tense:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
+ fesn:{label:'FeSn, sheets opposed',P:{material:'fesn',...MATERIALS.fesn,layers:4,theta:0,radius:5,T:.3,sweeps:4,nodeColor:'spin'},ON:{tense:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
+ free:{cam:'top',label:'Kagome, free spins at 120°',P:{...TOY,dim:'vec',aniso:-.5,layers:1,radius:6,T:.03,sweeps:4,nodeColor:'spin',bondColor:'sat'},ON:{tense:false,moire:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
  kagome:{label:'Frustrated kagome Ising',P:{...TOY,radius:6,J:-1,T:.25,nodeColor:'spin',bondColor:'sat'},ON:{tense:false,moire:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
  bilayer:{label:'Twisted bilayer exchange',P:{...TOY,layers:2,theta:5,radius:7,J:.4,Jp:-1.2,rc:.6,T:.6,bondColor:'coupling'},ON:{tense:false,weyl:false,hyper:false,sheaf:false},CPL:{}},
  xorsat:{label:'Hypergraph parity (XOR-SAT)',P:{...TOY,J:0,J2:0,Kup:0,Kdn:0,Kint:0,Krand:0,density:.3,order:3,locality:'global',constraint:'odd',cScope:'rand',lamC:1.5,T:.15,schedule:'anneal',T0:2,T1:.05,annealLen:600,hyperAlpha:.18,bondAlpha:.15},ON:{tense:false,moire:false,weyl:false,sheaf:false},CPL:{}},
@@ -655,7 +667,7 @@ function build(){
      bi:new Int32Array(bi),bj:new Int32Array(bj),bt:new Uint8Array(bt),bd:new Float32Array(bd),M,
      bJ:new Float32Array(M),bOn:new Uint8Array(M),
      tri:new Int32Array(tri),triT:new Uint8Array(triT),triL:new Uint8Array(triL),nTri:triT.length,
-     s:new Int8Array(N),vx:new Float32Array(N),vy:new Float32Array(N),hf:new Float32Array(N),gx:new Float32Array(N),gy:new Float32Array(N),eLoc:new Float32Array(N)};
+     s:new Float32Array(N),Sx:new Float32Array(N),Sy:new Float32Array(N),Sz:new Float32Array(N),ex:new Float32Array(N),ey:new Float32Array(N),ez:new Float32Array(N),hx:new Float32Array(N),hy:new Float32Array(N),hz:new Float32Array(N),bF:new Float32Array(M).fill(1),tOm:new Float32Array(triT.length),vx:new Float32Array(N),vy:new Float32Array(N),hf:new Float32Array(N),gx:new Float32Array(N),gy:new Float32Array(N),eLoc:new Float32Array(N)};
   G.adj=csr(N,M,e=>[G.bi[e],G.bj[e]]);
   // bond index for each oriented in-plane edge -> triangle type (bt already 0/1)
   buildHyper();
@@ -750,13 +762,34 @@ function buildSlab(){
     if(best>=0)iface.push(a,best);}
   G.slab={X,Y,Z,bi,bj,vert,iface,n:X.length};
 }
+/* Spin state. Every site has a favoured axis e and a component s = S·e along it. Locked spins are S = s e with s = ±1, and only s is
+   evolved. Free spins are unit arrows (Sx, Sy, Sz), with s kept in step. Couplings are always quoted for the variable s, so between sites
+   whose axes differ (HoAgGe: e·e' = −½) the isotropic exchange carries 1/(e·e'), held in bF. */
+const isV=()=>P.dim==='vec';
+function frames(){
+  const tri=P.axis==='tri'&&G.kag;
+  for(let i=0;i<G.N;i++){if(tri){const a=(30+120*G.SB[i]+P.mtwist)*D2R+G.LT[G.LY[i]].a;G.ex[i]=Math.cos(a);G.ey[i]=Math.sin(a);G.ez[i]=0;}else{G.ex[i]=G.ey[i]=0;G.ez[i]=1;}}
+  for(let e=0;e<G.M;e++)G.bF[e]=tri&&isV()&&G.bt[e]!==3&&G.SB[G.bi[e]]!==G.SB[G.bj[e]]?-2:1;
+}
+const setS=(i,x,y,z)=>{G.Sx[i]=x;G.Sy[i]=y;G.Sz[i]=z;G.s[i]=x*G.ex[i]+y*G.ey[i]+z*G.ez[i];};
+const alongAxis=()=>{for(let i=0;i<G.N;i++){const v=G.s[i];G.Sx[i]=v*G.ex[i];G.Sy[i]=v*G.ey[i];G.Sz[i]=v*G.ez[i];}};
+function randDir(){const z=2*Math.random()-1,f=TAU*Math.random(),q=Math.sqrt(1-z*z);return [q*Math.cos(f),q*Math.sin(f),z];}
+function convertSpins(){ // free ↔ locked, or a new axis, without losing the state
+  frames();for(let i=0;i<G.N;i++)G.s[i]=G.Sx[i]*G.ex[i]+G.Sy[i]*G.ey[i]+G.Sz[i]*G.ez[i];
+  if(!isV()){for(let i=0;i<G.N;i++)G.s[i]=Math.abs(G.s[i])<1e-3?(Math.random()<.5?1:-1):Math.sign(G.s[i]);alongAxis();}
+  sweepCount=0;TR.i=0;TR.full=false;dirty=true;
+}
+const dot3=(i,j)=>isV()?G.Sx[i]*G.Sx[j]+G.Sy[i]*G.Sy[j]+G.Sz[i]*G.Sz[j]:G.s[i]*G.s[j];
+const bondSS=e=>G.bF[e]*dot3(G.bi[e],G.bj[e]); // what the coupling of bond e multiplies
+const gaugeAng=(i,j)=>!gaugeOn?0:isV()?P.gamma*Math.acos(clamp(dot3(i,j),-1,1)):G.s[i]!==G.s[j]?P.gamma*Math.PI:0; // γ × the angle between the two spins
 function seedSpins(){
-  const s=G.s;
+  const s=G.s;frames();
   for(let i=0;i<G.N;i++){
     if(P.init==='ferro')s[i]=1;
     else if(P.init==='stripe')s[i]=Math.cos(Math.PI*G.X[i]*2)>=0?1:-1;
     else s[i]=Math.random()<.5?1:-1;
   }
+  alongAxis();if(isV()&&P.init==='random')for(let i=0;i<G.N;i++)setS(i,...randDir());
   dirty=true;
 }
 function seedSheaf(){for(let i=0;i<G.N;i++){const a=Math.random()*TAU;G.vx[i]=Math.cos(a);G.vy[i]=Math.sin(a);}}
@@ -804,7 +837,8 @@ function recouple(){
   // fields
   const useW=ON.weyl&&cp('weyl|ising')&&WEYL&&WEYL.nodes.length;
   const Q=useW?WEYL.Q:[0,0];
-  for(let i=0;i<G.N;i++){let h=ON.ising?P.h:0;if(useW&&G.LY[i]===0)h+=P.g*Math.cos(Q[0]*G.X[i]+Q[1]*G.Y[i]);G.hf[i]=h;}
+  for(let i=0;i<G.N;i++){let h=ON.ising?P.h:0;if(useW&&G.LY[i]===0)h+=P.g*Math.cos(Q[0]*G.X[i]+Q[1]*G.Y[i]);G.hf[i]=h;
+    if(isV()){const u=ON.ising?P.h:0,g=h-u,tri=P.axis==='tri'&&G.kag;G.hx[i]=g*G.ex[i]+(tri?u:0);G.hy[i]=g*G.ey[i];G.hz[i]=g*G.ez[i]+(tri?0:u);G.hf[i]=G.hx[i]*G.ex[i]+G.hy[i]*G.ey[i]+G.hz[i]*G.ez[i];}}
   dirty=true;statsDirty=true;
 }
 
@@ -815,7 +849,7 @@ function violRule(h){
   return 0;
 }
 function sheafEdgeE(e){
-  const i=G.si[e],j=G.sj[e];let om=G.sw0[e];if(gaugeOn&&G.s[i]!==G.s[j])om+=P.gamma*Math.PI;
+  const i=G.si[e],j=G.sj[e];const om=G.sw0[e]+gaugeAng(i,j);
   const c=Math.cos(om),s=Math.sin(om),rx=c*G.vx[i]-s*G.vy[i],ry=s*G.vx[i]+c*G.vy[i],dx=rx-G.vx[j],dy=ry-G.vy[j];
   return dx*dx+dy*dy;
 }
@@ -827,7 +861,54 @@ function localE(i){
   if(gaugeOn&&P.lam>0){const S=G.sadj;for(let q=S.start[i];q<S.start[i+1];q++){const se=S.list[q];if(G.sw[se]>0)e+=P.lam*G.sw[se]*sheafEdgeE(se);}}
   return e;
 }
+/* Everything linear in one free spin adds up to a local field: exchange, fields and the k-body products. */
+const HL=[0,0,0];
+function linH(i){
+  let x=G.hx[i],y=G.hy[i],z=G.hz[i];const A=G.adj;
+  for(let q=A.start[i];q<A.start[i+1];q++){const b=A.list[q];if(!G.bOn[b])continue;const o=G.bi[b]===i?G.bj[b]:G.bi[b],J=G.bJ[b]*G.bF[b];x+=J*G.Sx[o];y+=J*G.Sy[o];z+=J*G.Sz[o];}
+  if(hyperSpin){const H=G.hadj;let k=0;for(let q=H.start[i];q<H.start[i+1];q++){const h=H.list[q];if(!G.hAct[h]||!G.hK[h])continue;let pr=G.hK[h];for(let p=G.hS[h];p<G.hS[h+1];p++)if(G.hN[p]!==i)pr*=G.s[G.hN[p]];k+=pr;}x+=k*G.ex[i];y+=k*G.ey[i];z+=k*G.ez[i];}
+  HL[0]=x;HL[1]=y;HL[2]=z;
+}
+const hasRules=()=>hyperSpin&&P.constraint!=='none'&&P.lamC>0, hasGauge=()=>gaugeOn&&P.lam>0&&P.gamma>0;
+function restE(i){ // what is not linear in the spin, apart from the axis term
+  let e=0;if(hasRules()){const H=G.hadj;for(let q=H.start[i];q<H.start[i+1];q++){const h=H.list[q];if(G.hAct[h]&&G.hCon[h])e+=P.lamC*violRule(h);}}
+  if(hasGauge()){const S=G.sadj;for(let q=S.start[i];q<S.start[i+1];q++){const se=S.list[q];if(G.sw[se]>0)e+=P.lam*G.sw[se]*sheafEdgeE(se);}}
+  return e;
+}
+/* Free spins. Metropolis mixes small tilts, reversals and fresh random directions. The heat bath draws from the exact distribution in the
+   local field and corrects for the other terms by a Metropolis step; half its moves are tilts and reversals when such terms exist. */
+function vecSweep(n){
+  const N=G.N,T=Math.max(Tcur,1e-4),el=elOn(),A=P.aniso,rest=hasRules()||hasGauge(),hb=P.rule==='heatbath',pure=!A&&!rest&&!el,M=[0,0,0];
+  if(el)for(let i=0;i<N;i++){M[0]+=G.Sx[i];M[1]+=G.Sy[i];M[2]+=G.Sz[i];}
+  while(n-->0){
+    const i=(Math.random()*N)|0,x=G.Sx[i],y=G.Sy[i],z=G.Sz[i],u=G.s[i];linH(i);const hx=HL[0],hy=HL[1],hz=HL[2],H=Math.hypot(hx,hy,hz);
+    let a,b,c,lin=true;const w=Math.random();
+    if(hb&&(pure||w<.5)){lin=false;const B=H/T;if(B<1e-6)[a,b,c]=randDir();else{
+      const v=Math.random(),q=1+Math.log(v+(1-v)*Math.exp(-2*B))/B,t=Math.sqrt(Math.max(0,1-q*q)),f=TAU*Math.random(),nx=hx/H,ny=hy/H,nz=hz/H,k=Math.hypot(nx,ny),px=k<1e-9?1:-ny/k,py=k<1e-9?0:nx/k,cf=t*Math.cos(f),sf=t*Math.sin(f);
+      a=q*nx+cf*px-sf*nz*py;b=q*ny+cf*py+sf*nz*px;c=q*nz+sf*(nx*py-ny*px);}}
+    else{const m=hb?(w-.5)*1.6:w; // hb: (0,.8), so no fresh directions there
+      if(m<.5){const g=Math.min(1.5,Math.sqrt(T/(H+2*Math.abs(A)+1e-9)));a=x+g*gauss(Math.random);b=y+g*gauss(Math.random);c=z+g*gauss(Math.random);}
+      else if(m<.8){a=-x;b=-y;c=-z;}else [a,b,c]=randDir();}
+    const nn=1/Math.hypot(a,b,c);a*=nn;b*=nn;c*=nn;
+    const e0=rest?restE(i):0;setS(i,a,b,c);let dE=-A*(G.s[i]**2-u*u);if(rest)dE+=restE(i)-e0;if(lin)dE-=hx*(a-x)+hy*(b-y)+hz*(c-z);
+    if(el)dE+=elE(Math.hypot(M[0]+a-x,M[1]+b-y,M[2]+c-z)/N)-elE(Math.hypot(...M)/N);
+    if(dE<=0||Math.random()<Math.exp(-dE/T)){if(el){M[0]+=a-x;M[1]+=b-y;M[2]+=c-z;}}else setS(i,x,y,z);
+  }
+}
+/* Thermometer for free spins: in equilibrium T = ⟨Σ|torque|²⟩ / ⟨Σ∇²E⟩ whatever the couplings (configurational temperature). With E = −H·S − A s²
+   per spin the torque is the part of H + 2A s e across S, and ∇²E = 2H·S + A(6s² − 2). It never looks at the set temperature. */
+const TH={key:'',g:0,l:0,n:0,skip:0};
+function pushTherm(){
+  if(!ON.ising||!isV()||P.schedule==='anneal'||hasRules()||hasGauge()||elOn()){TH.n=0;TH.key='';return;}
+  const k=JSON.stringify([P,ON,CPL,G.N]);if(k!==TH.key){Object.assign(TH,{key:k,g:0,l:0,n:0,skip:40});return;}if(TH.skip>0){TH.skip--;return;}
+  const A=P.aniso;for(let i=0;i<G.N;i++){linH(i);const s=G.s[i],q=2*A*s,x=HL[0]+q*G.ex[i],y=HL[1]+q*G.ey[i],z=HL[2]+q*G.ez[i],d=x*G.Sx[i]+y*G.Sy[i]+z*G.Sz[i];
+    TH.g+=x*x+y*y+z*z-d*d;TH.l+=2*(HL[0]*G.Sx[i]+HL[1]*G.Sy[i]+HL[2]*G.Sz[i])+A*(6*s*s-2);}
+  TH.n++;
+}
+/* Solid angle spanned by three spins (Berg and Lüscher). An electron whose spin follows them round the triangle gains half of it as a phase. */
+function solidAngle(a,b,c){const X=G.Sx,Y=G.Sy,Z=G.Sz,v=X[a]*(Y[b]*Z[c]-Z[b]*Y[c])+Y[a]*(Z[b]*X[c]-X[b]*Z[c])+Z[a]*(X[b]*Y[c]-Y[b]*X[c]);return [2*Math.atan2(v,1+dot3(a,b)+dot3(b,c)+dot3(c,a)),v];}
 function isingSweep(nflips){
+  if(isV()){vecSweep(nflips);return;}
   const s=G.s,N=G.N,T=Math.max(Tcur,1e-4),hb=P.rule==='heatbath',el=elOn();let M=0;if(el)for(let i=0;i<N;i++)M+=s[i];
   for(let n=0;n<nflips;n++){
     const i=(Math.random()*N)|0;const e0=localE(i);s[i]=-s[i];let dE=localE(i)-e0;if(el){dE+=elE((M+2*s[i])/N)-elE(M/N);M+=2*s[i];}
@@ -838,7 +919,7 @@ function isingSweep(nflips){
 function sheafStep(){
   const {N,gx,gy,vx,vy}=G;gx.fill(0);gy.fill(0);
   for(let e=0;e<G.sE;e++){const w=G.sw[e];if(!w)continue;const i=G.si[e],j=G.sj[e];
-    let om=G.sw0[e];if(gaugeOn&&G.s[i]!==G.s[j])om+=P.gamma*Math.PI;
+    const om=G.sw0[e]+gaugeAng(i,j);
     const c=Math.cos(om),s=Math.sin(om),dx=c*vx[i]-s*vy[i]-vx[j],dy=s*vx[i]+c*vy[i]-vy[j],k=2*w;
     gx[j]-=k*dx;gy[j]-=k*dy;gx[i]+=k*(c*dx+s*dy);gy[i]+=k*(-s*dx+c*dy);}
   const st=P.alpha/(2*sheafMaxW),nz=Math.sqrt(2*st*P.Ts);
@@ -848,14 +929,16 @@ function sheafStep(){
 }
 let E={};
 function energies(){
-  const s=G.s;let EJ=0,EP=0,EK=0,EC=0,ES=0,EH=0,unsat=0,nJ=0,viol=0,nCon=0,mag=0;
+  const s=G.s;let EJ=0,EP=0,EK=0,EC=0,ES=0,EH=0,EA=0,unsat=0,nJ=0,viol=0,nCon=0,mag=0,mv=0,om=0,chi=0;const V=isV();
   const EbyK=new Float64Array(10),NbyK=new Int32Array(10); // energy and count of interactions by order k (k = 2: pair bonds)
   G.eLoc.fill(0);
   if(ON.ising){
-    for(let e=0;e<G.M;e++){if(!G.bOn[e])continue;const i=G.bi[e],j=G.bj[e],v=-G.bJ[e]*s[i]*s[j];
+    for(let e=0;e<G.M;e++){if(!G.bOn[e])continue;const i=G.bi[e],j=G.bj[e],v=-G.bJ[e]*bondSS(e);
       if(G.bt[e]===3)EP+=v;else EJ+=v;G.eLoc[i]+=v/2;G.eLoc[j]+=v/2;EbyK[2]+=v;if(G.bJ[e]!==0)NbyK[2]++;
       if(G.bt[e]<2&&G.bJ[e]!==0){nJ++;if(v>0)unsat++;}}
-    for(let i=0;i<G.N;i++){const v=-G.hf[i]*s[i];EH+=v;G.eLoc[i]+=v;mag+=s[i];}
+    if(!V){for(let i=0;i<G.N;i++){const v=-G.hf[i]*s[i];EH+=v;G.eLoc[i]+=v;mag+=s[i];}mv=Math.abs(mag);alongAxis();}
+    else{let mx=0,my=0;for(let i=0;i<G.N;i++){const v=-(G.hx[i]*G.Sx[i]+G.hy[i]*G.Sy[i]+G.hz[i]*G.Sz[i]),a=-P.aniso*s[i]*s[i];EH+=v;EA+=a;G.eLoc[i]+=v+a;mx+=G.Sx[i];my+=G.Sy[i];mag+=G.Sz[i];}mv=Math.hypot(mx,my,mag);
+      for(let t=0;t<G.nTri;t++){const [o,v]=solidAngle(G.tri[3*t],G.tri[3*t+1],G.tri[3*t+2]);G.tOm[t]=o;om+=Math.abs(o)/2;chi+=v;}}
   }
   for(let h=0;h<G.nH;h++){if(!G.hAct[h])continue;
     let prod=1;for(let p=G.hS[h];p<G.hS[h+1];p++)prod*=s[G.hN[p]];
@@ -867,8 +950,8 @@ function energies(){
   }
   let nS=0;
   if(ON.sheaf)for(let e=0;e<G.sE;e++){if(!G.sw[e])continue;const v=P.lam*G.sw[e]*sheafEdgeE(e);ES+=v;nS++;G.eLoc[G.si[e]]+=v/2;G.eLoc[G.sj[e]]+=v/2;}
-  const EE=ON.ising&&elOn()?elE(mag/G.N):0,tot=EJ+EP+EK+EC+ES+EH+EE;
-  E={EJ,EP,EK,EC,ES,EH,EE,tot,unsat,nJ,viol,nCon,m:mag/G.N,nS,EbyK,NbyK};
+  const EE=ON.ising&&elOn()?elE(mv/G.N):0,tot=EJ+EP+EK+EC+ES+EH+EA+EE;
+  E={EJ,EP,EK,EC,ES,EH,EA,EE,tot,unsat,nJ,viol,nCon,m:mag/G.N,mv:mv/G.N,phase:om/(G.nTri||1),chi:chi/(G.nTri||1),nS,EbyK,NbyK};
 }
 
 /* ------------------------------------------------------------------ sheaf cohomology */
@@ -880,13 +963,13 @@ function cohomology(){
     const comp=comps++;let ok=true;seen[r]=comp;g[r]=0;const st=[r];
     while(st.length){const i=st.pop();
       for(let q=S.start[i];q<S.start[i+1];q++){const e=S.list[q];if(!G.sw[e])continue;
-        const a=G.si[e],b=G.sj[e];let om=G.sw0[e];if(gaugeOn&&G.s[a]!==G.s[b])om+=P.gamma*Math.PI;
+        const a=G.si[e],b=G.sj[e];const om=G.sw0[e]+gaugeAng(a,b);
         const j=a===i?b:a,pred=a===i?g[i]+om:g[i]-om;
         if(seen[j]<0){seen[j]=comp;g[j]=pred;st.push(j);}
       }}
   }
   const compOk=new Uint8Array(comps).fill(1),badEdges=[];
-  for(let e=0;e<G.sE;e++){if(!G.sw[e])continue;const a=G.si[e],b=G.sj[e];let om=G.sw0[e];if(gaugeOn&&G.s[a]!==G.s[b])om+=P.gamma*Math.PI;
+  for(let e=0;e<G.sE;e++){if(!G.sw[e])continue;const a=G.si[e],b=G.sj[e];const om=G.sw0[e]+gaugeAng(a,b);
     const d=Math.abs(wrap(g[a]+om-g[b]));hol+=d;if(d>1e-5){bad++;compOk[seen[a]]=0;badEdges.push(e);}}
   let E1=0;for(let e=0;e<G.sE;e++)if(G.sw[e])E1++;
   cyc=E1-N+comps;for(let c=0;c<comps;c++)if(compOk[c])good++;
@@ -1334,22 +1417,27 @@ function renderHall(){
   const push=elOn()?-(elE(Math.abs(m)+.01)-elE(Math.max(0,Math.abs(m)-.01)))/(Math.min(1,Math.abs(m)+.01)-Math.max(0,Math.abs(m)-.01))/G.N*Math.sign(m||1):0;
   setHTML($('hallKV'),`<dt>magnetization now</dt><dd>${ON.ising?m.toFixed(3):'spins off'}</dd><dt>Hall conductivity now</dt><dd>${ON.ising?sig.toFixed(0):'0'} Ω⁻¹cm⁻¹</dd><dt>with every spin aligned</dt><dd>${cs[NTAB].toFixed(0)} Ω⁻¹cm⁻¹</dd><dt>measured in Co₃Sn₂S₂</dt><dd>1130 Ω⁻¹cm⁻¹</dd>${P.wm==='cosns'&&SURF&&WEYL&&WEYL.nodes.length?`<dt>Weyl nodes above the Fermi level</dt><dd>${((SURF.E0-P.dex/2-ELT.mu1)*COSNS.eV*1e3).toFixed(0)} meV</dd>`:''}<dt>band splitting now</dt><dd>${(P.dex*Math.abs(m)).toFixed(2)} t${P.wm==='cosns'?` = ${(P.dex*Math.abs(m)*COSNS.eV).toFixed(2)} eV`:''}</dd><dt>electrons’ push on each spin</dt><dd>${elOn()?(push>=0?'+':'')+push.toFixed(3):'off'}</dd>`);
   const mk=TMEAS[P.material];if(mk&&P.eJ){const t=mk[0]*KB/P.eJ;if(t<5){x.strokeStyle=C.kpos;x.setLineDash([4,3]);x.beginPath();x.moveTo(X2(t),pt);x.lineTo(X2(t),h-pb);x.stroke();x.setLineDash([]);x.fillStyle=C.kpos;x.textAlign='left';x.fillText(`${mk[0]} K`,X2(t)+4,h-pb-4);}}
-  setHTML($('hCap'),`Spin-up and spin-down electrons feel opposite spin–orbit coupling, so with no magnetization their Hall signals cancel. Magnetization pulls the two apart. Straight dashed line: exact proportionality, the trend measured in Co₃Sn₂S₂.`+(P.wm==='cosns'?' This model was fitted to the crystal’s bands, not to its Hall signal, so the gap to 1130 is a real miss.':' One orbital per atom, so its size is not a prediction for any crystal.')+(mk&&P.eJ?` Upright dashed line: where ${MATNAME[P.material]} really orders.`:''));
+  setHTML($('hCap'),`Spin-up and spin-down electrons feel opposite spin–orbit coupling, so with no magnetization their Hall signals cancel. Magnetization pulls the two apart. Straight dashed line: exact proportionality, the trend measured in Co₃Sn₂S₂.`+(P.wm==='cosns'?' This model was fitted to the crystal’s bands, not to its Hall signal, so the gap to 1130 is a real miss.':' One orbital per atom, so its size is not a prediction for any crystal.')+(mk&&P.eJ?` Upright dashed line: where ${MATNAME[P.material]} really orders.`:'')+(isV()?' Only magnetization along the stack counts here; the effect of tilting it is left out.':''));
 }
 /* ------------------------------------------------------------------ neutron scattering */
-// S(q) = |Σ s e^{iq·r}|² / N for in-plane q with the beam along the stacking axis. Spins point along that axis, so every q sees the full moment.
+// S(q) = Σ_ab (δ_ab − q̂_a q̂_b) M_a M_b* / N with M = Σ S e^{iq·r}, for in-plane q with the beam along the stacking axis.
 const SQ={n:0,key:'',Q:81,qm:9.6,S:new Float64Array(81*81),chk:0};
 function pushSq(){
-  const key=[P.T,P.J,P.J2,P.J2b,P.J3,P.Jd,P.Jp,P.h,P.breath,P.Kup,P.Kdn,P.Kint,P.Krand,P.lamC,P.constraint,P.g,P.gE,P.dex,P.dop,P.lam,P.gamma,P.phiC,P.phiGrad,G.N,G.X[7],P.schedule,JSON.stringify(ON),JSON.stringify(CPL)].join();
+  const key=[P.dim,P.axis,P.aniso,P.T,P.J,P.J2,P.J2b,P.J3,P.Jd,P.Jp,P.h,P.breath,P.Kup,P.Kdn,P.Kint,P.Krand,P.lamC,P.constraint,P.g,P.gE,P.dex,P.dop,P.lam,P.gamma,P.phiC,P.phiGrad,G.N,G.X[7],P.schedule,JSON.stringify(ON),JSON.stringify(CPL)].join();
   if(key!==SQ.key){SQ.key=key;SQ.n=0;SQ.S.fill(0);SQ.skip=2;}if(SQ.skip>0){SQ.skip--;return;}
-  const Q=SQ.Q,h=(Q-1)/2,dq=SQ.qm/h,re=new Float64Array(Q*(h+1)),im=new Float64Array(Q*(h+1)),N=G.N,cx=new Float64Array(Q),sx=new Float64Array(Q);
-  for(let i=0;i<N;i++){const s=G.s[i];for(let a=0;a<Q;a++){const f=(a-h)*dq*G.X[i];cx[a]=s*Math.cos(f);sx[a]=s*Math.sin(f);}
-    const c1=Math.cos(dq*G.Y[i]),s1=Math.sin(dq*G.Y[i]);let c=1,z=0;for(let b=0;b<=h;b++){const o=b*Q;for(let a=0;a<Q;a++){re[o+a]+=cx[a]*c-sx[a]*z;im[o+a]+=cx[a]*z+sx[a]*c;}const t=c*c1-z*s1;z=c*s1+z*c1;c=t;}}
-  const w=1/Math.min(++SQ.n,P.schedule==='anneal'?25:400);for(let b=0;b<=h;b++)for(let a=0;a<Q;a++){const v=(re[b*Q+a]**2+im[b*Q+a]**2)/N,p=(h+b)*Q+a,q=(h-b)*Q+Q-1-a;SQ.S[p]+=(v-SQ.S[p])*w;if(b)SQ.S[q]+=(v-SQ.S[q])*w;}
-  const a=(Math.random()*Q)|0,b=(Math.random()*(h+1))|0;let x=0,y=0;for(let i=0;i<N;i++){const f=(a-h)*dq*G.X[i]+b*dq*G.Y[i];x+=G.s[i]*Math.cos(f);y+=G.s[i]*Math.sin(f);}SQ.chk=Math.abs(re[b*Q+a]**2+im[b*Q+a]**2-x*x-y*y)/N;
+  const Q=SQ.Q,h=(Q-1)/2,dq=SQ.qm/h,N=G.N,cx=new Float64Array(Q),sx=new Float64Array(Q),flat=!isV()&&P.axis==='z',comps=flat?[G.s]:[G.Sx,G.Sy,G.Sz];
+  const FT=comps.map(M=>{const re=new Float64Array(Q*(h+1)),im=new Float64Array(Q*(h+1));
+    for(let i=0;i<N;i++){const s=M[i];for(let a=0;a<Q;a++){const f=(a-h)*dq*G.X[i];cx[a]=s*Math.cos(f);sx[a]=s*Math.sin(f);}
+      const c1=Math.cos(dq*G.Y[i]),s1=Math.sin(dq*G.Y[i]);let c=1,z=0;for(let b=0;b<=h;b++){const o=b*Q;for(let a=0;a<Q;a++){re[o+a]+=cx[a]*c-sx[a]*z;im[o+a]+=cx[a]*z+sx[a]*c;}const t=c*c1-z*s1;z=c*s1+z*c1;c=t;}}
+    return [re,im];});
+  // neutrons see only the part of each moment across the momentum transfer: M_z, and the in-sheet part at right angles to q
+  const I=(a,b,g)=>{if(flat)return g(0,0)**2+g(0,1)**2;const x=a-h,y=b,r=x*x+y*y,z=g(2,0)**2+g(2,1)**2;if(!r)return z+(g(0,0)**2+g(0,1)**2+g(1,0)**2+g(1,1)**2)/2;return z+((x*g(1,0)-y*g(0,0))**2+(x*g(1,1)-y*g(0,1))**2)/r;};
+  const w=1/Math.min(++SQ.n,P.schedule==='anneal'?25:400),at=(a,b)=>I(a,b,(m,k)=>FT[m][k][b*Q+a]);
+  for(let b=0;b<=h;b++)for(let a=0;a<Q;a++){const v=at(a,b)/N,p=(h+b)*Q+a,q=(h-b)*Q+Q-1-a;SQ.S[p]+=(v-SQ.S[p])*w;if(b)SQ.S[q]+=(v-SQ.S[q])*w;}
+  const a=(Math.random()*Q)|0,b=(Math.random()*(h+1))|0,D=comps.map(M=>{let x=0,y=0;for(let i=0;i<N;i++){const f=(a-h)*dq*G.X[i]+b*dq*G.Y[i];x+=M[i]*Math.cos(f);y+=M[i]*Math.sin(f);}return [x,y];});SQ.chk=Math.abs(at(a,b)-I(a,b,(m,k)=>D[m][k]))/N;
 }
 function renderSq(){
-  const off=!ON.ising||!SQ.n;$('cSq').style.display=off?'none':'';if(off){$('nInfo').textContent='';setHTML($('nCap'),ON.ising?'Collecting snapshots…':'Needs the Ising sector.');return;}
+  const off=!ON.ising||!SQ.n;$('cSq').style.display=off?'none':'';if(off){$('nInfo').textContent='';setHTML($('nCap'),ON.ising?'Collecting snapshots…':'Needs the Spins sector.');return;}
   const [x,w,h]=fitCanvas($('cSq'),250);x.font='10px '+FONTS.mono;x.fillStyle=C.muted;
   const Q=SQ.Q,so=Float64Array.from(SQ.S).sort(),top=Math.max(so[Math.floor(so.length*.993)],1.2),a=hexToRgb(C.stage),b=hexToRgb(C.accent),c=hexToRgb(C.kpos),im=new ImageData(Q,Q);
   for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const u=Math.min(1,SQ.S[(Q-1-j)*Q+i]/top),o=(j*Q+i)*4,[p,q,f]=u<.5?[a,b,u*2]:[b,c,u*2-1];for(let k=0;k<3;k++)im.data[o+k]=p[k]+(q[k]-p[k])*f;im.data[o+3]=255;}
@@ -1358,7 +1446,7 @@ function renderSq(){
   for(const [f,d] of [[1,[]],[2,[4,3]]]){x.strokeStyle=rgba(C.ink,.55);x.setLineDash(d);x.beginPath();for(let k=0;k<=6;k++){const g=k*Math.PI/3,r=4*Math.PI/3*f,z=P2(r*Math.cos(g),r*Math.sin(g));k?x.lineTo(...z):x.moveTo(...z);}x.stroke();}x.setLineDash([]);x.restore();
   const gx=x0+L+10,gr=x.createLinearGradient(0,h-14,0,14);gr.addColorStop(0,C.stage);gr.addColorStop(.5,C.accent);gr.addColorStop(1,C.kpos);x.fillStyle=gr;x.fillRect(gx,14,9,h-28);x.fillStyle=C.muted;x.textAlign='left';x.fillText(top.toFixed(top<10?1:0),gx+13,20);x.fillText('0',gx+13,h-12);x.fillText('1',gx+13,14+(h-28)*(1-1/top)+3);
   $('nInfo').textContent=`average of ${SQ.n} snapshots`;
-  setHTML($('nCap'),`Brightness against in-plane momentum, with the beam along the stacking axis. Random spins give 1 everywhere, and order gives sharp spots. A frustrated magnet gives a smooth pattern that never sharpens. Solid hexagon: first Brillouin zone. Dashed: the zone twice as large, where kagome magnets keep most of their signal.${G.kag&&G.L===1&&P.J<0&&P.h&&Math.abs(P.h)<4*Math.abs(P.J)&&P.T<=Math.abs(P.J)?' <b>Pinch points:</b> the bow-ties halfway along the dashed edges. They come from one rule, that every triangle has exactly one spin against the field.':''}${G.L>1?' All layers scatter together; the hexagons belong to an unrotated layer.':''}`);
+  setHTML($('nCap'),`Brightness against in-plane momentum, with the beam along the stacking axis. Random spins give ${isV()?'⅔':P.axis==='tri'?'½':'1'} everywhere, and order gives sharp spots. A frustrated magnet gives a smooth pattern that never sharpens. Solid hexagon: first Brillouin zone. Dashed: the zone twice as large, where kagome magnets keep most of their signal.${G.kag&&G.L===1&&P.J<0&&P.h&&Math.abs(P.h)<4*Math.abs(P.J)&&P.T<=Math.abs(P.J)?' <b>Pinch points:</b> the bow-ties halfway along the dashed edges. They come from one rule, that every triangle has exactly one spin against the field.':''}${G.L>1?' All layers scatter together; the hexagons belong to an unrotated layer.':''}`);
 }
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let MECH=null,mechTimer=0,mechGen=0,mechW=null;
@@ -1439,9 +1527,18 @@ function projectAll(){
   for(let i=0;i<G.slab.n;i++)pr(G.slab.X[i],G.slab.Y[i],slabZ(G.slab.Z[i]),so,i);
   return pr;
 }
+/* Locked spins: two colours. Free spins about the stack: up and down keep those colours and tilting into the sheet fades to a hue that shows
+   the heading. Free spins about in-sheet axes: fades to grey as the spin leaves its axis. */
+const MIXC=new Map();
+function spinColor(i){
+  const v=G.s[i],pole=v>0?'spin-up':'spin-dn';if(!isV())return C[pole];
+  const tri=P.axis==='tri'&&G.kag,k=Math.round(v*v*12),h=tri?-1:((Math.round(Math.atan2(G.Sy[i],G.Sx[i])/(TAU/36))%36)+36)%36,key=C.dark+pole+k+'|'+h;
+  let o=MIXC.get(key);if(!o){const a=gl3d.rgb(C[pole]),b=gl3d.rgb(tri?C.muted:C.hue[h]);o='#'+[0,1,2].map(q=>Math.round(255*(b[q]+(a[q]-b[q])*k/12)).toString(16).padStart(2,'0')).join('');MIXC.set(key,o);}
+  return o;
+}
 function nodeColor(i){
   const m=P.nodeColor;
-  if(m==='spin'&&ON.ising)return G.s[i]>0?C['spin-up']:C['spin-dn'];
+  if(m==='spin'&&ON.ising)return spinColor(i);
   if(m==='sheaf'||(m==='spin'&&!ON.ising&&ON.sheaf)){const a=Math.atan2(G.vy[i],G.vx[i])+G.LT[G.LY[i]].a;return C.hue[((Math.round(a/(TAU/36))%36)+36)%36];}
   if(m==='energy'){const v=clamp(G.eLoc[i]/2,-1,1);return v<0?rgba(C.accent,.35+.65*-v):rgba(C.viol,.35+.65*v);}
   if(m==='field'){const v=clamp(G.hf[i]/(Math.abs(P.g)+Math.abs(P.h)+1e-6),-1,1);return v>=0?rgba(C['chi-p'],.25+.75*v):rgba(C['chi-m'],.25+.75*-v);}
@@ -1453,7 +1550,7 @@ function bondStyle(e){
   const m=P.bondColor,a=P.bondAlpha,i=G.bi[e],j=G.bj[e];
   if(!G.bOn[e])return [C.muted,a*.45];
   const J=G.bJ[e];
-  if(m==='sat'){const ok=J*G.s[i]*G.s[j]>=0;return ok?[C.muted,a*.5]:[C.kpos,Math.min(1,a*1.4)];}
+  if(m==='sat'){const ok=J*bondSS(e)>=0;return ok?[C.muted,a*.5]:[C.kpos,Math.min(1,a*1.4)];}
   const mag=clamp(Math.abs(J)/1.5,.15,1);
   return [J<0?C.afm:C.fm,a*mag];
 }
@@ -1498,7 +1595,7 @@ function drawGL(){
   // sites, spins, sheaf vectors
   const pins=mechB?new Set(MECH.pinned):null,arrows=P.spinArrows&&ON.ising&&P.nodeColor==='spin',sheafV=ON.sheaf&&P.arrows,ink=tint(C.ink,.85);
   for(let i=0;i<G.N;i++){if(pins&&pins.has(i))continue;const c=tint(nodeColor(i));
-    if(arrows){const L=.2*ns*G.s[i];sp.add(QX[i],QY[i],QZ[i],.062*ns,c);tb.arrow(QX[i],QY[i],QZ[i]-L,0,0,2*L,.026*ns,c);}else sp.add(QX[i],QY[i],QZ[i],.09*ns,c);
+    if(arrows){const L=.2*ns,x=L*G.Sx[i],y=L*G.Sy[i],z=L*G.Sz[i];sp.add(QX[i],QY[i],QZ[i],.062*ns,c);tb.arrow(QX[i]-x,QY[i]-y,QZ[i]-z,2*x,2*y,2*z,.026*ns,c);}else sp.add(QX[i],QY[i],QZ[i],.09*ns,c);
     if(sheafV){const al=G.LT[G.LY[i]].a,ca=Math.cos(al),sa=Math.sin(al),vx=ca*G.vx[i]-sa*G.vy[i],vy=sa*G.vx[i]+ca*G.vy[i],L=.21*Math.min(1.4,Math.hypot(vx,vy)+.25);tb.arrow(QX[i],QY[i],QZ[i],vx*L,vy*L,0,.012,ink);}}
   // hyperedges as translucent faces
   if(ON.hyper&&P.hyperAlpha>0){const glob=new Set(G.hGlobal);
@@ -1627,7 +1724,7 @@ let legendKey='';
 function drawLegend(){
   const items=[];
   const m=P.nodeColor;
-  if(m==='spin'&&ON.ising)items.push(['dot',C['spin-up'],'s = +1'],['dot',C['spin-dn'],'s = −1']);
+  if(m==='spin'&&ON.ising){const t=P.axis==='tri'&&G.kag;items.push(['dot',C['spin-up'],t?'into the up triangle':'spin up'],['dot',C['spin-dn'],t?'out of it':'spin down']);if(isV())items.push(t?['dot',C.muted,'off its axis']:['dot',C.hue[12],'in the sheet (hue = heading)']);}
   else if(m==='sheaf'||(m==='spin'&&ON.sheaf))items.push(['dot',C.hue[0],'sheaf angle (hue wheel)']);
   else if(m==='energy')items.push(['dot',C.accent,'low local energy'],['dot',C.viol,'high']);
   else if(m==='field')items.push(['dot',C['chi-p'],'h > 0'],['dot',C['chi-m'],'h < 0']);
@@ -1649,7 +1746,7 @@ function drawLegend(){
 /* ------------------------------------------------------------------ interaction */
 cam.min=-Math.PI/2;
 gl3d.orbit(cv,cam,()=>{dirty=true;$('tip').hidden=true;},e=>{const i=pick(e);if(i>=0&&ON.ising){
-  energies();const before={...E};if(G.hViol)before.viol=E.viol;G.s[i]=-G.s[i];energies();reportFlip(i,before,E);statsDirty=true;dirty=true;hover(e);}},e=>hover(e));
+  energies();const before={...E};if(G.hViol)before.viol=E.viol;setS(i,-G.Sx[i],-G.Sy[i],-G.Sz[i]);energies();reportFlip(i,before,E);statsDirty=true;dirty=true;hover(e);}},e=>hover(e));
 cv.addEventListener('pointerleave',()=>{$('tip').hidden=true;if(SITE){SITE=null;renderBars();}});
 function pick(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=100;
   for(let i=0;i<G.N;i++){const d=(px[i]-x)**2+(py[i]-y)**2+(ps[i]?40/ps[i]:0);if(d<bd){bd=d;best=i;}}return best;}
@@ -1659,9 +1756,9 @@ function hover(e){
   const nb=G.adj.start[i+1]-G.adj.start[i],nh=G.hadj.start[i+1]-G.hadj.start[i];
   const ang=Math.atan2(G.vy[i],G.vx[i])/D2R;
   tip.textContent=`site ${i} · layer ${G.LY[i]} · ${G.kag?'ABC'[G.SB[i]]:'tri'}\n`+
-    (ON.ising?`spin ${G.s[i]>0?'+1':'−1'} · field ${G.hf[i].toFixed(2)}\n`:'')+
+    (ON.ising?`${isV()?`spin ${(Math.acos(clamp(G.Sz[i],-1,1))/D2R).toFixed(0)}° from the stack, heading ${(Math.atan2(G.Sy[i],G.Sx[i])/D2R).toFixed(0)}°`:`spin ${G.s[i]>0?'+1':'−1'}`} · field ${G.hf[i].toFixed(2)}\n`:'')+
     `bonds ${nb} · hyperedges ${nh}\n`+(ON.sheaf?`stalk angle ${ang.toFixed(0)}° · |x| ${Math.hypot(G.vx[i],G.vy[i]).toFixed(2)}\n`:'')+
-    `local energy ${G.eLoc[i].toFixed(2)}`+(ON.ising?'\nclick to flip':'');
+    `local energy ${G.eLoc[i].toFixed(2)}`+(ON.ising?'\nclick to reverse':'');
   tip.hidden=false;
   if(!SITE||SITE.i!==i){SITE={i,c:siteContrib(i)};renderBars();}
   let tx=e.clientX-r.left+14,ty=e.clientY-r.top+12;
@@ -1706,7 +1803,7 @@ function drawFocus(){
   const dot=(i,col,f)=>{const r=Math.max(2.6,.1*ps[i]*P.nodeSize)*(f||1);ctx.fillStyle=col;ctx.beginPath();ctx.arc(px[i],py[i],r,0,TAU);ctx.fill();ctx.strokeStyle=C.panel;ctx.lineWidth=1;ctx.stroke();};
   const poly=(h,col)=>{const vs=mechPoly(h);ctx.beginPath();vs.forEach((u,m)=>m?ctx.lineTo(px[u],py[u]):ctx.moveTo(px[u],py[u]));ctx.closePath();ctx.fillStyle=rgba(col,.5);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.stroke();};
   if(k==='bonds:intra'){for(let e=0;e<G.M;e++)if(G.bt[e]<3&&(G.bOn[e]||!ON.ising)){line(G.bi[e],G.bj[e],rgba(hl,.9),2);n++;}}
-  else if(k==='bonds:frustrated'){for(let e=0;e<G.M;e++)if(G.bt[e]<2&&G.bOn[e]&&G.bJ[e]*G.s[G.bi[e]]*G.s[G.bj[e]]<0){line(G.bi[e],G.bj[e],bad,2.6);n++;}}
+  else if(k==='bonds:frustrated'){for(let e=0;e<G.M;e++)if(G.bt[e]<2&&G.bOn[e]&&G.bJ[e]*bondSS(e)<0){line(G.bi[e],G.bj[e],bad,2.6);n++;}}
   else if(k==='bonds:inter'||k==='moire:w'){for(let e=0;e<G.M;e++)if(G.bt[e]===3){const w=wInter(G.bd[e]);line(G.bi[e],G.bj[e],rgba(hl,.25+.75*w),.8+2.4*w);n++;}}
   else if(k.startsWith('hyper:')){const q=k.slice(6);
     for(let h=0;h<G.nH;h++){if(!G.hAct[h])continue;const kk=G.hS[h+1]-G.hS[h];
@@ -1715,6 +1812,8 @@ function drawFocus(){
   else if(k==='sheaf:defect'){if(ON.sheaf&&COH.badEdges)for(const e of COH.badEdges){line(G.si[e],G.sj[e],bad,2.4);n++;}}
   else if(k==='sites:field'){for(let i=0;i<G.N;i++)if(Math.abs(G.hf[i])>1e-9){dot(i,G.hf[i]>0?C['chi-p']:C['chi-m']);n++;}}
   else if(k==='sites:up'){for(let i=0;i<G.N;i++)if(G.s[i]>0){dot(i,C['spin-up']);n++;}}
+  else if(k==='sites:tilted'){for(let i=0;i<G.N;i++){const v=1-G.s[i]*G.s[i];if(v<.25)continue;dot(i,rgba(C.kneg,v));n++;}}
+  else if(k==='tri:phase'){if(ON.ising&&isV())for(let t=0;t<G.nTri;t++){const o=G.tOm[t]/2,f=Math.abs(o)/Math.PI;if(f<.02)continue;ctx.beginPath();for(let q=0;q<3;q++){const i=G.tri[3*t+q];q?ctx.lineTo(px[i],py[i]):ctx.moveTo(px[i],py[i]);}ctx.closePath();ctx.fillStyle=rgba(o>0?C['chi-p']:C['chi-m'],.12+.7*f);ctx.fill();n++;}}
   else if(k==='sites:energy'){const a=Array.from(G.eLoc).sort((x,y)=>y-x),th=a[Math.floor(a.length*.15)];for(let i=0;i<G.N;i++)if(G.eLoc[i]>=th&&G.eLoc[i]>a[a.length-1]){dot(i,bad);n++;}}
   else if(k==='sites:hoload'){if(G.hoLoad)for(let i=0;i<G.N;i++)if(G.hoLoad[i]>0){dot(i,rgba(C.kpos,.35+.65*G.hoLoad[i]/G.hoMax));n++;}}
   else if(k==='weyl:Q'){const Q=WEYL&&WEYL.nodes.length?WEYL.Q:null;if(Q&&cp('weyl|ising'))for(let i=G.layerStart[0];i<G.layerStart[1];i++){const v=Math.cos(Q[0]*G.X[i]+Q[1]*G.Y[i]);dot(i,rgba(v>=0?C['chi-p']:C['chi-m'],.3+.7*Math.abs(v)));n++;}}
@@ -1729,18 +1828,18 @@ function drawFocus(){
 }
 // what one site contributes to each energy term (same shares as the local-energy colouring)
 function siteContrib(i){
-  const s=G.s,si=s[i],c={J:0,P:0,K:0,C:0,S:0,H:0,E:(E.EE||0)/G.N};
-  if(ON.ising){for(let q=G.adj.start[i];q<G.adj.start[i+1];q++){const b=G.adj.list[q];if(!G.bOn[b])continue;const o=G.bi[b]===i?G.bj[b]:G.bi[b],v=-G.bJ[b]*si*s[o]/2;if(G.bt[b]===3)c.P+=v;else c.J+=v;}c.H=-G.hf[i]*si;}
+  const s=G.s,si=s[i],c={J:0,P:0,K:0,C:0,S:0,H:0,A:0,E:(E.EE||0)/G.N};
+  if(ON.ising){for(let q=G.adj.start[i];q<G.adj.start[i+1];q++){const b=G.adj.list[q];if(!G.bOn[b])continue;const v=-G.bJ[b]*bondSS(b)/2;if(G.bt[b]===3)c.P+=v;else c.J+=v;}if(isV()){c.H=-(G.hx[i]*G.Sx[i]+G.hy[i]*G.Sy[i]+G.hz[i]*G.Sz[i]);c.A=-P.aniso*si*si;}else c.H=-G.hf[i]*si;}
   if(hyperSpin)for(let q=G.hadj.start[i];q<G.hadj.start[i+1];q++){const h=G.hadj.list[q];if(!G.hAct[h])continue;const k=G.hS[h+1]-G.hS[h];let prod=1;for(let p=G.hS[h];p<G.hS[h+1];p++)prod*=s[G.hN[p]];
     c.K+=-G.hK[h]*prod/k;if(G.hCon[h])c.C+=P.lamC*violRule(h)/k;}
   if(ON.sheaf)for(let q=G.sadj.start[i];q<G.sadj.start[i+1];q++){const e=G.sadj.list[q];if(G.sw[e])c.S+=P.lam*G.sw[e]*sheafEdgeE(e)/2;}
   return c;
 }
 const TERMS=[['Intralayer J','EJ','J','afm','bonds:frustrated','frustrated in-plane bonds'],['Interlayer J⊥','EP','P','afm','bonds:inter','interlayer bonds'],['Hyperedge K','EK','K','kpos','hyper:all','active hyperedges'],
-  ['Constraints','EC','C','viol','hyper:violated','hyperedges breaking their rule'],['Sheaf','ES','S','accent','sheaf:tension','sheaf edges under tension'],['Fields h','EH','H','chi-p','sites:field','sites feeling a field'],['Electrons F(m)','EE','E','weyl','sites:up','up spins, which split the electron bands']];
+  ['Constraints','EC','C','viol','hyper:violated','hyperedges breaking their rule'],['Sheaf','ES','S','accent','sheaf:tension','sheaf edges under tension'],['Fields h','EH','H','chi-p','sites:field','sites feeling a field'],['Easy axis A','EA','A','kneg','sites:tilted','spins leaning off their favoured axis'],['Electrons F(m)','EE','E','weyl','sites:up','up spins, which split the electron bands']];
 function renderBars(){
   if(!G||E.tot===undefined)return;const N=G.N,now=performance.now();
-  const on={EJ:ON.ising&&cp('kagome|ising'),EP:ON.ising&&cp('moire|ising'),EK:hyperSpin,EC:hyperSpin&&P.constraint!=='none',ES:ON.sheaf,EH:ON.ising,EE:elOn()};
+  const on={EJ:ON.ising&&cp('kagome|ising'),EP:ON.ising&&cp('moire|ising'),EK:hyperSpin,EC:hyperSpin&&P.constraint!=='none',ES:ON.sheaf,EH:ON.ising,EA:ON.ising&&isV()&&P.aniso!==0,EE:elOn()};
   const mx=Math.max(1e-6,...TERMS.map(t=>Math.abs(E[t[1]]/N)),...(SITE?Object.values(SITE.c).map(Math.abs):[]));
   setHTML($('bars'),TERMS.map(([l,key,sk,tok,fk,fl])=>{const x=E[key]/N,w=Math.abs(x)/mx*50,pl=(PULSE.get(key)||0)>now?' pulse':'';
     const sm=SITE&&on[key]?`<span class="sm" style="left:calc(${50+clamp(SITE.c[sk]/mx,-1,1)*50}% - 1px)" title="site ${SITE.i}: ${SITE.c[sk].toFixed(3)}"></span>`:'';
@@ -1754,8 +1853,8 @@ function reportFlip(i,b,a){
   for(const [l,key] of TERMS){const d=a[key]-b[key];tot+=d;if(Math.abs(d)>1e-9){parts.push(`${l.split(' ')[0]} ${d>0?'+':''}${d.toFixed(2)}`);PULSE.set(key,performance.now()+1400);}}
   const dv=(a.viol||0)-(b.viol||0),du=(a.unsat||0)-(b.unsat||0);
   const el=$('actstrip');el.hidden=false;el.style.opacity=1;
-  el.innerHTML=`flipped site ${i} → s = ${G.s[i]>0?'+1':'−1'} · ΔE <span class="${tot<0?'dn':'up'}">${tot>0?'+':''}${tot.toFixed(2)}</span>${parts.length?' ('+parts.join(' · ')+')':''}`+
-    (du?` · frustrated bonds ${du>0?'+':''}${du}`:'')+(dv?` · broken rules ${dv>0?'+':''}${dv}`:'')+(ON.ising&&running&&Tcur>.05?'<br>the Monte Carlo keeps running, so the lattice may flip it back':'');
+  el.innerHTML=`${isV()?`reversed the spin on site ${i}`:`flipped site ${i} → s = ${G.s[i]>0?'+1':'−1'}`} · ΔE <span class="${tot<0?'dn':'up'}">${tot>0?'+':''}${tot.toFixed(2)}</span>${parts.length?' ('+parts.join(' · ')+')':''}`+
+    (du?` · frustrated bonds ${du>0?'+':''}${du}`:'')+(dv?` · broken rules ${dv>0?'+':''}${dv}`:'')+(ON.ising&&running&&Tcur>.05?'<br>the Monte Carlo keeps running, so the lattice may turn it back':'');
   clearTimeout(reportFlip.t);reportFlip.t=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>{el.hidden=true;},500);},6000);
   renderBars();
 }
@@ -1856,13 +1955,14 @@ let weylTimer=0,buildTimer=0;
 function onParam(p){
   if(p.kind==='struct'){clearTimeout(buildTimer);buildTimer=setTimeout(()=>{build();},40);}
   else if(p.kind==='coup'){recouple();}
+  else if(p.kind==='spin'){convertSpins();recouple();}
   else if(p.kind==='weyl'){scheduleWeyl();}
   else if(p.kind==='hall'){hallTable();drawWeyl();updateFlow();}
   else if(p.kind==='band'){bandsOnly();drawWeyl();}
   else if(p.kind==='mech'){scheduleMech();}
   else if(p.kind==='surf'){surfCompute();drawWeyl();}
   else if(p.kind==='mat'){applyMaterial();}
-  if(P.material!=='custom'&&MATERIALS[P.material]&&p.k in MATERIALS[P.material]){P.material='custom';$('p-material').value='custom';}
+  if(P.material!=='custom'&&MATERIALS[P.material]&&p.k!=='dim'&&p.k in MATERIALS[P.material]){P.material='custom';$('p-material').value='custom';}
   if(p.k==='breath')scheduleWeyl();if(p.k==='d'||p.k==='aA')statsDirty=true;
   dirty=true;statsDirty=true;renderFormula();
 }
@@ -1914,7 +2014,7 @@ function renderMatrix(){
 function renderFormula(){
   const tJ=ON.ising&&cp('kagome|ising'),tP=ON.ising&&cp('moire|ising'),tK=hyperSpin,tS=ON.sheaf,tC=hyperSpin&&P.constraint!=='none',tH=ON.ising&&(P.h!==0||(ON.weyl&&cp('weyl|ising')));
   const cls=b=>'t'+(b?'':' off');
-  $('formula').innerHTML=`<i>E</i>(<i>s</i>,<i>x</i>) = <span class="${cls(tJ)}" style="color:${C.afm}">−Σ<sub><i>ij</i></sub> <i>J<sub>ij</sub></i> <i>s<sub>i</sub>s<sub>j</sub></i></span>`+
+  $('formula').innerHTML=`<i>E</i>(<i>s</i>,<i>x</i>) = <span class="${cls(tJ)}" style="color:${C.afm}">−Σ<sub><i>ij</i></sub> <i>J<sub>ij</sub></i> ${isV()?'<b>S</b><sub><i>i</i></sub>·<b>S</b><sub><i>j</i></sub>':'<i>s<sub>i</sub>s<sub>j</sub></i>'}</span>`+(isV()?` <span class="${cls(tJ&&P.aniso)}" style="color:${C.kneg}">−<i>A</i>Σ <i>s<sub>i</sub></i>²</span>`:'')+
    ` <span class="${cls(tP)}" style="color:${C.afm}">−Σ <i>J</i><sup>⊥</sup><sub><i>ij</i></sub>(<i>θ</i>,<i>φ</i>) <i>s<sub>i</sub>s<sub>j</sub></i></span>`+
    ` <span class="${cls(tK)}" style="color:${C.kpos}">−Σ<sub><i>e</i>∈ℋ</sub> <i>K<sub>e</sub></i> ∏<i>s</i></span>`+
    ` <span class="${cls(tS)}" style="color:${C.accent}">+ <i>λ</i>Σ‖<i>R<sub>ij</sub>x<sub>i</sub></i> − <i>R<sub>ji</sub>x<sub>j</sub></i>‖²</span>`+
@@ -1922,7 +2022,7 @@ function renderFormula(){
    ` <span class="${cls(tH)}" style="color:${C['chi-p']}">−Σ <i>h<sub>i</sub>s<sub>i</sub></i></span>`+
    ` <span class="${cls(elOn())}" style="color:${C.weyl}">+ <i>F</i><sub>el</sub>(<i>m</i>)</span>`;
   const c=[];
-  if(tJ)c.push(`J ${P.J.toFixed(2)}`+(P.J2?` · J₂ ${P.J2.toFixed(2)}`:'')+(P.J3?` · J₃ ${P.J3.toFixed(2)}`:'')+(P.Jd?` · J<sub>d</sub> ${P.Jd.toFixed(2)}`:'')+(P.eJ?` · unit ${P.eJ} meV`:'')+(G&&G.kag&&P.breath?` · δ ${P.breath.toFixed(2)}`:''));
+  if(tJ)c.push(`J ${P.J.toFixed(2)}`+(P.J2?` · J₂ ${P.J2.toFixed(2)}`:'')+(P.J3?` · J₃ ${P.J3.toFixed(2)}`:'')+(P.Jd?` · J<sub>d</sub> ${P.Jd.toFixed(2)}`:'')+(isV()&&P.aniso?` · A ${PARAM.aniso.f(+P.aniso)}`:'')+(P.eJ?` · unit ${P.eJ} meV`:'')+(G&&G.kag&&P.breath?` · δ ${P.breath.toFixed(2)}`:''));
   if(tP)c.push(`J⊥ ${P.Jp.toFixed(2)} · γ ${P.decay} · d ${P.d.toFixed(2)} · φ ${P.phiC}°`);
   if(tK)c.push(`K▲ ${P.Kup.toFixed(2)} · K▽ ${P.Kdn.toFixed(2)} · K× ${P.Kint.toFixed(2)} · Kʳ ±${P.Krand.toFixed(2)}`);
   if(tS)c.push(`λ ${P.lam.toFixed(2)} · Φs ${P.fluxUp}°/${P.fluxDn}°`+(gaugeOn?` · γ ${P.gamma.toFixed(2)}`:''));
@@ -1932,7 +2032,7 @@ function renderFormula(){
 }
 const TR={n:360,i:0,full:false,E:new Float32Array(360),m:new Float32Array(360),v:new Float32Array(360),s:new Float32Array(360),u:new Float32Array(360)};
 function pushTrace(){
-  const N=G.N;TR.E[TR.i]=E.tot/N;TR.m[TR.i]=E.m;TR.v[TR.i]=E.nCon?E.viol/E.nCon:0;TR.s[TR.i]=E.nS?E.ES/E.nS:0;TR.u[TR.i]=E.nJ?E.unsat/E.nJ:0;
+  const N=G.N;TR.E[TR.i]=E.tot/N;TR.m[TR.i]=isV()?E.mv:E.m;TR.v[TR.i]=E.nCon?E.viol/E.nCon:0;TR.s[TR.i]=E.nS?E.ES/E.nS:0;TR.u[TR.i]=E.nJ?E.unsat/E.nJ:0;
   TR.i=(TR.i+1)%TR.n;if(!TR.i)TR.full=true;
 }
 function buildSparks(){
@@ -1964,8 +2064,9 @@ function renderStats(){
   renderBars();
   const chips=[],fc=(k,l)=>`data-focus="${k}" data-flabel="${l}"`;
   chips.push(`<span class="chip">N <b>${N}</b></span>`,`<span class="chip" ${fc('bonds:intra','in-plane bonds')}>bonds <b>${G.M}</b></span>`,`<span class="chip" ${fc('hyper:all','active hyperedges')}>hyperedges <b>${Array.from(G.hAct).reduce((a,b)=>a+b,0)}</b></span>`,`<span class="chip" ${fc('sheaf:tension','sheaf edges under tension')}>sheaf edges <b>${COH.E1||0}</b></span>`);
-  if(ON.ising){chips.push(`<span class="chip" ${fc('sites:up','up spins')}>m <b>${E.m.toFixed(3)}</b></span>`);
-    if(E.nJ){const f=E.unsat/E.nJ;const fl=P.J<0&&!P.J2&&!P.J3&&!P.Jd;chips.push(`<span class="chip ${fl&&Math.abs(f-1/3)<.01?'good':''}" ${fc('bonds:frustrated','frustrated bonds')}>frustrated bonds <b>${(100*f).toFixed(1)}%</b>${fl?' · bulk floor 33.3%':''}</span>`);}
+  if(ON.ising){chips.push(isV()?`<span class="chip" ${fc('sites:up','spins with an upward part')}>|m| <b>${E.mv.toFixed(3)}</b> · along stack <b>${E.m.toFixed(3)}</b></span>`:`<span class="chip" ${fc('sites:up','up spins')}>m <b>${E.m.toFixed(3)}</b></span>`);
+    if(isV())chips.push(`<span class="chip" ${fc('tri:phase','triangles whose spins twist an electron’s phase')}>triangle phase <b>${(E.phase/D2R).toFixed(1)}°</b></span>`);
+    if(E.nJ){const f=E.unsat/E.nJ;const fl=!isV()&&P.J<0&&!P.J2&&!P.J3&&!P.Jd;chips.push(`<span class="chip ${fl&&Math.abs(f-1/3)<.01?'good':''}" ${fc('bonds:frustrated','frustrated bonds')}>frustrated bonds <b>${(100*f).toFixed(1)}%</b>${fl?' · bulk floor 33.3%':''}</span>`);}
     if(E.nCon)chips.push(`<span class="chip ${E.viol?'warn':'good'}" ${fc('hyper:violated','hyperedges breaking their rule')}>violated <b>${E.viol}</b>/${E.nCon}</span>`);}
   setHTML($('chips'),chips.join(''));markHot();
   $('tInfo').textContent=ON.ising?`T ${Tcur.toFixed(3)}${P.eJ?` = ${(Tcur*P.eJ/KB).toFixed(0)} K`:''}${P.schedule==='anneal'?' (annealing)':''}`:'';
@@ -1984,12 +2085,12 @@ function renderStats(){
   pill('kagome',`${G.kag?'kagome':'triangular'} · ${N} sites`);
   pill('moire',ON.moire?(L>1?`${L} layers · L_M ${isFinite(LM)&&LM<1e4?LM.toFixed(1):'∞'}`:'1 layer'):'off');
   pill('weyl',ON.weyl?(WEYL?`${WEYL.nodes.length} nodes`:'…'):'off');
-  pill('ising',ON.ising?`m ${E.m.toFixed(2)}`:'off');
+  pill('ising',ON.ising?(isV()?`free · |m| ${E.mv.toFixed(2)}`:`locked · m ${E.m.toFixed(2)}`):'off');
   pill('hyper',ON.hyper?`${Array.from(G.hAct).reduce((a,b)=>a+b,0)} edges`:'off');
   pill('sheaf',ON.sheaf?`H⁰ = ${COH.h0}`:'off');
   $('subline').textContent=`${G.kag?'kagome':'triangular'} · ${L} layer${L>1?'s':''} · ${N} sites · ${G.M} bonds · ${G.nH} hyperedges · ${G.sE} sheaf edges`;
   pill('tense',ON.tense?(mechOn()?`${MECH.nSS} stresses · ${MECH.nFloppy} floppy`:MECH&&MECH.pending?'solving…':'…'):'off');
-  renderMech();renderOrders();renderExact();renderSq();renderHall();renderChecks();updateFlow();markHot();
+  renderMech();renderOrders();renderExact();renderSq();renderHall();renderHol();renderChecks();updateFlow();markHot();
   drawMoire(LM);
 }
 function renderMech(){
@@ -2039,7 +2140,7 @@ function renderOrders(){
   $('hoInfo').textContent=nh?`${nh} k ≥ 3 terms`:'none active';
   $('hoKV').innerHTML=`<dt>share of |E| from k ≥ 3</dt><dd>${tot>0?(100*hi/tot).toFixed(1)+'%':'–'}</dd><dt>mean order of hyperedges</dt><dd>${nh?(sk/nh).toFixed(2):'–'}</dd>`+
     `<dt>largest order present</dt><dd>${nh?kmax:'–'}</dd><dt data-focus="sites:hoload" data-flabel="sites coupled to k ≥ 3 terms">spins coupled to k ≥ 3 terms</dt><dd data-focus="sites:hoload" data-flabel="sites coupled to k ≥ 3 terms">${G.hoLoad?Array.from(G.hoLoad).filter(v=>v>0).length:0} of ${N}</dd>`+
-    `<dt>acting on spins</dt><dd>${hyperSpin?'yes':'no (Ising × Hypergraph off)'}</dd>`;
+    `<dt>acting on spins</dt><dd>${hyperSpin?'yes':'no (Spins × Hypergraph off)'}</dd>`;
 }
 function drawMoire(LM){
   const c=$('cMoire'),[x,w,h]=fitCanvas(c,150);
@@ -2143,19 +2244,19 @@ $('cChern').addEventListener('click',e=>{const c=$('cChern'),m=c._map;if(!m)retu
 // energy per site of the infinite lattice, |J| = 1 (analysis/exact_ising.py, Kac–Ward determinant)
 const EXACT={"kagome":{"T":[0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0],"afm":[-0.6667,-0.6667,-0.6667,-0.6667,-0.6666,-0.6665,-0.6664,-0.6661,-0.6656,-0.6648,-0.6638,-0.6624,-0.6608,-0.6588,-0.6564,-0.6538,-0.6507,-0.6438,-0.6358,-0.6268,-0.6171,-0.6069,-0.5963,-0.5854,-0.5744,-0.5633,-0.5523,-0.5413,-0.5305,-0.5198,-0.5094,-0.4991,-0.4891,-0.4794,-0.4699,-0.4607,-0.4517,-0.443,-0.4346,-0.4264,-0.4185,-0.4108,-0.4033,-0.3961,-0.389,-0.3822,-0.3756,-0.3692,-0.363,-0.357,-0.3511,-0.3454,-0.3399,-0.3346,-0.3294,-0.3243,-0.3194],"fm":[-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-1.9999,-1.9998,-1.9996,-1.9993,-1.9988,-1.9981,-1.9971,-1.9938,-1.9882,-1.9793,-1.9662,-1.9475,-1.9218,-1.8872,-1.8413,-1.7804,-1.6979,-1.5768,-1.3784,-1.2595,-1.1709,-1.0989,-1.0378,-0.9847,-0.9379,-0.8959,-0.858,-0.8235,-0.7919,-0.7628,-0.7358,-0.7108,-0.6874,-0.6656,-0.6451,-0.6259,-0.6078,-0.5907,-0.5745,-0.5592,-0.5446,-0.5308,-0.5177,-0.5051,-0.4932,-0.4818,-0.4709]},"triangular":{"T":[0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0],"afm":[-1.0,-1.0,-1.0,-0.9999,-0.9996,-0.9988,-0.9973,-0.995,-0.9916,-0.9872,-0.9817,-0.9752,-0.9677,-0.9595,-0.9506,-0.9411,-0.9311,-0.9104,-0.8889,-0.8673,-0.8459,-0.825,-0.8047,-0.7851,-0.7661,-0.7479,-0.7305,-0.7137,-0.6976,-0.6823,-0.6675,-0.6533,-0.6397,-0.6266,-0.614,-0.6019,-0.5903,-0.5791,-0.5683,-0.5579,-0.5479,-0.5382,-0.5288,-0.5198,-0.5111,-0.5026,-0.4944,-0.4865,-0.4788,-0.4714,-0.4642,-0.4572,-0.4504,-0.4438,-0.4374,-0.4311,-0.4251],"fm":[-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-3.0,-2.9999,-2.9998,-2.9994,-2.9988,-2.9977,-2.9959,-2.9931,-2.9892,-2.9838,-2.9767,-2.9675,-2.9559,-2.9416,-2.9243,-2.9035,-2.8789,-2.85,-2.8163,-2.7773,-2.7323,-2.6803,-2.6204,-2.551,-2.47,-2.3739,-2.2564,-2.0957,-1.8695,-1.7213,-1.6085,-1.5147,-1.4339,-1.363,-1.2997,-1.2429,-1.1912,-1.1441,-1.1008,-1.0609,-1.0239,-0.9895]}};
 const XB={key:'',sum:0,sq:0,n:0};
-const pureIsing=()=>ON.ising&&cp('kagome|ising')&&!P.J2&&!P.J3&&!P.Jd&&P.breath===0&&!(G.L>1&&cp('moire|ising')&&P.Jp)&&!(hyperSpin&&(E.EbyK&&E.EbyK.some((v,k)=>k>2&&v!==0)||E.nCon))&&!(gaugeOn&&P.lam>0&&P.gamma>0)&&!P.h&&!(ON.weyl&&cp('weyl|ising')&&P.g&&WEYL&&WEYL.nodes.length);
+const pureIsing=()=>ON.ising&&!isV()&&cp('kagome|ising')&&!P.J2&&!P.J3&&!P.Jd&&P.breath===0&&!(G.L>1&&cp('moire|ising')&&P.Jp)&&!(hyperSpin&&(E.EbyK&&E.EbyK.some((v,k)=>k>2&&v!==0)||E.nCon))&&!(gaugeOn&&P.lam>0&&P.gamma>0)&&!P.h&&!(ON.weyl&&cp('weyl|ising')&&P.g&&WEYL&&WEYL.nodes.length);
 function interiorE(){ // in-plane bond energy per site, away from the open edge
   let e=0,n=0;for(let i=0;i<G.N;i++){const t=G.LT[G.LY[i]];if(Math.hypot(G.X[i]-t.sx,G.Y[i]-t.sy)>G.R-Math.min(2.5,.45*G.R))continue;n++;for(let q=G.adj.start[i];q<G.adj.start[i+1];q++){const b=G.adj.list[q];if(G.bt[b]>1)continue;e-=G.s[G.bi[b]]*G.s[G.bj[b]]/2;}}
   return n?e*Math.sign(P.J)/n:NaN;}
 function pushExact(){
-  if(!ON.ising||!P.J||P.schedule==='anneal'){XB.n=0;XB.key='';return;}
+  if(!ON.ising||isV()||!P.J||P.schedule==='anneal'){XB.n=0;XB.key='';return;}
   const k=[P.T,P.J,P.J2,P.J2b,P.J3,P.Jd,P.breath,P.Jp,P.h,G.N,P.Krand,P.Kint,P.Kup,P.Kdn,P.lamC,P.constraint,P.g,P.lam,P.gamma,JSON.stringify(ON),JSON.stringify(CPL)].join();
   if(k!==XB.key){Object.assign(XB,{key:k,sum:0,n:0,skip:120});return;}
   if(XB.skip>0){XB.skip--;return;}XB.sum+=interiorE();XB.n++;}
 const exactE=(lat,sgn,t)=>{const q=EXACT[lat],a=sgn<0?q.afm:q.fm,T=q.T;if(t<=T[0])return a[0];if(t>=T[T.length-1])return NaN;let i=1;while(T[i]<t)i++;return a[i-1]+(a[i]-a[i-1])*(t-T[i-1])/(T[i]-T[i-1]);};
 function renderExact(){
   const [x,w,h]=fitCanvas($('cExact'),150),lat=G.kag?'kagome':'triangular',pl=34,pr=8,pt=8,pb=26;x.font='10px '+FONTS.mono;x.fillStyle=C.muted;
-  if(!ON.ising||!P.J){x.fillText(ON.ising?'No nearest-neighbour J here, so nothing to compare':'Ising sector is off',4,16);$('xInfo').textContent='';$('xCap').textContent='';return;}
+  if(!ON.ising||isV()||!P.J){x.fillText(!ON.ising?'Spins sector is off':isV()?'No exact solution exists for free spins.':'No nearest-neighbour J here, so nothing to compare',4,16);if(ON.ising&&isV())x.fillText('See the torque thermometer under Checks.',4,32);$('xInfo').textContent='';$('xCap').textContent='';return;}
   const q=EXACT[lat],a=P.J<0?q.afm:q.fm,lo=Math.min(...a)*1.06,hi=0,tm=5,X=t=>pl+t/tm*(w-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(h-pt-pb);
   x.strokeStyle=C.soft;x.textAlign='right';for(let v=0;v>=lo;v-=niceStep(-lo/3)){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(w-pr,Y(v));x.stroke();x.fillText(v.toFixed(1),pl-4,Y(v)+3);}
   x.textAlign='center';for(let t=0;t<=5;t++)x.fillText(t,X(t),h-14);x.fillText('T / |J|',(pl+w-pr)/2,h-2);
@@ -2165,10 +2266,16 @@ function renderExact(){
   x.textAlign='left';$('xInfo').textContent=`${lat}, J ${P.J<0?'< 0':'> 0'}`;
   $('xCap').innerHTML=`Line: exact in-plane energy per site of an infinite ${lat} sheet, in units of |J|. Dot: this simulation${XB.n>20?`, averaged over ${XB.n} frames`:''}, away from the open edge: <b>${me.toFixed(3)}</b> against <b>${isFinite(ex)?ex.toFixed(3):'–'}</b>. `+(pure?'Only J acts, so the two should agree.':'Other couplings are acting too, so the gap between dot and line is how far they push the sheet from the pure kagome magnet.');
 }
+function renderHol(){
+  const W_=ON.weyl&&WEYL&&!WEYL.pending?WEYL:null,sp=ON.ising&&isV();let C0=null;if(W_&&W_.kz){let b=0;const k=P.kzCut*D2R;W_.kz.forEach((v,i)=>{if(Math.abs(v-k)<Math.abs(W_.kz[b]-k))b=i;});C0=W_.Cs[b];}
+  setHTML($('holKV'),`<dt data-focus="weyl:Q" data-flabel="where the node momentum presses on the spins">electron waves, whole momentum slice</dt><dd>${C0===null?'off':`2π × ${C0}`}</dd><dt data-focus="tri:phase" data-flabel="triangles whose spins twist an electron’s phase">spins, mean size per triangle</dt><dd>${sp?(E.phase/D2R).toFixed(1)+'°':ON.ising?'needs free spins':'off'}</dd><dt data-focus="tri:phase" data-flabel="triangles whose spins twist an electron’s phase">spins, net handedness (−1 to 1)</dt><dd>${sp?(E.chi>=0?'+':'')+E.chi.toFixed(3):'–'}</dd><dt data-focus="sheaf:defect" data-flabel="sheaf edges failing holonomy">sheaf, mean mismatch per edge</dt><dd>${ON.sheaf?(COH.meanDefect/D2R).toFixed(1)+'°':'off'}</dd>`);
+  setHTML($('holCap'),`Only the first is a Chern number. A momentum slice closes on itself, so its total phase must be a whole number of turns. The sheet of atoms has an edge, so the spin and sheaf phases can add up to anything. The spin phase is what an electron would gain if its spin followed the arrows around a triangle. The electrons in this model do not feel it yet; they respond only to the average magnetization.`);
+}
 function renderChecks(){
   const r=[],row=(ok,l,m)=>r.push(`<span class="${ok===null?'na':ok?'ok':'no'}">${ok===null?'–':ok?'✓':'✗'}</span><span>${l}</span><span class="m">${m}</span>`);
-  if(ON.ising&&P.J){const p=XB.pure&&XB.dev!=null;row(p?Math.abs(XB.dev)<.04:null,'Monte Carlo energy matches the exact solution',p?(XB.dev>=0?'+':'')+XB.dev.toFixed(3):XB.pure?'averaging…':'other couplings on');}
-  if(ON.ising&&G.kag&&P.J<0&&!P.J2&&!P.J3&&!P.Jd&&P.breath===0){let f=0,n=0;for(let t=0;t<G.nTri;t++){const s=G.s[G.tri[3*t]]+G.s[G.tri[3*t+1]]+G.s[G.tri[3*t+2]];n++;if(Math.abs(s)===3)f++;}row(E.unsat>=n-1e-9,'Every triangle keeps at least one frustrated bond',`${E.unsat} ≥ ${n}`);}
+  if(ON.ising&&isV()){const p=TH.n>=15,t=TH.g/TH.l;row(p?Math.abs(t/P.T-1)<.05:null,'Temperature read back from the torques on the spins',p?`${t.toFixed(3)} · set ${P.T.toFixed(3)}`:P.schedule==='anneal'?'needs a fixed T':hasRules()||hasGauge()||elOn()?'rules, gauge or electrons on':'averaging…');}
+  if(ON.ising&&P.J&&!isV()){const p=XB.pure&&XB.dev!=null;row(p?Math.abs(XB.dev)<.04:null,'Monte Carlo energy matches the exact solution',p?(XB.dev>=0?'+':'')+XB.dev.toFixed(3):XB.pure?'averaging…':'other couplings on');}
+  if(ON.ising&&!isV()&&G.kag&&P.J<0&&!P.J2&&!P.J3&&!P.Jd&&P.breath===0){let f=0,n=0;for(let t=0;t<G.nTri;t++){const s=G.s[G.tri[3*t]]+G.s[G.tri[3*t+1]]+G.s[G.tri[3*t+2]];n++;if(Math.abs(s)===3)f++;}row(E.unsat>=n-1e-9,'Every triangle keeps at least one frustrated bond',`${E.unsat} ≥ ${n}`);}
   if(ON.weyl&&WEYL)row(WEYL.nodes.length?WEYL.chiSum===0:null,'Weyl charges cancel (Nielsen–Ninomiya)',WEYL.nodes.length?`Σχ = ${WEYL.chiSum}`:'no nodes');
   if(SQ.n&&ON.ising)row(SQ.chk<1e-9,'Scattering map equals a direct sum at a random momentum',SQ.chk.toExponential(0));
   if(HALL&&WEYL&&!WEYL.ungapped&&WEYL.nodes.length){const a=HALL.occ?HALL.occ[WEYL.gl]:hallOneSpin(),b=HALL.occ?WEYL.Cs[0]-WEYL.nodes.reduce((s,n)=>s+n.chi*n.kz,0)/TAU:WEYL.Cs.slice(0,-1).reduce((s,c)=>s+c,0)/(WEYL.Cs.length-1);row(Math.abs(a-b)<.04,'Hall signal from Berry curvature equals the mean of C(k<sub>z</sub>)',`${a.toFixed(3)} · ${b.toFixed(3)}`);}
@@ -2214,7 +2321,7 @@ function tick(force){
     if(ON.ising&&P.sweeps>0){isingSweep(Math.max(1,Math.round(P.sweeps*G.N)));sweepCount+=P.sweeps;}
     if(ON.sheaf)for(let k=0;k<P.sSteps;k++)sheafStep();
     if(P.autorot)cam.yaw+=.003;
-    energies();if(frame%6===0)cohomology();pushTrace();pushExact();pushHall();if(ON.ising&&frame%Math.max(8,Math.ceil(G.N/70))===0)pushSq();dirty=true;
+    energies();if(frame%6===0)cohomology();pushTrace();pushExact();if(frame%4===0)pushTherm();pushHall();if(ON.ising&&frame%Math.max(8,Math.ceil(G.N/70))===0)pushSq();dirty=true;
     if(frame%8===0)statsDirty=true;
   }
   frame++;

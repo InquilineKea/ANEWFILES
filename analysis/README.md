@@ -12,6 +12,7 @@ further down reproduces.
 | `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `material_inputs.py` | lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (`stack_spins.c`) | bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured |
+| `check_free_spins.py` | lattice page: spins that point in any direction, against integration over every direction of every spin (3 and 5 spins, each coupling type in turn); temperature read back from torques; vector neutron map | energy and handedness within 3.7σ, loop phase within 1%; thermometer within 2%; map 1e-14 |
 | `check_page_claims.py` | first model's physics claims under the new model | see below |
 | `check_buckling.py` | AA localisation when AA patches are spaced wider | not robust, see below |
 | `check_surface_states.py` | Fermi arcs vs a 700-cell slab; net edge modes vs C(kz) | 4e-14; 50 of 50 planes |
@@ -64,8 +65,21 @@ loses a state wherever it crosses another. Followed by its shape, the AA state s
 
 ## Lattice page: what the materials do and do not reproduce
 
-- Nothing was tuned to the ordering temperatures. FeSn is three times too high because the page's spins only point up or
-  down; the same couplings with freely turning spins give about 350 K.
+- Nothing was tuned to the ordering temperatures. Large periodic samples order at:
+
+  | | free spins | locked spins | measured |
+  |---|---|---|---|
+  | Co₃Sn₂S₂ | 42 K | 135 K | 175 K |
+  | FeSn | 340 K | 1060 K | 365 K |
+  | HoAgGe | no √3×√3 order down to 6 K with a pull of 30 meV | 9 K | 11.6 K |
+
+- The free-spin figures use classical arrows of length S. Counting S(S+1) instead of S² would raise them by up to 2 times
+  (FeSn, S = 1) and 6 times (Co₃Sn₂S₂, S = 0.185), so the FeSn agreement is partly luck.
+- FeSn's 340 K comes from samples of 648 to 10,800 spins: heat capacity peaks at 1.35 to 1.40 units, Binder curves cross
+  near 1.42. Runs of a few hundred sweeps scatter by 10%.
+- HoAgGe stays locked on the page. Its √3×√3 order comes back at a pull of about 120 meV, and no measured value was found.
+- Triangle phases (half the solid angle of three spins) are shown but do not act on the electrons, so the page has no
+  topological Hall effect.
 - The Co₃Sn₂S₂ spin waves miss two of the four measured energies by about 20%. Those couplings are the published fit.
 - The electron paper leaves the relative sign of its two spin–orbit terms unclear. Opposite signs in the page's convention
   put the Weyl nodes 62 meV above the Fermi level (first-principles: 60); the other choice gives 22.
