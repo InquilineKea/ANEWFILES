@@ -1,1026 +1,1390 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Restoration Gramian Lab</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="An interactive control-theory lab for physiology. It builds the controllability Gramian of a small linear body model, shows which combinations of change an intervention can actually produce, and prices the cheapest safe plan back to target. Presets cover canagliflozin, high-intensity interval training, one short night of sleep and sleep-deprived cortical state transitions, plus the two-coordinate textbook cases. Like a phase-plane simulator or a reachability explorer for biological age.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Spectral:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap">
 <style>
-/* Layout: an instrument bench. Knobs on the left, the state plane in the middle, gauges on the right, strip charts underneath. */
-:root {
-  --bg: #eceff2;
-  --panel: #fbfcfd;
-  --ink: #18212c;
-  --muted: #5a6676;
-  --rule: #d3d9e0;
-  --grid: #e1e6ec;
-  --reach: #1d6a86;
-  --cap: #6b4fae;
-  --plan: #b8501d;
-  --u2: #a07012;
-  --free: #6f7d90;
-  --bad: #b8262e;
-  --good: #2d7a4c;
-  --warn: #a26a00;
-  --focus: #1d6a86;
-  --f-display: "Spectral", "Iowan Old Style", Georgia, serif;
-  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+:root{
+  color-scheme:dark;
+  --ground:#0a2540; --deep:#071b2e; --panel:#0e3055; --panel2:#11395f;
+  --ink:#eef6fc; --dim:#9fc0da; --line:rgba(143,211,255,.20); --grid:rgba(143,211,255,.10);
+  --sky:#8fd3ff; --pink:#ff5c8a; --sand:#ffc48a; --good:#7ee0b0;
+  --f:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #11151b; --panel: #181e26; --ink: #e3e8ee; --muted: #97a2b2; --rule: #2b3440; --grid: #212934;
-    --reach: #5cb2d1; --cap: #a68ae6; --plan: #f08a4f; --u2: #ddb24e; --free: #8996a8;
-    --bad: #f0706f; --good: #5ec48c; --warn: #e3ad3d; --focus: #5cb2d1; color-scheme: dark;
-  }
+:root[data-theme=light]{color-scheme:dark}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:22px 56px}
+.wrap{max-width:1280px;margin:0 auto;display:grid;gap:22px}
+h1{font-weight:300;font-size:clamp(34px,5.4vw,58px);line-height:1.02;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1 b{font-weight:600;color:var(--sky)}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky);margin:0 0 6px}
+.lede{margin:10px 0 0;max-width:68ch;color:var(--dim);font-size:17px}
+h2{font-weight:500;font-size:19px;margin:0;letter-spacing:-.01em}
+h3{font-weight:500;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);margin:0}
+p{margin:0}
+a{color:var(--sky)}
+.panel{background:var(--panel);border-radius:4px;padding:16px}
+.strip{display:grid;gap:16px}
+
+/* preset rail */
+.rail{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.rail .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rail .tag{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+button{font:500 13.5px/1 var(--f);color:var(--ink);background:var(--panel);border:1px solid transparent;
+  border-radius:999px;padding:9px 14px;cursor:pointer;min-height:38px}
+button:hover{background:var(--panel2)}
+button[aria-pressed=true]{background:var(--sky);color:var(--deep)}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+
+/* strip A */
+.bench{display:grid;grid-template-columns:252px minmax(0,1fr) 272px;gap:16px;align-items:start}
+.stack{display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:9px}
+legend{padding:0;margin-bottom:3px}
+.row{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline}
+.row label{font-size:13.5px;color:var(--ink)}
+.row output{font-size:13px;color:var(--sky);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--pink);margin:3px 0 0;min-height:22px}
+input[type=range]:disabled{opacity:.35}
+.hint{grid-column:1/-1;font-size:11.5px;color:var(--dim)}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.35;padding:3px 0}
+.check input{accent-color:var(--pink);margin:2px 0 0;flex:none;width:17px;height:17px}
+
+.plane-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.plane-box{position:relative;width:100%;aspect-ratio:1/.92}
+canvas{display:block;width:100%;height:100%}
+#plane{touch-action:none;cursor:crosshair;border-radius:3px}
+.key{display:flex;flex-wrap:wrap;gap:5px 15px;font-size:12px;color:var(--dim);margin-top:10px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:17px;height:3px;border-radius:2px;background:currentColor;flex:none}
+.sw.box{height:11px;border-radius:2px;opacity:.5}
+.sw.dot{height:0;border-top:2px dashed currentColor;background:none}
+
+/* readout */
+.big{font-weight:300;font-size:52px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--pink)}
+.big small{font-size:13px;color:var(--dim);letter-spacing:0;margin-left:7px}
+.verdict{font-size:13px;line-height:1.4;padding:9px 11px;border-radius:3px;background:var(--panel2)}
+.verdict.bad{background:rgba(255,92,138,.16);color:#ffd4e0}
+.verdict.ok{color:var(--dim)}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:13px}
+dt{color:var(--dim)} dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--dim);text-align:right;padding:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 0;border-top:1px solid var(--grid);text-align:right}
+td+td,th+th{padding-left:11px;white-space:nowrap}
+.bar{height:5px;background:var(--grid);border-radius:3px;overflow:hidden;min-width:34px}
+.bar i{display:block;height:100%;background:var(--pink)}
+.bar.sky i{background:var(--sky)}
+.gram{display:grid;gap:2px;margin:2px 0 0}
+.gram .r{display:grid;gap:2px}
+.gram .c{aspect-ratio:1.9/1;border-radius:2px;display:grid;place-items:center;font-size:11px;
+  font-variant-numeric:tabular-nums;background:var(--panel2)}
+.gram .lbl{font-size:10.5px;color:var(--dim);display:grid;align-items:center;letter-spacing:.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 9px;border-radius:999px;
+  background:var(--panel2);color:var(--sky)}
+.chip.warn{background:rgba(255,196,138,.15);color:var(--sand)}
+
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.chart-box{width:100%;aspect-ratio:16/10}
+.cap{font-size:12.5px;color:var(--dim);margin-top:8px}
+
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 30px}
+.notes section{display:grid;gap:9px;align-content:start}
+.notes p,.notes li{max-width:66ch;font-size:14.5px;color:var(--dim)}
+.notes b{color:var(--ink);font-weight:500}
+ul{margin:0;padding-left:17px;display:grid;gap:7px}
+.eq{font-size:17px;line-height:1.75;color:var(--ink);overflow-x:auto;padding:3px 0}
+.eq i{font-style:italic;color:var(--sky)}
+.refs{font-size:12.5px;color:var(--dim);display:grid;gap:5px}
+footer{font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
+
+@media(max-width:1080px){
+  .bench{grid-template-columns:240px minmax(0,1fr)}
+  .readout{grid-column:1/-1}
+  .readout .stack{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));display:grid}
+  .charts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-:root[data-theme="dark"] {
-  --bg: #11151b; --panel: #181e26; --ink: #e3e8ee; --muted: #97a2b2; --rule: #2b3440; --grid: #212934;
-  --reach: #5cb2d1; --cap: #a68ae6; --plan: #f08a4f; --u2: #ddb24e; --free: #8996a8;
-  --bad: #f0706f; --good: #5ec48c; --warn: #e3ad3d; --focus: #5cb2d1; color-scheme: dark;
+@media(max-width:700px){
+  .bench,.charts,.notes{grid-template-columns:minmax(0,1fr)}
+  .plane-wrap{order:-1}
+  .big{font-size:44px}
 }
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 48px;
-}
-.wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 18px; }
-header { display: grid; gap: 6px; }
-.eyebrow { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
-h1 em { font-style: italic; font-weight: 500; color: var(--reach); }
-.lede { margin: 0; max-width: 72ch; color: var(--muted); }
-h2 { font-family: var(--f-display); font-weight: 600; font-size: 19px; margin: 0; text-wrap: balance; }
-h3 { font-family: var(--f-mono); font-weight: 500; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
-
-.presets { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-.presets .set { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.presets .lbl { font-family: var(--f-mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-right: 2px; }
-button {
-  font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--rule);
-  border-radius: 999px; padding: 7px 12px; cursor: pointer;
-}
-button:hover { border-color: var(--muted); }
-button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-
-.bench { display: grid; grid-template-columns: 280px minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
-.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; min-width: 0; }
-.controls { display: grid; gap: 16px; }
-fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
-legend { padding: 0; margin-bottom: 4px; }
-.row { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: baseline; }
-.row label { font-size: 13px; }
-.row output { font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.row input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--reach); margin: 2px 0 0; }
-.row .note { grid-column: 1 / -1; font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
-.check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
-.check input { accent-color: var(--reach); margin: 0; }
-.hyps { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
-.sub { font-size: 12px; color: var(--muted); margin: 0; }
-
-.plane-wrap { display: grid; gap: 10px; }
-.plane-box { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 100%; }
-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-#plane { cursor: crosshair; border-radius: 4px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.sw { width: 18px; height: 10px; border-radius: 2px; display: inline-block; }
-.sw.line { height: 0; border-top: 2px solid; border-radius: 0; }
-.sw.dash { height: 0; border-top: 2px dashed; border-radius: 0; }
-.plane-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
-.hint { font-size: 12.5px; color: var(--muted); }
-
-.gauges { display: grid; gap: 16px; }
-.big { display: grid; gap: 4px; }
-.big .num { font-family: var(--f-display); font-size: 44px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
-.big .num small { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--f-body); padding: 5px 9px; border-radius: 999px; border: 1px solid currentColor; width: fit-content; }
-.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.chip.s0 { color: var(--good); } .chip.s1 { color: var(--reach); } .chip.s2 { color: var(--warn); } .chip.s3 { color: var(--bad); }
-dl.kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0; font-size: 13px; }
-dl.kv dt { color: var(--muted); }
-dl.kv dd { margin: 0; font-family: var(--f-mono); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
-.matrix { display: inline-grid; grid-template-columns: auto auto; gap: 0 14px; padding: 2px 8px; border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); border-radius: 3px; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right; }
-.wline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
-.modes { display: grid; gap: 8px; }
-.mode { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; font-size: 12.5px; }
-.mode .bar { grid-column: 1 / -1; height: 8px; background: var(--grid); border-radius: 2px; overflow: hidden; }
-.mode .bar i { display: block; height: 100%; background: var(--plan); }
-.mode b { font-weight: 500; }
-.mode span:last-of-type { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.status { font-size: 12.5px; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--rule); }
-.status.bad { border-color: var(--bad); color: var(--bad); }
-.status.ok { color: var(--muted); }
-
-.strips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.strip { display: grid; gap: 8px; }
-.strip p { margin: 0; font-size: 12.5px; color: var(--muted); }
-.chart-box { width: 100%; aspect-ratio: 16 / 10; max-width: 100%; }
-
-.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
-.notes section { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.notes p, .notes li { margin: 0; max-width: 68ch; }
-.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
-.eq { font-family: var(--f-display); font-size: 17px; line-height: 1.7; overflow-x: auto; padding: 4px 0; }
-.eq i { font-style: italic; }
-footer { font-size: 12.5px; color: var(--muted); }
-footer a, .notes a { color: var(--reach); }
-
-@media (max-width: 1120px) {
-  .bench { grid-template-columns: 280px minmax(0, 1fr); }
-  .gauges { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-}
-@media (max-width: 760px) {
-  .bench { grid-template-columns: minmax(0, 1fr); }
-  .strips, .notes { grid-template-columns: minmax(0, 1fr); }
-  .plane-wrap { order: -1; }
-}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Control biological age · two-state toy model</div>
-    <h1>Restoration <em>Gramian</em> Lab</h1>
-    <p class="lede">Biological age, redefined as how hard it is to steer a body back to function. Drag the start and the target, age the system, add or remove a drug channel, and watch the controllability Gramian, the minimum restoration effort and the dose-capped reachable set respond.</p>
+    <p class="eyebrow">Control biological age · a working model</p>
+    <h1>Restoration <b>Gramian</b> Lab</h1>
+    <p class="lede">Biological age read as a control problem: not how damaged you are, but how hard it is to steer you back to function, safely, before a deadline. Pick an intervention and watch what it does to the controllability Gramian, to the cheapest plan, and to what is reachable at all.</p>
   </header>
 
-  <nav class="presets" aria-label="Presets">
-    <div class="set" role="group" aria-label="Life stages">
-      <span class="lbl">Stage</span>
-      <button type="button" id="p-young" data-preset="young">Young</button>
-      <button type="button" id="p-middle" data-preset="middle">Middle-aged</button>
-      <button type="button" id="p-frail" data-preset="frail">Frail</button>
-      <button type="button" id="p-terminal" data-preset="terminal">Terminally damaged</button>
-    </div>
-    <div class="set" role="group" aria-label="Thought experiments">
-      <span class="lbl">Cases</span>
-      <button type="button" id="p-paradox" data-preset="paradox">Weaker repair, bigger Gramian</button>
-      <button type="button" id="p-onedrug" data-preset="onedrug">One drug, two axes</button>
-      <button type="button" id="p-redundant" data-preset="redundant">Redundant drugs</button>
-      <button type="button" id="p-runaway" data-preset="runaway">Runaway loop</button>
-    </div>
+  <nav class="rail" aria-label="Presets">
+    <span class="grp"><span class="tag">Interventions</span>
+      <button type="button" data-preset="cana">Canagliflozin</button>
+      <button type="button" data-preset="hiit">HIIT</button>
+      <button type="button" data-preset="sleep">One short night</button>
+      <button type="button" data-preset="cortex">Sleep-deprived cortex</button>
+    </span>
+    <span class="grp"><span class="tag">Textbook</span>
+      <button type="button" data-preset="paradox">Weaker repair, bigger W</button>
+      <button type="button" data-preset="onedrug">One drug, two axes</button>
+      <button type="button" data-preset="redundant">Redundant drugs</button>
+      <button type="button" data-preset="frail">Frail</button>
+    </span>
   </nav>
 
   <div class="bench">
-    <aside class="panel controls" id="controls" aria-label="Model parameters"></aside>
+    <aside class="panel stack" id="controls" aria-label="Model parameters"></aside>
 
     <section class="panel plane-wrap" aria-label="State plane">
-      <div class="plane-bar">
-        <h2>State plane</h2>
-        <div style="display:flex;gap:8px;align-items:center">
-          <span class="hint">Drag ■ start or ✚ target</span>
-          <button type="button" id="play" aria-pressed="true">Pause</button>
-        </div>
+      <div class="plane-head">
+        <h2 id="plane-title">State plane</h2>
+        <span class="hint" id="plane-sub"></span>
       </div>
-      <div class="plane-box"><canvas id="plane" aria-label="Phase plane showing the state, reachable sets and the restoration plan" role="img"></canvas></div>
-      <div class="legend" aria-hidden="true">
-        <span><i class="sw dash" style="border-color:var(--free)"></i>untreated path</span>
-        <span><i class="sw" style="background:color-mix(in srgb, var(--reach) 30%, transparent);border:1px solid var(--reach)"></i>reachable with effort ≤ budget (W ellipse)</span>
-        <span><i class="sw" style="border:1.5px dashed var(--cap)"></i>reachable with doses capped</span>
-        <span><i class="sw line" style="border-color:var(--plan)"></i>cheapest plan</span>
-        <span><i class="sw dash" style="border-color:var(--plan)"></i>uncapped plan</span>
+      <div class="plane-box"><canvas id="plane" role="img" aria-label="Phase plane with the untreated path, the reachable set and the cheapest plan"></canvas></div>
+      <div class="key" aria-hidden="true">
+        <span style="color:var(--dim)"><i class="sw dot"></i>untreated</span>
+        <span style="color:var(--sky)"><i class="sw box"></i>reachable, effort ≤ budget</span>
+        <span style="color:var(--sand)"><i class="sw dot"></i>reachable within dose caps</span>
+        <span style="color:var(--pink)"><i class="sw"></i>cheapest plan</span>
+        <span style="color:var(--pink)"><i class="sw dot"></i>after the deadline, untouched</span>
       </div>
     </section>
 
-    <aside class="panel gauges" id="gauges" aria-live="polite">
-      <div class="big">
-        <h3 id="v-label">Restoration cost V</h3>
-        <div class="num" id="v-num">–</div>
-        <span class="chip s0" id="stage">–</span>
+    <aside class="readout" aria-live="polite">
+      <div class="panel stack">
+        <div>
+          <h3 id="v-label">Restoration cost</h3>
+          <div class="big" id="v-num">–</div>
+          <div class="verdict" id="verdict" style="margin-top:10px">–</div>
+        </div>
+        <div>
+          <h3>Where the cost sits</h3>
+          <table id="modes"><tbody></tbody></table>
+        </div>
+        <div>
+          <h3>Channels</h3>
+          <table id="chans"><tbody></tbody></table>
+          <p class="cap" style="font-size:11.5px">Peak of the plan you would actually give, against the tightest ceiling it meets inside the horizon. Where no plan exists, what the uncapped solution wanted.</p>
+        </div>
+        <dl id="kv"></dl>
       </div>
-      <dl class="kv">
-        <dt>Min. effort, no cap (E*)</dt><dd id="o-E">–</dd>
-        <dt>Peak dose of that plan</dt><dd id="o-peak">–</dd>
-        <dt>Gap closed by own repair</dt><dd id="o-share">–</dd>
-        <dt>Eigenvalues of A</dt><dd id="o-eigA">–</dd>
-        <dt>rank [B AB]</dt><dd id="o-kalman">–</dd>
-      </dl>
-      <div style="display:grid;gap:8px">
-        <h3>Gramian W(T)</h3>
-        <div class="wline"><span class="matrix" id="o-W"></span><span id="o-wvals"></span></div>
-      </div>
-      <div class="modes">
-        <h3>Where E* comes from</h3>
-        <div class="mode"><b>Easy direction q₁</b><span id="m1v">–</span><div class="bar"><i id="m1b"></i></div></div>
-        <div class="mode"><b>Hard direction q₂</b><span id="m2v">–</span><div class="bar"><i id="m2b"></i></div></div>
-        <p class="sub">E* = Σ (qᵢ·d)² / wᵢ. A small wᵢ only hurts when the correction d points along qᵢ.</p>
-      </div>
-      <div class="status ok" id="safety">–</div>
     </aside>
   </div>
 
-  <div class="strips">
-    <section class="panel strip">
-      <h3>Doses over time u(t)</h3>
-      <div class="chart-box"><canvas id="c-u" role="img" aria-label="Control signals over time"></canvas></div>
-      <p>Solid: cheapest plan within the cap. Dashed: the uncapped minimum-energy plan. When the cap binds the plan saturates and starts earlier.</p>
+  <div class="charts">
+    <section class="panel">
+      <h3>Gramian W(T)</h3>
+      <div class="gram" id="gram" style="margin-top:10px"></div>
+      <p class="cap" id="gram-cap"></p>
     </section>
-    <section class="panel strip">
-      <h3>Ageing the same system</h3>
-      <div class="chart-box"><canvas id="c-age" role="img" aria-label="Cost and smallest Gramian eigenvalue versus age"></canvas></div>
-      <p>x-axis: age a. V, E* and the Gramian eigenvalues as age runs 0 → 1 under the hypotheses ticked on the left. Shaded: no admissible plan.</p>
+    <section class="panel">
+      <h3>Doses over time</h3>
+      <div class="chart-box"><canvas id="c-u" role="img" aria-label="Control signals against time"></canvas></div>
+      <p class="cap">Solid: the cheapest plan inside the caps. Dotted: the same plan with the caps lifted. Shaded bands are the dose ceiling, which can move during the horizon.</p>
     </section>
-    <section class="panel strip">
-      <h3>Changing the horizon T</h3>
-      <div class="chart-box"><canvas id="c-T" role="img" aria-label="Cost and Gramian eigenvalues versus horizon"></canvas></div>
-      <p>x-axis: horizon T. More time always enlarges W. With a dose cap there is a shortest horizon that works at all. In the runaway loop the current T sits right at that edge.</p>
+    <section class="panel">
+      <h3 id="sweep-title">Sweep</h3>
+      <div class="chart-box"><canvas id="c-k" role="img" aria-label="Cost against the preset's own parameter"></canvas></div>
+      <p class="cap" id="sweep-cap"></p>
+    </section>
+  </div>
+
+  <div class="charts" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <section class="panel">
+      <h3>Reach versus measurement</h3>
+      <table id="axes"><thead><tr><th>Gramian direction</th><th>can push</th><th>can see</th><th></th></tr></thead><tbody></tbody></table>
+      <p class="cap">Each row is an eigenvector of W, named by the coordinates it leans on. “Can push” is its Gramian eigenvalue; “can see” is the same direction scored against the observability Gramian of the assays that are switched on. The two disagree more often than people expect.</p>
+    </section>
+    <section class="panel">
+      <h3>Changing the deadline</h3>
+      <div class="chart-box" style="aspect-ratio:16/7"><canvas id="c-T" role="img" aria-label="Cost against horizon"></canvas></div>
+      <p class="cap">A longer horizon always enlarges W, so the uncapped effort falls. With dose caps there is a shortest deadline that works at all, and the wall on the left is where no admissible plan exists.</p>
     </section>
   </div>
 
   <div class="panel notes">
     <section>
-      <h2>The three equations</h2>
-      <div class="eq">ẋ = <i>A</i>(<i>a</i>) <i>x</i> + <i>B</i>(<i>a</i>) <i>u</i></div>
-      <div class="eq"><i>W</i>(<i>T</i>) = ∫<sub>0</sub><sup><i>T</i></sup> e<sup><i>Aτ</i></sup> <i>B B</i><sup>⊤</sup> e<sup><i>A</i><sup>⊤</sup><i>τ</i></sup> d<i>τ</i></div>
-      <div class="eq"><i>E</i>* = <i>d</i><sup>⊤</sup><i>W</i><sup>−1</sup><i>d</i>,&nbsp; <i>d</i> = <i>x<sub>T</sub></i> − e<sup><i>AT</i></sup><i>x</i><sub>0</sub></div>
-      <p><i>x</i> is the deviation from a healthy reference (the origin). <i>A</i> is what the body does on its own: the diagonal is repair (−k₁, −k₂), the off-diagonal is one problem feeding another. Each column of <i>B</i> is one drug's push in state space. <i>d</i> is the correction treatment has to supply on top of what repair already does, which is why the ellipse is centred on the untreated endpoint and not on the start.</p>
+      <h2>The three objects</h2>
+      <div class="eq">ẋ = <i>A</i>(<i>t</i>) <i>x</i> + <i>B</i>(<i>t</i>) <i>u</i></div>
+      <div class="eq"><i>W</i>(<i>T</i>) = ∫<sub>0</sub><sup><i>T</i></sup> Φ(<i>T,s</i>) <i>B</i>(<i>s</i>) <i>R</i><sup>−1</sup><i>B</i>(<i>s</i>)<sup>⊤</sup> Φ(<i>T,s</i>)<sup>⊤</sup> d<i>s</i></div>
+      <div class="eq"><i>E</i>* = <i>d</i><sup>⊤</sup><i>W</i><sup>+</sup><i>d</i> = Σ (<i>q<sub>i</sub></i>·<i>d</i>)² / <i>w<sub>i</sub></i></div>
+      <p><i>x</i> is the deviation from a healthy reference. <i>A</i> is what the body does by itself; each column of <i>B</i> is one intervention's push; <i>R</i> weights how burdensome each one is. The correction <i>d</i> is what treatment must supply <b>on top of</b> endogenous recovery, which is why the reachable set hangs off the untreated endpoint rather than off the start.</p>
+      <p>Two things here go past the textbook version. <i>A</i> and <i>B</i> may vary along the horizon, so Φ is a state-transition operator rather than a matrix exponential — that is what lets a post-exercise recovery window exist. And the task is a chosen set of outputs, not the whole state: you do not have to un-eat the meal, only to bring glucose home.</p>
     </section>
     <section>
-      <h2>Things to try</h2>
+      <h2>What each preset is for</h2>
       <ul>
-        <li><b>Weaker repair, bigger Gramian.</b> Slide age up. The smallest eigenvalue of W rises and restoration still gets harder. Weak repair lets a drug push further, and it also leaves more damage for the drug to remove. W only measures movement relative to the untreated endpoint.</li>
-        <li><b>One drug, two axes.</b> One channel acts on x₁ only, but x₁ feeds x₂, so [B AB] has rank 2 and both are steerable. Then switch on drug 2 and watch W_new = W_old + W₂ fatten the ellipse.</li>
-        <li><b>Redundant drugs.</b> Two drugs, nearly parallel pushes. Two names, about one direction. The ellipse is a needle and the cost lives in the hard mode.</li>
-        <li><b>Terminally damaged.</b> Same body as Young, aged. The violet set no longer contains the target, so V = ∞. Raise the cap or lengthen T and it comes back, so “terminal” here is relative to the toolkit.</li>
+        <li><b>Canagliflozin.</b> A drug that adds a route rather than strengthening one. It opens a renal drain, holds glucose in the gut a while longer, improves hepatic but not muscle insulin sensitivity, and blunts the usual fall in endogenous glucose output. So it changes <i>B</i>, <i>A</i> and the untreated path at once, and W grows in a direction the insulin channel was weak in.</li>
+        <li><b>HIIT.</b> The cost curve is U-shaped, for two unrelated reasons. Straight after a session the Gramian is at its best but the dose cap on another hard effort is near zero while the autonomic system comes back, about an hour. Four days later the cap is wide open and the metabolic effect has gone. The minimum-energy number <i>E</i>* misses the left arm entirely: caps live outside the Gramian.</li>
+        <li><b>One short night.</b> Hepatic and peripheral insulin resistance together. W shrinks a little; the untreated endpoint moves a lot. Past about two-thirds of the slider no plan inside the dose cap reaches target at all, and the cost is +∞ for a reason you can point at.</li>
+        <li><b>Sleep-deprived cortex.</b> The sharp one. The anatomy does not change, so <i>A</i>, <i>B</i> and W are identical down to the digit — and the control energy still triples, because the transition being asked for has rotated into the direction stimulation is worst at. A bigger Gramian is not the same as an easier job.</li>
       </ul>
     </section>
     <section>
-      <h2>What V means here</h2>
-      <p>With the cap off, V = E*, the plain minimum of ∫|u|² dt. With the cap on, V is the minimum of ∫|u|² dt over plans with every |u<sub>k</sub>(t)| ≤ U that land exactly on the target. That one is solved exactly for this linear model (dual Newton on u<sub>k</sub> = clip(λ·e<sup>A(T−t)</sup>b<sub>k</sub>, ±U)), and it is +∞ when the target sits outside the capped reachable set, which is checked with its support function. The stage chip uses arbitrary bands (0.25 and 1.5) that only make sense inside this toy.</p>
+      <h2>How the numbers are got</h2>
+      <p>With caps off, the cost is the plain minimum of ∫Σ<i>R<sub>k</sub>u<sub>k</sub></i>² d<i>t</i>, from the pseudo-inverse. With caps on it is the minimum over plans that respect |<i>u<sub>k</sub></i>(<i>t</i>)| ≤ <i>U<sub>k</sub></i>(<i>t</i>) and still land on target, solved exactly for this linear model by damped Newton on the dual, where <i>u<sub>k</sub></i> = clip(λ·Φ<i>b<sub>k</sub></i>/<i>R<sub>k</sub></i>). When the target leaves the capped reachable set the dual runs off, and the direction it runs off along is printed as the certificate: along that direction the set simply does not reach far enough.</p>
+      <p>The safe corridor is <b>checked, not planned around</b>. A plan that dips through it is marked unacceptable rather than repaired, which is the honest version of the distinction between a viability kernel and a reachable set. The dotted continuation past the deadline is the same plan left alone: landing on target at <i>T</i> says nothing about where the body drifts at <i>T</i>+1.</p>
     </section>
     <section>
-      <h2>What this toy leaves out</h2>
+      <h2>What it is not</h2>
       <ul>
-        <li>The axes are illustrative labels on a 2-D linearisation. Real A(a) and B(a) are unknown, nonlinear and drift along the treatment path.</li>
-        <li>“Energy” is quadratic control effort. Not ATP, not money, not toxicity.</li>
-        <li>The safe-region box is only checked. The plan is not re-optimised to avoid it, so a red segment means “this plan is unacceptable”, not “nothing works”.</li>
-        <li>Gramian eigenvalues depend on the units of x. Rescale an axis and the spectrum changes.</li>
-        <li>Whether ageing really shrinks the smallest eigenvalues is a biological hypothesis. The paradox case shows the maths does not force it.</li>
+        <li>The coefficients are plausible, not fitted. Real <i>A</i>(<i>a</i>) and <i>B</i>(<i>a</i>) are unknown, non-linear, and drift along the very trajectory you are planning.</li>
+        <li>“Energy” is quadratic control effort. Not ATP, not money, not toxicity, though <i>R</i> is where those would enter.</li>
+        <li>Gramian eigenvalues depend on the units of the state. Rescale a coordinate and the spectrum moves; only comparisons under one normalisation mean anything.</li>
+        <li>Whether ageing really shrinks the smallest eigenvalues is a hypothesis. The two-coordinate presets show the arithmetic does not force it: weaker repair can enlarge W and still leave you worse off.</li>
+        <li>Four coordinates cannot show what makes real restoration hard, which is a few hundred coordinates with most of the interesting directions nearly unmeasurable.</li>
       </ul>
     </section>
   </div>
 
-  <footer>Built to explain the “control biological age” passage from <a href="https://www.aging-us.com/article/206422/text" target="_blank" rel="noopener">Aging (Albany NY), article 206422</a>, sections on the controllability Gramian, minimum restoration energy, and viability-constrained reachability. All numbers are unitless and illustrative.</footer>
+  <div class="panel">
+    <h3>Where the numbers come from</h3>
+    <div class="refs" style="margin-top:10px">
+      <span>Polidori et al. 2013, <i>Diabetes Care</i> — single 300 mg dose before a meal: 35% lower 2-hour glucose excursion, 43% lower insulin, 18 g urinary glucose over 6 h, appearance of oral glucose delayed. <a href="https://doi.org/10.2337/dc12-2391" target="_blank" rel="noopener">10.2337/dc12-2391</a></span>
+      <span>Cusi et al. 2019, <i>Diabetes Obes Metab</i> — 24 weeks, 56 patients: hepatic insulin sensitivity, beta-cell glucose sensitivity and insulin clearance improved; muscle and adipose insulin sensitivity did not. <a href="https://doi.org/10.1111/dom.13584" target="_blank" rel="noopener">10.1111/dom.13584</a></span>
+      <span>Ryan et al. 2020, <i>J Clin Endocrinol Metab</i> — 31 adults with obesity, 12 weeks at constant body mass: peripheral insulin sensitivity ~20% higher the day after the last session, back to pre-training after four days without exercise. <a href="https://doi.org/10.1210/clinem/dgaa345" target="_blank" rel="noopener">10.1210/clinem/dgaa345</a></span>
+      <span>Burma et al. 2020, <i>Appl Physiol Nutr Metab</i> — cardiac baroreflex gain falls after high-intensity intervals and is back at baseline by about 60 minutes. <a href="https://doi.org/10.1139/apnm-2019-0810" target="_blank" rel="noopener">10.1139/apnm-2019-0810</a> · Oliveira et al. 2018 <a href="https://doi.org/10.1113/EP086999" target="_blank" rel="noopener">10.1113/EP086999</a> · Marôco et al. 2024 <a href="https://doi.org/10.1007/s00421-023-05357-3" target="_blank" rel="noopener">10.1007/s00421-023-05357-3</a></span>
+      <span>Donga et al. 2010, <i>J Clin Endocrinol Metab</i> — one night of 4 hours' sleep, clamped: endogenous glucose production up, glucose disposal down about 25%. <a href="https://doi.org/10.1210/jc.2009-2430" target="_blank" rel="noopener">10.1210/jc.2009-2430</a></span>
+      <span>Zhang et al. 2025, <i>Biological Psychiatry</i> — one night of sleep deprivation, 41 participants: control energy for brain-state transitions rose on an unchanged structural network, tracking striatal D<sub>2</sub> receptor distribution. <a href="https://doi.org/10.1016/j.biopsych.2024.08.001" target="_blank" rel="noopener">10.1016/j.biopsych.2024.08.001</a></span>
+      <span>Article metadata retrieved from PubMed. The control-biological-age framing follows <i>Aging</i> (Albany NY) article 206422. Effect sizes above are read into a toy model, not reproduced by it.</span>
+    </div>
+  </div>
+
+  <footer>Every number on this page is produced in your browser from the matrices on the left. All quantities are unitless and illustrative; nothing here is clinical advice.</footer>
 </div>
 
 <script>
 // ---- ENGINE START ----
-// 2-state linear model  x' = A x + B u, all 2x2 matrices row-major [a, b, c, d].
-const H = 0.01, TMAX = 6;
-const I2 = [1, 0, 0, 1];
-function mm(a, b) { return [a[0]*b[0] + a[1]*b[2], a[0]*b[1] + a[1]*b[3], a[2]*b[0] + a[3]*b[2], a[2]*b[1] + a[3]*b[3]]; }
-function mv(a, v) { return [a[0]*v[0] + a[1]*v[1], a[2]*v[0] + a[3]*v[1]]; }
-function expm(A, t) {
-  let term = I2, S = I2;
-  const At = A.map(x => x * t);
-  for (let k = 1; k < 20; k++) { term = mm(term, At).map(x => x / k); S = S.map((s, i) => s + term[i]); }
+// Linear control engine for n-state models, allowing A(t), B(t) and dose caps U(t) to vary
+// along the horizon. Matrices are flat row-major Float64Array carrying n alongside.
+const STEPS = 200;
+
+const eye = n => { const M = new Float64Array(n * n); for (let i = 0; i < n; i++) M[i * n + i] = 1; return M; };
+const mul = (A, B, n) => {
+  const C = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) { const a = A[i * n + k]; if (a) for (let j = 0; j < n; j++) C[i * n + j] += a * B[k * n + j]; }
+  return C;
+};
+const mulv = (A, v, n) => { const r = new Float64Array(n); for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < n; j++) s += A[i * n + j] * v[j]; r[i] = s; } return r; };
+const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+const norm = a => Math.sqrt(dot(a, a));
+const colNorm1 = (A, n) => { let m = 0; for (let j = 0; j < n; j++) { let s = 0; for (let i = 0; i < n; i++) s += Math.abs(A[i * n + j]); if (s > m) m = s; } return m; };
+
+function expm(A, n, t) { // scaling and squaring with a Taylor core
+  const At = new Float64Array(n * n);
+  for (let i = 0; i < n * n; i++) At[i] = A[i] * t;
+  const s = Math.max(0, Math.ceil(Math.log2(Math.max(colNorm1(At, n), 1e-12) / 0.5)));
+  const sc = Math.pow(2, -s);
+  for (let i = 0; i < n * n; i++) At[i] *= sc;
+  let term = eye(n), S = eye(n);
+  for (let k = 1; k <= 14; k++) { term = mul(term, At, n); for (let i = 0; i < n * n; i++) term[i] /= k; for (let i = 0; i < n * n; i++) S[i] += term[i]; }
+  for (let i = 0; i < s; i++) S = mul(S, S, n);
   return S;
 }
-function eigSym(a, b, c) { // [[a,b],[b,c]]
-  const m = (a + c) / 2, r = Math.hypot((a - c) / 2, b);
-  const w1 = m + r, w2 = m - r;
-  let q = a >= c ? [w1 - c, b] : [b, w1 - a];
-  let n = Math.hypot(q[0], q[1]);
-  if (!(n > 0)) { q = a >= c ? [1, 0] : [0, 1]; n = 1; }
-  q = [q[0] / n, q[1] / n];
-  return { w: [w1, w2], q: [q, [-q[1], q[0]]] };
-}
-function eigGen(A) {
-  const tr = A[0] + A[3], det = A[0]*A[3] - A[1]*A[2], disc = tr*tr/4 - det;
-  if (disc >= 0) { const s = Math.sqrt(disc); return { re: [tr/2 + s, tr/2 - s], im: [0, 0] }; }
-  const s = Math.sqrt(-disc); return { re: [tr/2, tr/2], im: [s, -s] };
-}
 
-// Apply the chosen ageing hypotheses at age a in [0,1] to the young (base) parameters.
-function effective(p, a) {
-  const h = p.hyp;
-  const k = [p.k1, p.k2].map(k0 => h.repair ? k0 - 0.85 * a * Math.abs(k0) : k0);
-  const gs = h.suscept ? 1 - 0.7 * a : 1;
-  const U = p.capOn ? p.U * (h.cap ? 1 - 0.6 * a : 1) : Infinity;
-  const grow = h.damage ? 1 + 1.2 * a : 1;
-  const x0 = [p.x0[0] * grow, p.x0[1] * grow];
-  const A = [-k[0], p.c12, p.c21, -k[1]];
-  const B = p.ch.filter(c => c.on).map(c => {
-    const th = c.theta * Math.PI / 180;
-    return [c.g * gs * Math.cos(th), c.g * gs * Math.sin(th)];
-  });
-  return { A, B, U, x0, xT: p.xT, k, gs, grow };
-}
-
-// Precompute Phi(tau_j) and the impulse responses g_k(tau_j) = Phi(tau_j) b_k on the grid tau_j = j H.
-function grid(eff, T) {
-  const N = Math.max(1, Math.round(T / H));
-  const Ph = expm(eff.A, H);
-  const Phi = new Array(N + 1); Phi[0] = I2;
-  for (let j = 0; j < N; j++) Phi[j + 1] = mm(Ph, Phi[j]);
-  const g = eff.B.map(b => Phi.map(P => mv(P, b)));
-  return { N, Ph, Phi, g };
-}
-const wt = (j, N) => (j === 0 || j === N) ? H / 2 : H;
-
-// Controllability Gramian W(tau_N) by trapezoid; optionally the running W at every grid point.
-function gramian(G, N, running) {
-  const F = j => { let a = 0, b = 0, c = 0; for (const gk of G.g) { const v = gk[j]; a += v[0]*v[0]; b += v[0]*v[1]; c += v[1]*v[1]; } return [a, b, c]; };
-  let W = [0, 0, 0], prev = F(0); const out = [W];
-  for (let j = 1; j <= N; j++) {
-    const f = F(j);
-    W = [0, 1, 2].map(i => W[i] + H / 2 * (prev[i] + f[i]));
-    if (running) out.push(W);
-    prev = f;
-  }
-  return running ? out : W;
-}
-
-// Minimum quadratic effort d' W^+ d, Infinity when d leaves range(W).
-function minEnergy(Wabc, d) {
-  const e = eigSym(Wabc[0], Wabc[1], Wabc[2]);
-  const scale = Math.max(e.w[0], 1e-300);
-  const proj = e.q.map(q => q[0]*d[0] + q[1]*d[1]);
-  const modes = [0, 1].map(i => {
-    const w = e.w[i];
-    if (w <= 1e-10 * scale) return Math.abs(proj[i]) < 1e-7 * (1 + Math.hypot(d[0], d[1])) ? 0 : Infinity;
-    return proj[i] * proj[i] / w;
-  });
-  const lam = [0, 0];
-  for (let i = 0; i < 2; i++) if (e.w[i] > 1e-10 * scale) {
-    const s = proj[i] / e.w[i]; lam[0] += s * e.q[i][0]; lam[1] += s * e.q[i][1];
-  }
-  return { E: modes[0] + modes[1], modes, eig: e, proj, lam, singular: e.w[1] <= 1e-10 * scale };
-}
-
-// Support function of the dose-capped reachable displacement set  { int Phi B u : |u_k| <= U }.
-function support(G, N, U, eta) {
-  let h = 0;
-  for (const gk of G.g) for (let j = 0; j <= N; j++) { const v = gk[j]; h += wt(j, N) * Math.abs(eta[0]*v[0] + eta[1]*v[1]); }
-  return U * h;
-}
-function capFeasible(G, N, U, d, nDir) {
-  let worst = Infinity;
-  for (let i = 0; i < nDir; i++) {
-    const th = 2 * Math.PI * i / nDir, eta = [Math.cos(th), Math.sin(th)];
-    const m = support(G, N, U, eta) - (eta[0]*d[0] + eta[1]*d[1]);
-    if (m < worst) worst = m;
-  }
-  return worst; // > 0 feasible (to sampling accuracy)
-}
-function capBoundary(G, N, U, nDir) {
-  const pts = [];
-  for (let i = 0; i < nDir; i++) {
-    const th = 2 * Math.PI * i / nDir, eta = [Math.cos(th), Math.sin(th)];
-    let x = 0, y = 0;
-    for (const gk of G.g) for (let j = 0; j <= N; j++) {
-      const v = gk[j], s = eta[0]*v[0] + eta[1]*v[1], w = wt(j, N) * U * Math.sign(s);
-      x += w * v[0]; y += w * v[1];
+// Eigenvectors/values of a symmetric matrix, sorted descending.
+function jacobi(Sin, n) {
+  const S = Float64Array.from(Sin), V = eye(n);
+  for (let sweep = 0; sweep < 80; sweep++) {
+    let off = 0;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += S[p * n + q] * S[p * n + q];
+    if (off < 1e-26) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      const a = S[p * n + q];
+      if (Math.abs(a) < 1e-20) continue;
+      const th = (S[q * n + q] - S[p * n + p]) / (2 * a);
+      const t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+      const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const kp = S[k * n + p], kq = S[k * n + q]; S[k * n + p] = c * kp - s * kq; S[k * n + q] = s * kp + c * kq; }
+      for (let k = 0; k < n; k++) { const pk = S[p * n + k], qk = S[q * n + k]; S[p * n + k] = c * pk - s * qk; S[q * n + k] = s * pk + c * qk; }
+      for (let k = 0; k < n; k++) { const kp = V[k * n + p], kq = V[k * n + q]; V[k * n + p] = c * kp - s * kq; V[k * n + q] = s * kp + c * kq; }
     }
-    pts.push([x, y]);
   }
-  return pts;
+  const idx = [...Array(n).keys()].sort((i, j) => S[j * n + j] - S[i * n + i]);
+  return { w: idx.map(i => S[i * n + i]), Q: idx.map(i => Array.from({ length: n }, (_, k) => V[k * n + i])) };
 }
 
-// Minimum-energy control with |u_k| <= U. Dual Newton: u_k(t) = clip(lambda' Phi(T-t) b_k, +-U).
-function solveCapped(G, N, U, d, lam0) {
+// Characteristic polynomial (Faddeev-LeVerrier) then Durand-Kerner, for display of A's spectrum.
+function eigGen(A, n) {
+  const c = [1]; let M = new Float64Array(n * n);
+  for (let k = 1; k <= n; k++) {
+    M = k === 1 ? Float64Array.from(A) : mul(A, M, n);
+    let tr = 0; for (let i = 0; i < n; i++) tr += M[i * n + i];
+    const ck = -tr / k; c.push(ck);
+    for (let i = 0; i < n; i++) M[i * n + i] += ck;
+  }
+  const ev = (re, im) => { // Horner on the monic polynomial
+    let pr = 0, pi = 0;
+    for (const a of c) { const nr = pr * re - pi * im + a; pi = pr * im + pi * re; pr = nr; }
+    return [pr, pi];
+  };
+  let r = Array.from({ length: n }, (_, i) => [Math.cos(0.7 + i * 2.1) * (1 + 0.4 * i), Math.sin(0.7 + i * 2.1) * (1 + 0.4 * i)]);
+  for (let it = 0; it < 200; it++) {
+    let moved = 0;
+    for (let i = 0; i < n; i++) {
+      let [dr, di] = [1, 0];
+      for (let j = 0; j < n; j++) {
+        if (i === j) continue;
+        const ar = r[i][0] - r[j][0], ai = r[i][1] - r[j][1];
+        const nr = dr * ar - di * ai, ni = dr * ai + di * ar;
+        dr = nr; di = ni;
+      }
+      const [pr, pi] = ev(r[i][0], r[i][1]), den = dr * dr + di * di;
+      if (den < 1e-300) continue;
+      const qr = (pr * dr + pi * di) / den, qi = (pi * dr - pr * di) / den;
+      r[i] = [r[i][0] - qr, r[i][1] - qi];
+      moved = Math.max(moved, Math.hypot(qr, qi));
+    }
+    if (moved < 1e-12) break;
+  }
+  return r.map(([re, im]) => ({ re, im: Math.abs(im) < 1e-7 ? 0 : im })).sort((a, b) => b.re - a.re);
+}
+
+// Build the horizon grid: state-transition operators Psi[j] = Phi(T, s_j), plus per-channel
+// reachability vectors f_k(s_j) = Phi(T, s_j) b_k(s_j), the caps, and the free trajectory.
+function buildGrid(M, T) {
+  const n = M.n, N = STEPS, h = T / N;
+  const Psi = new Array(N + 1), Bs = new Array(N + 1), Us = new Array(N + 1);
+  const Ad = M.lti ? expm(M.A(0), n, h) : null;
+  Psi[N] = eye(n);
+  for (let j = N - 1; j >= 0; j--) Psi[j] = mul(Psi[j + 1], Ad || expm(M.A((j + 0.5) * h), n, h), n);
+  for (let j = 0; j <= N; j++) { Bs[j] = M.B(j * h); Us[j] = M.U(j * h); }
+  const m = Bs[0].length, F = M.F, p = F.length;
+  // f[k][j] is the task-space displacement a unit of channel k at time s_j leaves at T.
+  const f = Array.from({ length: m }, () => new Array(N + 1));   // task space
+  const fs = Array.from({ length: m }, () => new Array(N + 1));  // full state, for the picture
+  for (let k = 0; k < m; k++) for (let j = 0; j <= N; j++) {
+    const v = mulv(Psi[j], Bs[j][k], n), r = new Float64Array(p);
+    for (let i = 0; i < p; i++) r[i] = dot(F[i], v);
+    f[k][j] = r; fs[k][j] = v;
+  }
+  // forward free motion, for drawing the untreated path
+  const free = [Float64Array.from(M.x0)];
+  for (let j = 0; j < N; j++) {
+    const step = Ad || expm(M.A((j + 0.5) * h), n, h);
+    free.push(mulv(step, free[j], n));
+  }
+  return { n, p, N, h, m, Psi, Bs, Us, f, fs, free, R: M.R, F };
+}
+const wt = (j, N) => (j === 0 || j === N) ? 0.5 : 1; // trapezoid, times h
+
+function gramian(G, full) {
+  const n = full ? G.n : G.p, f = full ? G.fs : G.f, { N, h, m, R } = G, W = new Float64Array(n * n);
+  for (let k = 0; k < m; k++) {
+    const sc = h / R[k];
+    for (let j = 0; j <= N; j++) {
+      const v = f[k][j], w = wt(j, N) * sc;
+      for (let i = 0; i < n; i++) { const vi = w * v[i]; for (let l = i; l < n; l++) W[i * n + l] += vi * v[l]; }
+    }
+  }
+  for (let i = 0; i < n; i++) for (let l = 0; l < i; l++) W[i * n + l] = W[l * n + i];
+  return W;
+}
+
+// Observability Gramian over the same horizon, for the measurement set C.
+function obsGramian(M, T) {
+  const n = M.n, N = STEPS, h = T / N;
+  const Ad = M.lti ? expm(M.A(0), n, h) : null;
+  const O = new Float64Array(n * n);
+  let Ph = eye(n);
+  for (let j = 0; j <= N; j++) {
+    const w = wt(j, N) * h;
+    for (const c of M.C) {
+      const r = new Float64Array(n);
+      for (let i = 0; i < n; i++) { let s = 0; for (let l = 0; l < n; l++) s += c[l] * Ph[l * n + i]; r[i] = s; }
+      for (let i = 0; i < n; i++) { const ri = w * r[i]; for (let l = i; l < n; l++) O[i * n + l] += ri * r[l]; }
+    }
+    if (j < N) Ph = mul(Ad || expm(M.A((j + 0.5) * h), n, h), Ph, n);
+  }
+  for (let i = 0; i < n; i++) for (let l = 0; l < i; l++) O[i * n + l] = O[l * n + i];
+  return O;
+}
+
+// Minimum effort d' W^+ d, split over the Gramian's own directions.
+function minEnergy(W, d, n) {
+  const e = jacobi(W, n), scale = Math.max(e.w[0], 1e-300), tol = 1e-9 * scale;
+  const proj = e.Q.map(q => dot(q, d));
+  const dn = 1 + norm(d);
+  const modes = e.w.map((w, i) => w > tol ? proj[i] * proj[i] / w : (Math.abs(proj[i]) < 1e-7 * dn ? 0 : Infinity));
+  const lam = new Float64Array(n);
+  e.w.forEach((w, i) => { if (w > tol) { const s = proj[i] / w; for (let k = 0; k < n; k++) lam[k] += s * e.Q[i][k]; } });
+  return { E: modes.reduce((a, b) => a + b, 0), modes, eig: e, proj, lam, rank: e.w.filter(w => w > tol).length };
+}
+
+// Support of the dose-capped reachable displacement set in direction eta, with its maximiser.
+function support(G, eta, full) {
+  const n = full ? G.n : G.p, f = full ? G.fs : G.f, { N, h, m, Us } = G;
+  let hv = 0; const x = new Float64Array(n);
+  for (let k = 0; k < m; k++) for (let j = 0; j <= N; j++) {
+    const v = f[k][j], s = dot(v, eta), w = wt(j, N) * h * Us[j][k];
+    hv += w * Math.abs(s);
+    const sg = s >= 0 ? w : -w;
+    for (let i = 0; i < n; i++) x[i] += sg * v[i];
+  }
+  return { h: hv, x };
+}
+
+// Minimum effort subject to |u_k(t)| <= U_k(t): concave dual, maximised by damped Newton.
+// u_k(t) = clip(lambda . f_k(t) / R_k, +-U_k(t)).
+function solveCapped(G, d, lam0) {
+  const { p: n, N, h, m, f, Us, R } = G;
   const evalAt = lam => {
-    let D = lam[0]*d[0] + lam[1]*d[1]; const Gv = [0, 0]; const Hm = [0, 0, 0];
-    for (const gk of G.g) for (let j = 0; j <= N; j++) {
-      const v = gk[j], w = wt(j, N), s = lam[0]*v[0] + lam[1]*v[1];
-      if (Math.abs(s) <= U) {
-        D -= w * s * s / 2; Gv[0] += w * s * v[0]; Gv[1] += w * s * v[1];
-        Hm[0] += w * v[0]*v[0]; Hm[1] += w * v[0]*v[1]; Hm[2] += w * v[1]*v[1];
+    let D = dot(lam, d);
+    const g = new Float64Array(n), Hs = new Float64Array(n * n);
+    for (let k = 0; k < m; k++) for (let j = 0; j <= N; j++) {
+      const v = f[k][j], w = wt(j, N) * h, U = Us[j][k], s = dot(v, lam), lim = R[k] * U;
+      if (Math.abs(s) <= lim) {
+        D -= w * s * s / (2 * R[k]);
+        const c = w * s / R[k];
+        for (let i = 0; i < n; i++) g[i] += c * v[i];
+        const q = w / R[k];
+        for (let i = 0; i < n; i++) { const vi = q * v[i]; for (let l = i; l < n; l++) Hs[i * n + l] += vi * v[l]; }
       } else {
-        const sg = Math.sign(s); D -= w * (U * Math.abs(s) - U * U / 2);
-        Gv[0] += w * U * sg * v[0]; Gv[1] += w * U * sg * v[1];
+        D -= w * (U * Math.abs(s) - R[k] * U * U / 2);
+        const c = w * U * (s >= 0 ? 1 : -1);
+        for (let i = 0; i < n; i++) g[i] += c * v[i];
       }
     }
-    return { D, Gv, Hm };
+    for (let i = 0; i < n; i++) for (let l = 0; l < i; l++) Hs[i * n + l] = Hs[l * n + i];
+    return { D, g, Hs };
   };
-  let lam = lam0.slice(), cur = evalAt(lam), ok = false;
-  const tol = 1e-7 * (1 + Math.hypot(d[0], d[1]));
-  for (let it = 0; it < 300; it++) {
-    const r = [d[0] - cur.Gv[0], d[1] - cur.Gv[1]];
-    if (Math.hypot(r[0], r[1]) < tol) { ok = true; break; }
-    const mu = 1e-9 * (cur.Hm[0] + cur.Hm[2]) + 1e-12;
-    const a = cur.Hm[0] + mu, b = cur.Hm[1], c = cur.Hm[2] + mu, det = a*c - b*b;
-    let st = [(c*r[0] - b*r[1]) / det, (a*r[1] - b*r[0]) / det];
-    if (!isFinite(st[0]) || !isFinite(st[1])) st = r;
-    let t = 1, next;
-    const slope = r[0]*st[0] + r[1]*st[1];
+  const solve = (Hs, r, mu) => { // (Hs + mu I) step = r, via the symmetric eigenbasis
+    const e = jacobi(Hs, n), out = new Float64Array(n);
+    e.w.forEach((w, i) => { const c = dot(e.Q[i], r) / (w + mu); for (let k = 0; k < n; k++) out[k] += c * e.Q[i][k]; });
+    return out;
+  };
+  let lam = Float64Array.from(lam0), cur = evalAt(lam);
+  const tol = 1e-8 * (1 + norm(d)), dn = Math.max(1e-12, norm(d));
+  for (let it = 0; it < 400; it++) {
+    const r = new Float64Array(n);
+    for (let i = 0; i < n; i++) r[i] = d[i] - cur.g[i];
+    if (norm(r) < tol) return { lam, ok: true };
+    let trace = 0; for (let i = 0; i < n; i++) trace += cur.Hs[i * n + i];
+    const mu = 1e-9 * trace + 1e-13;
+    let st = solve(cur.Hs, r, mu);
+    if (!isFinite(st[0]) || dot(st, r) <= 0) st = r;
+    let t = 1, next, slope = dot(r, st);
     while (true) {
-      const cand = [lam[0] + t*st[0], lam[1] + t*st[1]];
+      const cand = new Float64Array(n);
+      for (let i = 0; i < n; i++) cand[i] = lam[i] + t * st[i];
       next = evalAt(cand);
-      if (next.D >= cur.D + 1e-4 * t * slope || t < 1e-10) { lam = cand; break; }
+      if (next.D >= cur.D + 1e-4 * t * slope || t < 1e-11) { lam = cand; cur = next; break; }
       t /= 2;
     }
-    cur = next;
+    if (norm(lam) > 1e7 / dn) break; // the dual is unbounded: the target is out of reach
   }
-  return { lam, ok };
+  // Certify infeasibility with the direction the dual ran off along.
+  const nl = norm(lam);
+  if (nl > 0) {
+    const eta = Float64Array.from(lam, v => v / nl);
+    const sp = support(G, eta);
+    if (sp.h < dot(eta, d) - 1e-7 * (1 + norm(d))) return { lam, ok: false, certificate: { eta, slack: dot(eta, d) - sp.h } };
+  }
+  return { lam, ok: false };
 }
 
-// Control signals on t_i = i H and the state trajectory they produce.
-function controls(G, N, lam, U) {
-  return G.g.map(gk => {
+function controls(G, lam, capped) {
+  const { N, m, f, Us, R } = G;
+  return Array.from({ length: m }, (_, k) => {
     const u = new Array(N + 1);
-    for (let i = 0; i <= N; i++) { const v = gk[N - i], s = lam[0]*v[0] + lam[1]*v[1]; u[i] = Math.max(-U, Math.min(U, s)); }
+    for (let j = 0; j <= N; j++) {
+      const s = dot(f[k][j], lam) / R[k], U = Us[j][k];
+      u[j] = capped ? Math.max(-U, Math.min(U, s)) : s;
+    }
     return u;
   });
 }
-function simulate(G, N, B, x0, u) {
-  const xs = [x0.slice()]; let x = x0.slice();
-  const Bu = i => { let a = 0, b = 0; B.forEach((bk, k) => { a += bk[0] * u[k][i]; b += bk[1] * u[k][i]; }); return [a, b]; };
-  for (let i = 0; i < N; i++) {
-    const p = mv(G.Ph, x), q = mv(G.Ph, Bu(i)), r = Bu(i + 1);
-    x = [p[0] + H / 2 * (q[0] + r[0]), p[1] + H / 2 * (q[1] + r[1])];
+function effort(G, u) {
+  const { N, h, m, R } = G;
+  let e = 0;
+  for (let k = 0; k < m; k++) for (let j = 0; j <= N; j++) e += wt(j, N) * h * R[k] * u[k][j] * u[k][j];
+  return e;
+}
+function simulate(M, G, u) {
+  const { n, N, h, Bs } = G, xs = [Float64Array.from(M.x0)];
+  const Ad = M.lti ? expm(M.A(0), n, h) : null;
+  const inj = j => { const r = new Float64Array(n); Bs[j].forEach((b, k) => { for (let i = 0; i < n; i++) r[i] += b[i] * u[k][j]; }); return r; };
+  for (let j = 0; j < N; j++) {
+    const step = Ad || expm(M.A((j + 0.5) * h), n, h);
+    const p = mulv(step, xs[j], n), q = mulv(step, inj(j), n), r = inj(j + 1);
+    const x = new Float64Array(n);
+    for (let i = 0; i < n; i++) x[i] = p[i] + h / 2 * (q[i] + r[i]);
     xs.push(x);
   }
   return xs;
 }
-function effort(u, N) { let e = 0; for (const uk of u) for (let i = 0; i <= N; i++) e += wt(i, N) * uk[i] * uk[i]; return e; }
 
 // Full analysis of one configuration.
-function analyze(eff, T, opts = {}) {
-  const G = grid(eff, T), N = G.N;
-  const xf = mv(G.Phi[N], eff.x0);
-  const d = [eff.xT[0] - xf[0], eff.xT[1] - xf[1]];
-  const W = eff.B.length ? gramian(G, N) : [0, 0, 0];
-  const me = minEnergy(W, d);
-  const res = { G, N, xf, d, W, me, E: me.E, U: eff.U, eff };
-  if (!eff.B.length) { res.V = Math.hypot(d[0], d[1]) < 1e-9 ? 0 : Infinity; res.feasible = res.V === 0; return res; }
+function analyze(M, T, opts = {}) {
+  const G = buildGrid(M, T), n = M.n, p = G.p, F = M.F;
+  const xf = mulv(G.Psi[0], M.x0, n);
+  const task = x => { const r = new Float64Array(p); for (let i = 0; i < p; i++) r[i] = dot(F[i], x); return r; };
+  const yf = task(xf), yT = task(M.xT);
+  const d = new Float64Array(p);
+  for (let i = 0; i < p; i++) d[i] = yT[i] - yf[i];
+  const W = gramian(G), Ws = p === n ? W : gramian(G, true);
+  const me = minEnergy(W, d, p);
+  const res = { G, n, p, N: G.N, h: G.h, T, M, task, xf, yf, yT, d, W, Ws, me, E: me.E, free: G.free, capped: M.capOn };
   if (isFinite(me.E)) {
-    res.uFree = controls(G, N, me.lam, Infinity);
-    res.peak = Math.max(...res.uFree.map(uk => Math.max(...uk.map(Math.abs))));
-  } else res.peak = Infinity;
-  if (eff.U === Infinity) {
-    res.feasible = isFinite(me.E); res.V = me.E; res.u = res.uFree;
-  } else {
-    const margin = capFeasible(G, N, eff.U, d, opts.nDir || 360);
-    res.margin = margin;
-    if (margin <= 1e-9 || !isFinite(me.E)) { res.feasible = false; res.V = Infinity; }
-    else if (res.peak <= eff.U) { res.feasible = true; res.V = me.E; res.u = res.uFree; }
+    res.uFree = controls(G, me.lam, false);
+    res.peak = res.uFree.map(uk => Math.max(...uk.map(Math.abs)));
+  } else res.peak = M.B(0).map(() => Infinity);
+  res.headroom = res.peak.map((p, k) => M.U(0)[k] / p);
+  if (!M.capOn) { res.feasible = isFinite(me.E); res.V = me.E; res.u = res.uFree; }
+  else if (!isFinite(me.E)) { res.feasible = false; res.V = Infinity; }
+  else {
+    const binds = res.peak.some((p, k) => p > G.Us[0][k] * 1.0000001 || G.Us.some((U, j) => res.uFree[k][j] > U[k] || res.uFree[k][j] < -U[k]));
+    if (!binds) { res.feasible = true; res.V = me.E; res.u = res.uFree; }
     else {
-      const sol = solveCapped(G, N, eff.U, d, me.lam);
-      res.feasible = true; res.converged = sol.ok;
-      res.u = controls(G, N, sol.lam, eff.U); res.V = effort(res.u, N);
+      const sol = solveCapped(G, d, me.lam);
+      if (sol.ok) { res.feasible = true; res.u = controls(G, sol.lam, true); res.V = effort(G, res.u); }
+      else { res.feasible = false; res.V = Infinity; res.certificate = sol.certificate; }
     }
-    if (opts.boundary) res.capSet = capBoundary(G, N, eff.U, opts.boundary).map(p => [xf[0] + p[0], xf[1] + p[1]]);
   }
+  if (opts.obs) { res.O = obsGramian(M, T); res.obsEig = jacobi(res.O, n); }
+
   if (opts.traj) {
-    if (res.u) res.traj = simulate(G, N, eff.B, eff.x0, res.u);
-    if (res.uFree && res.u !== res.uFree) res.trajFree = simulate(G, N, eff.B, eff.x0, res.uFree);
-    const zero = eff.B.map(() => new Array(N + 1).fill(0));
-    res.trajNone = simulate(G, N, eff.B.length ? eff.B : [[0, 0]], eff.x0, eff.B.length ? zero : [new Array(N + 1).fill(0)]);
+    if (res.u) {
+      res.traj = simulate(M, G, res.u);
+      // Let it run on past the deadline with nothing applied: what the plan leaves behind.
+      const tail = [res.traj[res.N]], steps = Math.round(G.N * 0.6), st = M.lti ? expm(M.A(0), n, G.h) : null;
+      for (let j = 0; j < steps; j++) tail.push(mulv(st || expm(M.A(T + j * G.h), n, G.h), tail[j], n));
+      res.tail = tail;
+    }
+    if (res.uFree && res.u !== res.uFree && isFinite(me.E)) res.trajFree = simulate(M, G, res.uFree);
+  }
+  if (opts.shadow && M.P) {
+    const P = M.P, pts = [];
+    for (let i = 0; i < opts.shadow; i++) {
+      const th = 2 * Math.PI * i / opts.shadow;
+      const eta = new Float64Array(n);
+      for (let k = 0; k < n; k++) eta[k] = Math.cos(th) * P[0][k] + Math.sin(th) * P[1][k];
+      const sp = support(G, eta, true);
+      pts.push([dot(P[0], sp.x) + dot(P[0], xf), dot(P[1], sp.x) + dot(P[1], xf)]);
+    }
+    res.capShadow = pts;
   }
   return res;
 }
 
-// Sweeps for the two small charts.
-function sweepAge(p, T) {
+// Sweep the preset's own knob, and the horizon.
+function sweepKnob(family, p, key, lo, hi, steps, T) {
   const out = [];
-  for (let i = 0; i <= 40; i++) {
-    const a = i / 40, r = analyze(effective(p, a), T, { nDir: 180 });
-    out.push({ a, E: r.E, V: r.V, wmin: r.me.eig.w[1], wmax: r.me.eig.w[0] });
+  for (let i = 0; i <= steps; i++) {
+    const v = lo + (hi - lo) * i / steps;
+    const M = family.build({ ...p, [key]: v });
+    const r = analyze(M, T);
+    out.push({ x: v, E: r.E, V: r.V, wmin: r.me.eig.w[r.p - 1], wmax: r.me.eig.w[0] });
   }
   return out;
 }
-function sweepHorizon(p, a) {
-  const eff = effective(p, a), Gall = grid(eff, TMAX), Nall = Gall.N;
-  const Wrun = eff.B.length ? gramian(Gall, Nall, true) : null;
+function sweepHorizon(M, Tmax, steps) {
   const out = [];
-  for (let j = 5; j <= Nall; j += 5) {
-    const T = j * H, xf = mv(Gall.Phi[j], eff.x0), d = [eff.xT[0] - xf[0], eff.xT[1] - xf[1]];
-    const W = Wrun ? Wrun[j] : [0, 0, 0], me = minEnergy(W, d);
-    const row = { T, E: me.E, wmin: me.eig.w[1], wmax: me.eig.w[0], V: me.E };
-    if (eff.U !== Infinity && j % 15 === 0 && eff.B.length) {
-      const sub = { ...Gall, N: j };
-      const m = isFinite(me.E) ? capFeasible(sub, j, eff.U, d, 120) : -1;
-      if (m <= 1e-9) row.V = Infinity;
-      else {
-        const peak = Math.max(...controls(sub, j, me.lam, Infinity).map(uk => Math.max(...uk.map(Math.abs))));
-        row.V = peak <= eff.U ? me.E : effort(controls(sub, j, solveCapped(sub, j, eff.U, d, me.lam).lam, eff.U), j);
-      }
-      row.capped = true;
-    }
-    out.push(row);
+  for (let i = 1; i <= steps; i++) {
+    const T = Tmax * i / steps, r = analyze(M, T);
+    out.push({ x: T, E: r.E, V: r.V, wmin: r.me.eig.w[r.p - 1], wmax: r.me.eig.w[0] });
   }
   return out;
 }
 // ---- ENGINE END ----
+// ---- FAMILIES START ----
+// Each family turns a flat parameter object into a model: n, state labels, A(t), B(t), U(t),
+// start and target, measurements C, and the plane the state is drawn in.
+const flat = rows => { const n = rows.length, M = new Float64Array(n * n); rows.forEach((r, i) => r.forEach((v, j) => M[i * n + j] = v)); return M; };
+const basis = (n, i) => { const v = new Float64Array(n); v[i] = 1; return v; };
+// A dragged handle overrides whatever the parameters would have produced.
+const ov = (M, p) => { if (p._x0) M.x0 = vec(p._x0); if (p._xT) M.xT = vec(p._xT); return M; };
+const vec = a => Float64Array.from(a);
 
+// How much of the training effect is left, h hours after the last session.
+// Flat for a day (Ryan 2020: ~20% higher the day after), gone by four days.
+const trainLeft = h => h <= 24 ? 1 : Math.exp(-(h - 24) / 30);
+// Autonomic headroom for another hard effort: ~1 h to recover (Burma 2020, Oliveira 2018).
+const vagalLeft = h => 1 - 0.85 * Math.exp(-h / 0.7);
 
-// ---------- state ----------
-const ALL = { repair: true, suscept: true, cap: true, damage: true };
-const NONE = { repair: false, suscept: false, cap: false, damage: false };
-const YOUNG = {
-  k1: 1.6, k2: 1.2, c21: 0.4, c12: 0,
-  ch: [{ on: true, theta: 0, g: 1.2 }, { on: true, theta: 90, g: 0.8 }],
-  T: 2, capOn: true, U: 1.5, x0: [1.2, 0.9], xT: [0, 0], age: 0, hyp: { ...ALL }, Eb: 1, safeOn: false, smax: 2.6
+const FAMILIES = {
+  // Two coordinates, constant matrices: the arithmetic of the Gramian with nothing else moving.
+  toy: {
+    label: 'Two-coordinate sketch',
+    states: ['inflammatory load', 'tissue damage'],
+    channels: ['drug 1', 'drug 2'],
+    unit: 'model time',
+    build(p) {
+      const a = p.age;
+      const k = [p.k1, p.k2].map(k0 => p.hRepair ? k0 - 0.85 * a * Math.abs(k0) : k0);
+      const gs = p.hSuscept ? 1 - 0.7 * a : 1;
+      const grow = p.hDamage ? 1 + 1.2 * a : 1;
+      const cap = p.hCap ? 1 - 0.6 * a : 1;
+      const A = flat([[-k[0], p.c12], [p.c21, -k[1]]]);
+      const on = [true, p.ch2];
+      const cols = [0, 1].map(i => {
+        const th = (i ? p.th2 : p.th1) * Math.PI / 180, g = (i ? p.g2 : p.g1) * gs;
+        return vec([g * Math.cos(th), g * Math.sin(th)]);
+      }).filter((_, i) => on[i]);
+      const U = on.map(() => (p.capOn ? p.U * cap : Infinity)).filter((_, i) => on[i]);
+      return ov({
+        n: 2, lti: true, A: () => A, B: () => cols, U: () => U, R: cols.map(() => 1),
+        x0: vec([p.x0a * grow, p.x0b * grow]), xT: vec([0, 0]), capOn: p.capOn,
+        C: [basis(2, 0), basis(2, 1)], F: [basis(2, 0), basis(2, 1)], P: [basis(2, 0), basis(2, 1)],
+        safe: p.safeOn ? [{ i: 0, lo: -p.smax, hi: p.smax }, { i: 1, lo: -p.smax, hi: p.smax }] : [],
+        channelNames: ['drug 1', 'drug 2'].filter((_, i) => on[i]),
+        grow,
+        note: `repair k = ${k[0].toFixed(2)}, ${k[1].toFixed(2)}${p.hSuscept ? ` · B x${gs.toFixed(2)}` : ''}${p.hDamage ? ` · start x${grow.toFixed(2)}` : ''}`
+      }, p);
+    }
+  },
+
+  // One post-meal body. Each intervention touches a different part of it.
+  glucose: {
+    label: 'Post-meal glucose, four coordinates',
+    states: ['plasma glucose', 'plasma insulin', 'gut glucose', 'hepatic output'],
+    unit: 'hours',
+    build(p) {
+      const cana = p.cana ? 1 : 0;
+      const tr = trainLeft(p.sinceHIIT) * (p.hiit ? 1 : 0);
+      const sl = p.sleepLoss;
+      // Peripheral disposal: exercise raises it (Ryan 2020), one short night lowers it (Donga 2010).
+      const siP = p.siP * (1 + 0.20 * tr) * (1 - 0.25 * sl);
+      // Hepatic: canagliflozin improves it, a short night makes the liver insulin-resistant.
+      const siH = p.siH * (1 + 0.35 * cana) * (1 - 0.40 * sl);
+      const beta = p.beta * (1 + 0.15 * cana) * (1 - 0.10 * sl);   // Cusi 2019: beta-cell glucose sensitivity up
+      const kAbs = p.kAbs * (1 - 0.30 * cana);                      // Polidori 2013: appearance delayed
+      const kH = p.kH * (1 - 0.25 * cana);                          // counterregulation: EGP falls more slowly
+      const renal = 0.55 * cana;                                    // urinary glucose loss
+      const A = flat([
+        [-(p.p1 + siP + renal), -siP, kAbs, 1],
+        [beta, -p.nI, 0, 0],
+        [0, 0, -kAbs, 0],
+        [0, -siH, 0, -kH]
+      ]);
+      const cols = [vec([0, p.gIns, 0, 0])], names = ['injected insulin'], R = [p.Rins], Ucap = [p.Uins];
+      if (p.cana) { cols.push(vec([-0.7, 0, 0.5, 0.3])); names.push('canagliflozin'); R.push(p.Rcana); Ucap.push(p.Ucana); }
+      if (p.hiit) { cols.push(vec([-1.6, -0.2, 0, 0])); names.push('brisk exercise'); R.push(p.Rex); Ucap.push(p.Uex); }
+      const exIdx = names.indexOf('brisk exercise');
+      return ov({
+        n: 4, lti: true, A: () => A, B: () => cols,
+        U: t => Ucap.map((u, k) => p.capOn ? (k === exIdx ? u * vagalLeft(p.sinceHIIT + t) : u) : Infinity),
+        R, x0: vec([p.g0, p.i0, p.gut0, p.e0]), xT: vec([0, 0, 0, 0]), capOn: p.capOn,
+        C: [basis(4, 0), ...(p.assayInsulin ? [basis(4, 1)] : [])],
+        F: p.taskInsulin ? [basis(4, 0), basis(4, 1)] : [basis(4, 0)],
+        P: [basis(4, 0), basis(4, 1)],
+        safe: p.safeOn ? [{ i: 0, lo: -p.hypo, hi: 9 }, { i: 1, lo: -9, hi: p.imax }] : [],
+        channelNames: names,
+        note: `S_periph ${siP.toFixed(2)} · S_hep ${siH.toFixed(2)} · k_abs ${kAbs.toFixed(2)} · renal ${renal.toFixed(2)}`
+      }, p);
+    }
+  },
+
+  // Four large-scale networks. Sleep loss leaves the matrices alone and moves the task.
+  cortex: {
+    label: 'Four cortical networks',
+    states: ['default mode', 'dorsal attention', 'frontoparietal', 'somatomotor'],
+    unit: 'model time',
+    build(p) {
+      const A = flat([
+        [-1.00, -0.60, 0.20, 0.00],
+        [-0.60, -1.00, 0.30, 0.10],
+        [0.25, 0.30, -1.10, -0.50],
+        [0.00, 0.15, -0.50, -1.20]
+      ]);
+      const gains = [p.driveDMN, p.driveDAN, p.driveFPN, p.driveSMN];
+      const cols = [], names = [], R = [], Uc = [];
+      ['default mode', 'dorsal attention', 'frontoparietal', 'somatomotor'].forEach((nm, i) => {
+        if (gains[i] > 0.001) { cols.push(vec([0, 1, 2, 3].map(j => j === i ? gains[i] : 0))); names.push(nm); R.push(1); Uc.push(p.Ustim); }
+      });
+      const s = p.sd;
+      // One night awake: the same anatomy, a harder transition to make (Zhang 2025).
+      const x0 = vec([1.00 + 0.55 * s, -0.80 + 0.25 * s, 0.10 - 0.15 * s, 0.00 + 0.10 * s]);
+      const xT = vec([0.00 - 0.50 * s, 0.10 - 0.10 * s, 1.00 + 0.05 * s, -0.90 + 0.15 * s]);
+      return ov({
+        n: 4, lti: true, A: () => A, B: () => cols, U: () => Uc.map(u => p.capOn ? u : Infinity), R,
+        x0, xT, capOn: p.capOn,
+        C: [basis(4, 2), basis(4, 3)],
+        F: [basis(4, 0), basis(4, 1), basis(4, 2), basis(4, 3)],
+        P: [basis(4, 0), basis(4, 2)],
+        safe: [], channelNames: names,
+        note: `start and target move with sleep loss; A and B do not`
+      }, p);
+    }
+  }
 };
+// ---- FAMILIES END ----
+{
+// ---------------- presets ----------------
+const GLU = {
+  p1: 0.35, siP: 0.9, siH: 0.7, beta: 1.4, nI: 2.0, kAbs: 1.6, kH: 1.2, gIns: 1.0,
+  g0: 3.2, i0: 1.3, gut0: 5.0, e0: 0.15,
+  cana: false, hiit: false, sinceHIIT: 24, sleepLoss: 0,
+  capOn: true, Uins: 4.2, Ucana: 1.0, Uex: 2.0, Rins: 2.5, Rcana: 2.0, Rex: 0.6,
+  safeOn: true, hypo: 0.45, imax: 3.5, assayInsulin: true, taskInsulin: false
+};
+const TOY = {
+  age: 0, k1: 1.6, k2: 1.2, c12: 0, c21: 0.4, th1: 0, g1: 1.2, th2: 90, g2: 0.8, ch2: true,
+  capOn: true, U: 1.5, x0a: 1.2, x0b: 0.9, safeOn: false, smax: 2.6,
+  hRepair: true, hSuscept: true, hCap: true, hDamage: true
+};
+const CTX = { driveDMN: 0.15, driveDAN: 0.6, driveFPN: 1.0, driveSMN: 0.9, Ustim: 1.2, capOn: false, sd: 0.6 };
+
 const PRESETS = {
-  young: { ...YOUNG },
-  middle: { ...YOUNG, age: 0.3 },
-  frail: { ...YOUNG, age: 0.5 },
-  terminal: { ...YOUNG, age: 0.75 },
-  paradox: { k1: 1, k2: 1, c21: 0, c12: 0, ch: [{ on: true, theta: 0, g: 1 }, { on: true, theta: 90, g: 1 }],
-    T: 1, capOn: false, U: 1.5, x0: [1, 1], xT: [0, 0], age: 0.6, hyp: { ...NONE, repair: true }, Eb: 1, safeOn: false, smax: 2.6 },
-  onedrug: { k1: 1, k2: 1, c21: 1.2, c12: 0, ch: [{ on: true, theta: 0, g: 1.2 }, { on: false, theta: 90, g: 0.8 }],
-    T: 2, capOn: false, U: 1.5, x0: [0.3, 1.4], xT: [0, 0], age: 0, hyp: { ...NONE }, Eb: 0.5, safeOn: true, smax: 2.6 },
-  redundant: { k1: 1, k2: 1, c21: 0, c12: 0, ch: [{ on: true, theta: 15, g: 1 }, { on: true, theta: 30, g: 1 }],
-    T: 1.5, capOn: false, U: 1.5, x0: [0.4, 1.4], xT: [0, 0], age: 0, hyp: { ...NONE }, Eb: 1, safeOn: false, smax: 2.6 },
-  runaway: { k1: 0.8, k2: -0.25, c21: 0.6, c12: 0, ch: [{ on: true, theta: 0, g: 1.2 }, { on: true, theta: 90, g: 0.5 }],
-    T: 1.6, capOn: true, U: 1.2, x0: [0.8, 0.6], xT: [0, 0], age: 0.2, hyp: { ...NONE, repair: true, damage: true }, Eb: 1, safeOn: true, smax: 2.6 }
+  cana:   { fam: 'glucose', T: 1.5, p: { ...GLU, cana: true }, knob: 'sleepLoss',
+            title: 'A meal, ninety minutes, two routes out',
+            sub: 'plasma glucose against plasma insulin · drag ■ start or ✚ target' },
+  hiit:   { fam: 'glucose', T: 1.0, p: { ...GLU, hiit: true, sinceHIIT: 24 }, knob: 'sinceHIIT',
+            title: 'A meal an hour after intervals',
+            sub: 'plasma glucose against plasma insulin · drag ■ start or ✚ target' },
+  sleep:  { fam: 'glucose', T: 1.5, p: { ...GLU, sleepLoss: 0.3 }, knob: 'sleepLoss',
+            title: 'The same meal on four hours of sleep',
+            sub: 'plasma glucose against plasma insulin · drag ■ start or ✚ target' },
+  cortex: { fam: 'cortex', T: 2, p: { ...CTX }, knob: 'sd',
+            title: 'Default mode to frontoparietal',
+            sub: 'two of four network coordinates · drag ■ start or ✚ target' },
+  paradox:{ fam: 'toy', T: 1, p: { ...TOY, k1: 1, k2: 1, c21: 0, g1: 1, g2: 1, th2: 90, age: 0.6,
+            hRepair: true, hSuscept: false, hCap: false, hDamage: false, capOn: false, x0a: 1, x0b: 1 }, knob: 'age',
+            title: 'Weaker repair, bigger Gramian', sub: 'two coordinates · drag ■ start or ✚ target' },
+  onedrug:{ fam: 'toy', T: 2, p: { ...TOY, k1: 1, k2: 1, c21: 1.2, ch2: false, g1: 1.2, age: 0,
+            hRepair: false, hSuscept: false, hCap: false, hDamage: false, capOn: false, x0a: 0.3, x0b: 1.4 }, knob: 'age',
+            title: 'One drug, two axes', sub: 'two coordinates · drag ■ start or ✚ target' },
+  redundant:{ fam: 'toy', T: 1.5, p: { ...TOY, k1: 1, k2: 1, c21: 0, th1: 15, th2: 30, g1: 1, g2: 1, age: 0,
+            hRepair: false, hSuscept: false, hCap: false, hDamage: false, capOn: false, x0a: 0.4, x0b: 1.4 }, knob: 'age',
+            title: 'Two drugs, one direction', sub: 'two coordinates · drag ■ start or ✚ target' },
+  frail:  { fam: 'toy', T: 2, p: { ...TOY, age: 0.55 }, knob: 'age',
+            title: 'The same body, aged', sub: 'two coordinates · drag ■ start or ✚ target' }
 };
-const clone = o => JSON.parse(JSON.stringify(o));
-let P = clone(PRESETS.young);
-let activePreset = 'young';
 
-// ---------- controls ----------
-const f2 = v => v.toFixed(2);
-const GROUPS = [
-  { title: 'Age', items: [
-    { id: 'age', label: 'Age a', min: 0, max: 1, step: 0.01, get: () => P.age, set: v => P.age = v, fmt: f2, note: 'ageNote' },
-    { type: 'hyps' }
-  ]},
-  { title: 'Body on its own · A', items: [
-    { id: 'k1', label: 'Repair of x₁ (k₁)', min: -0.5, max: 3, step: 0.05, get: () => P.k1, set: v => P.k1 = v, fmt: f2 },
-    { id: 'k2', label: 'Repair of x₂ (k₂)', min: -0.5, max: 3, step: 0.05, get: () => P.k2, set: v => P.k2 = v, fmt: f2 },
-    { id: 'c21', label: 'x₁ drives x₂', min: -2, max: 2, step: 0.05, get: () => P.c21, set: v => P.c21 = v, fmt: f2 },
-    { id: 'c12', label: 'x₂ drives x₁', min: -2, max: 2, step: 0.05, get: () => P.c12, set: v => P.c12 = v, fmt: f2 }
-  ]},
-  { title: 'Drugs · columns of B', items: [
-    { id: 'th1', label: 'Drug 1 push angle', min: 0, max: 179, step: 1, get: () => P.ch[0].theta, set: v => P.ch[0].theta = v, fmt: v => v.toFixed(0) + '°' },
-    { id: 'g1', label: 'Drug 1 strength', min: 0, max: 2, step: 0.05, get: () => P.ch[0].g, set: v => P.ch[0].g = v, fmt: f2 },
-    { type: 'check', id: 'on2', label: 'Drug 2 available', get: () => P.ch[1].on, set: v => P.ch[1].on = v },
-    { id: 'th2', label: 'Drug 2 push angle', min: 0, max: 179, step: 1, get: () => P.ch[1].theta, set: v => P.ch[1].theta = v, fmt: v => v.toFixed(0) + '°' },
-    { id: 'g2', label: 'Drug 2 strength', min: 0, max: 2, step: 0.05, get: () => P.ch[1].g, set: v => P.ch[1].g = v, fmt: f2 }
-  ]},
-  { title: 'Task and limits', items: [
-    { id: 'T', label: 'Horizon T', min: 0.2, max: 5, step: 0.05, get: () => P.T, set: v => P.T = v, fmt: f2 },
-    { type: 'check', id: 'capOn', label: 'Cap each dose at |u| ≤ U', get: () => P.capOn, set: v => P.capOn = v },
-    { id: 'U', label: 'Dose cap U', min: 0.1, max: 4, step: 0.05, get: () => P.U, set: v => P.U = v, fmt: f2, note: 'capNote' },
-    { type: 'check', id: 'safeOn', label: 'Flag states outside a safe box', get: () => P.safeOn, set: v => P.safeOn = v },
-    { id: 'smax', label: 'Safe box |xᵢ| ≤', min: 0.8, max: 3, step: 0.05, get: () => P.smax, set: v => P.smax = v, fmt: f2 },
-    { id: 'Eb', label: 'Ellipse effort budget', min: 0.1, max: 5, step: 0.05, get: () => P.Eb, set: v => P.Eb = v, fmt: f2 }
-  ]}
-];
-const HYPS = [
-  ['repair', 'Repair weakens'], ['suscept', 'Drugs bite less'], ['cap', 'Dose window narrows'], ['damage', 'Damage accumulates']
-];
-const ctlRefs = {};
+// control schema per family: [key, label, min, max, step, decimals, group, hint]
+const SCHEMA = {
+  glucose: [
+    ['grp', 'The body'],
+    ['siP', 'Peripheral insulin sensitivity', 0.2, 2, 0.02, 2],
+    ['siH', 'Hepatic insulin sensitivity', 0.1, 1.6, 0.02, 2],
+    ['beta', 'Beta-cell gain', 0.2, 3, 0.05, 2],
+    ['kAbs', 'Gut absorption rate', 0.4, 3, 0.05, 2],
+    ['grp', 'Interventions'],
+    ['chk', 'cana', 'Canagliflozin on board'],
+    ['chk', 'hiit', 'Exercise available as a channel'],
+    ['sinceHIIT', 'Hours since the last session', 0, 120, 1, 0, null, 'hiitNote'],
+    ['sleepLoss', 'Sleep lost last night', 0, 1, 0.01, 2, null, 'sleepNote'],
+    ['grp', 'Task and limits'],
+    ['T', 'Deadline T (hours)', 0.4, 4, 0.05, 2],
+    ['chk', 'taskInsulin', 'Also require insulin back to baseline'],
+    ['chk', 'capOn', 'Cap each dose'],
+    ['Uins', 'Insulin ceiling', 0.4, 8, 0.1, 1],
+    ['Rins', 'Insulin burden R', 0.2, 6, 0.1, 1],
+    ['chk', 'safeOn', 'Flag a hypoglycaemia floor'],
+    ['hypo', 'Floor at glucose = −', 0.1, 2, 0.05, 2],
+    ['chk', 'assayInsulin', 'Assay measures insulin too'],
+    ['Eb', 'Reachable-set effort budget', 0.05, 4, 0.05, 2]
+  ],
+  toy: [
+    ['grp', 'Age'],
+    ['age', 'Age a', 0, 1, 0.01, 2, null, 'ageNote'],
+    ['chk', 'hRepair', 'Repair weakens'],
+    ['chk', 'hSuscept', 'Drugs bite less'],
+    ['chk', 'hCap', 'Dose window narrows'],
+    ['chk', 'hDamage', 'Damage accumulates'],
+    ['grp', 'The body · A'],
+    ['k1', 'Repair of x₁', -0.5, 3, 0.05, 2],
+    ['k2', 'Repair of x₂', -0.5, 3, 0.05, 2],
+    ['c21', 'x₁ drives x₂', -2, 2, 0.05, 2],
+    ['c12', 'x₂ drives x₁', -2, 2, 0.05, 2],
+    ['grp', 'Drugs · columns of B'],
+    ['th1', 'Drug 1 angle', 0, 179, 1, 0],
+    ['g1', 'Drug 1 strength', 0, 2, 0.05, 2],
+    ['chk', 'ch2', 'Drug 2 available'],
+    ['th2', 'Drug 2 angle', 0, 179, 1, 0],
+    ['g2', 'Drug 2 strength', 0, 2, 0.05, 2],
+    ['grp', 'Task and limits'],
+    ['T', 'Deadline T', 0.2, 5, 0.05, 2],
+    ['chk', 'capOn', 'Cap each dose'],
+    ['U', 'Dose ceiling U', 0.1, 4, 0.05, 2],
+    ['chk', 'safeOn', 'Flag a safe box'],
+    ['smax', 'Safe box |xᵢ| ≤', 0.8, 3, 0.05, 2],
+    ['Eb', 'Reachable-set effort budget', 0.05, 4, 0.05, 2]
+  ],
+  cortex: [
+    ['grp', 'Sleep'],
+    ['sd', 'Sleep deprivation', 0, 1, 0.01, 2, null, 'sdNote'],
+    ['grp', 'Where you can stimulate'],
+    ['driveDMN', 'Default mode', 0, 1.5, 0.05, 2],
+    ['driveDAN', 'Dorsal attention', 0, 1.5, 0.05, 2],
+    ['driveFPN', 'Frontoparietal', 0, 1.5, 0.05, 2],
+    ['driveSMN', 'Somatomotor', 0, 1.5, 0.05, 2],
+    ['grp', 'Task and limits'],
+    ['T', 'Deadline T', 0.3, 5, 0.05, 2],
+    ['chk', 'capOn', 'Cap each stimulus'],
+    ['Ustim', 'Stimulus ceiling', 0.1, 4, 0.05, 2],
+    ['Eb', 'Reachable-set effort budget', 0.05, 4, 0.05, 2]
+  ]
+};
+const KNOB = {
+  sleepLoss: { label: 'Sleep lost last night', lo: 0, hi: 1, fmt: v => v.toFixed(2),
+    cap: 'Cost as last night gets shorter. Peripheral disposal falls about a quarter and the liver stops listening to insulin, so the untreated endpoint drifts further out while W shrinks.' },
+  sinceHIIT: { label: 'Hours since the last session', lo: 0, hi: 120, fmt: v => v.toFixed(0),
+    cap: 'Cost against time since the last interval session. The left arm is the dose cap closing while the autonomic system recovers; the right arm is the insulin-sensitivity window closing. E* alone sees only the right one.' },
+  sd: { label: 'Sleep deprivation', lo: 0, hi: 1, fmt: v => v.toFixed(2),
+    cap: 'Cost as one night of sleep is removed. A, B and therefore W do not move at all — only the transition being demanded does.' },
+  age: { label: 'Age a', lo: 0, hi: 1, fmt: v => v.toFixed(2),
+    cap: 'Cost against age under whichever hypotheses are ticked. Shading marks ages where no admissible plan exists.' }
+};
+
+// ---------------- state ----------------
+let cur = 'cana', P = null, FAM = null, R = null, SWK = null, SWT = null;
+const clone = o => JSON.parse(JSON.stringify(o));
+function loadPreset(name) {
+  cur = name;
+  const pr = PRESETS[name];
+  P = clone(pr.p); P.T = pr.T; P.Eb = P.Eb ?? 1; P._fam = pr.fam; P._knob = pr.knob;
+  document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === name)));
+  document.getElementById('plane-title').textContent = pr.title;
+  document.getElementById('plane-sub').textContent = pr.sub;
+  buildControls();
+  recompute();
+}
+
+// ---------------- controls ----------------
+const refs = {};
 function buildControls() {
   const root = document.getElementById('controls');
-  for (const g of GROUPS) {
-    const fs = document.createElement('fieldset');
-    const lg = document.createElement('legend'); lg.innerHTML = `<h3>${g.title}</h3>`; fs.appendChild(lg);
-    for (const it of g.items) {
-      if (it.type === 'hyps') {
-        const box = document.createElement('div'); box.className = 'hyps';
-        for (const [k, lab] of HYPS) {
-          const l = document.createElement('label'); l.className = 'check';
-          l.innerHTML = `<input type="checkbox" id="h-${k}"> ${lab}`;
-          const inp = l.querySelector('input');
-          inp.addEventListener('change', () => { P.hyp[k] = inp.checked; changed(); });
-          ctlRefs['h-' + k] = { el: inp, get: () => P.hyp[k], check: true };
-          box.appendChild(l);
-        }
-        fs.appendChild(box);
-      } else if (it.type === 'check') {
-        const l = document.createElement('label'); l.className = 'check';
-        l.innerHTML = `<input type="checkbox" id="${it.id}"> ${it.label}`;
-        const inp = l.querySelector('input');
-        inp.addEventListener('change', () => { it.set(inp.checked); changed(); });
-        ctlRefs[it.id] = { el: inp, get: it.get, check: true };
-        fs.appendChild(l);
-      } else {
-        const row = document.createElement('div'); row.className = 'row';
-        row.innerHTML = `<label for="${it.id}">${it.label}</label><output id="${it.id}-o" for="${it.id}"></output>` +
-          `<input type="range" id="${it.id}" min="${it.min}" max="${it.max}" step="${it.step}">` +
-          (it.note ? `<span class="note" id="${it.note}"></span>` : '');
-        const inp = row.querySelector('input'), out = row.querySelector('output');
-        inp.addEventListener('input', () => { it.set(+inp.value); out.textContent = it.fmt(+inp.value); changed(); });
-        ctlRefs[it.id] = { el: inp, out, get: it.get, fmt: it.fmt };
-        fs.appendChild(row);
-      }
+  root.textContent = ''; for (const k in refs) delete refs[k];
+  let fs = null;
+  for (const item of SCHEMA[P._fam]) {
+    if (item[0] === 'grp') {
+      fs = document.createElement('fieldset');
+      const lg = document.createElement('legend'); const h = document.createElement('h3');
+      h.textContent = item[1]; lg.appendChild(h); fs.appendChild(lg); root.appendChild(fs);
+      continue;
     }
-    root.appendChild(fs);
+    if (item[0] === 'chk') {
+      const [, key, label] = item;
+      const l = document.createElement('label'); l.className = 'check';
+      const inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'c-' + key;
+      const sp = document.createElement('span'); sp.textContent = label;
+      l.append(inp, sp); fs.appendChild(l);
+      inp.addEventListener('change', () => { P[key] = inp.checked; recompute(); });
+      refs[key] = { el: inp, kind: 'chk' };
+      continue;
+    }
+    const [key, label, min, max, step, dec, , noteId] = item;
+    const row = document.createElement('div'); row.className = 'row';
+    const lab = document.createElement('label'); lab.setAttribute('for', 's-' + key); lab.textContent = label;
+    const out = document.createElement('output'); out.id = 'o-' + key;
+    const inp = document.createElement('input');
+    inp.type = 'range'; inp.id = 's-' + key; inp.min = min; inp.max = max; inp.step = step;
+    row.append(lab, out, inp);
+    if (noteId) { const n = document.createElement('span'); n.className = 'hint'; n.id = noteId; row.appendChild(n); }
+    fs.appendChild(row);
+    inp.addEventListener('input', () => { P[key] = +inp.value; out.textContent = (+inp.value).toFixed(dec); recompute(); });
+    refs[key] = { el: inp, out, dec, kind: 'range' };
   }
+  syncControls();
 }
 function syncControls() {
-  for (const r of Object.values(ctlRefs)) {
-    if (r.check) r.el.checked = r.get();
-    else { r.el.value = r.get(); r.out.textContent = r.fmt(r.get()); }
+  for (const k in refs) {
+    const r = refs[k];
+    if (r.kind === 'chk') r.el.checked = !!P[k];
+    else { r.el.value = P[k]; r.out.textContent = (+P[k]).toFixed(r.dec); }
   }
-  ctlRefs.U.el.disabled = !P.capOn; ctlRefs.smax.el.disabled = !P.safeOn;
-  ctlRefs.th2.el.disabled = ctlRefs.g2.el.disabled = !P.ch[1].on;
+  const dis = (k, cond) => { if (refs[k]) refs[k].el.disabled = cond; };
+  if (P._fam === 'glucose') {
+    dis('Uins', !P.capOn); dis('hypo', !P.safeOn); dis('sinceHIIT', !P.hiit);
+  } else if (P._fam === 'toy') {
+    dis('U', !P.capOn); dis('smax', !P.safeOn); dis('th2', !P.ch2); dis('g2', !P.ch2);
+  } else dis('Ustim', !P.capOn);
 }
 
-// ---------- theme ----------
-let C = {};
-function readTheme() {
-  const cs = getComputedStyle(document.documentElement);
-  for (const k of ['bg', 'panel', 'ink', 'muted', 'rule', 'grid', 'reach', 'cap', 'plan', 'u2', 'free', 'bad', 'good', 'warn'])
-    C[k] = cs.getPropertyValue('--' + k).trim();
-  C.mono = cs.getPropertyValue('--f-mono').trim();
-  C.body = cs.getPropertyValue('--f-body').trim();
-}
-function alpha(hex, a) {
-  const h = hex.replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+// ---------------- compute ----------------
+function model(p) { return FAMILIES[p._fam].build(p); }
+function recompute() {
+  const M = model(P);
+  R = analyze(M, P.T, { traj: true, obs: true, shadow: 220 });
+  const knob = P._knob, K = KNOB[knob];
+  SWK = sweepKnob(FAMILIES[P._fam], P, knob, K.lo, K.hi, 30, P.T);
+  SWT = sweepHorizon(M, Math.max(P.T * 2.2, 3), 26);
+  syncControls(); paint();
 }
 
-// ---------- canvases ----------
-function fit(cv) {
-  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  const w = Math.max(10, Math.round(r.width * dpr)), h = Math.max(10, Math.round(r.height * dpr));
-  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, w: r.width, h: r.height };
-}
-const VIEW = { x0: -1.6, x1: 3.2, y0: -1.6, y1: 3.2 };
-let plane = null;
-const toPx = (p, s) => [s.pad + (p[0] - VIEW.x0) / (VIEW.x1 - VIEW.x0) * s.size, s.pad + (VIEW.y1 - p[1]) / (VIEW.y1 - VIEW.y0) * s.size];
-const fromPx = (q, s) => [VIEW.x0 + (q[0] - s.pad) / s.size * (VIEW.x1 - VIEW.x0), VIEW.y1 - (q[1] - s.pad) / s.size * (VIEW.y1 - VIEW.y0)];
-
-function arrow(ctx, a, b, head) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
-  if (L < 1) return;
-  const ux = dx / L, uy = dy / L;
-  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] - ux * head * 0.6, b[1] - uy * head * 0.6); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(b[0], b[1]);
-  ctx.lineTo(b[0] - ux * head - uy * head * 0.45, b[1] - uy * head + ux * head * 0.45);
-  ctx.lineTo(b[0] - ux * head + uy * head * 0.45, b[1] - uy * head - ux * head * 0.45);
-  ctx.closePath(); ctx.fill();
-}
-
-// ---------- compute ----------
-let R = null, AGE = null, HOR = null;
-function compute() {
-  const eff = effective(P, P.age);
-  R = analyze(eff, P.T, { traj: true, boundary: 240 });
-  AGE = sweepAge(P, P.T);
-  HOR = sweepHorizon(P, P.age);
-}
-
+// ---------------- formatting ----------------
 const fmt = v => {
   if (v === Infinity) return '∞';
   if (!isFinite(v)) return '–';
   const a = Math.abs(v);
   if (a === 0) return '0';
-  if (a >= 1e4 || a < 1e-3) return v.toExponential(1).replace('e', '×10^').replace('+', '');
-  return a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(a < 0.1 ? 3 : 2);
+  if (a >= 1e5 || a < 1e-3) return v.toExponential(1);
+  return a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3);
 };
-
-function stageOf(V) {
-  if (V === Infinity) return [3, 'Unreachable with this toolkit · “terminal”'];
-  if (V < 0.25) return [0, 'Repair-led · “young”'];
-  if (V < 1.5) return [1, 'Needs intervention · “middle-aged”'];
-  return [2, 'Narrow margins · “frail”'];
+const CH_COL = ['var(--pink)', 'var(--sky)', 'var(--sand)'];
+function dirName(q, labels) {
+  const idx = q.map((v, i) => [Math.abs(v), i, v]).sort((a, b) => b[0] - a[0]);
+  const parts = idx.filter(e => e[0] > 0.33 * idx[0][0]).slice(0, 2)
+    .map(e => (e[2] < 0 ? '−' : '') + labels[e[1]]);
+  return parts.join(' / ');
 }
 
-function updateGauges() {
-  const eff = R.eff;
-  document.getElementById('v-label').textContent = P.capOn ? 'Restoration cost V (dose-capped)' : 'Restoration cost V (no cap)';
-  document.getElementById('v-num').innerHTML = fmt(R.V) + `<small>∫|u|² dt</small>`;
-  const [s, txt] = stageOf(R.V);
-  const chip = document.getElementById('stage'); chip.className = 'chip s' + s; chip.textContent = txt;
-  document.getElementById('o-E').textContent = fmt(R.E);
-  document.getElementById('o-peak').textContent = isFinite(R.peak) ? fmt(R.peak) + (P.capOn ? (R.peak > eff.U ? ' > U' : ' ≤ U') : '') : '–';
-  const gap0 = Math.hypot(eff.x0[0] - eff.xT[0], eff.x0[1] - eff.xT[1]), gap1 = Math.hypot(R.d[0], R.d[1]);
-  document.getElementById('o-share').textContent = gap0 > 1e-9 ? (gap1 <= gap0 ? Math.round(100 * (1 - gap1 / gap0)) + '%' : 'pushes ' + Math.round(100 * (gap1 / gap0 - 1)) + '% further') : '–';
-  const ea = eigGen(eff.A);
-  document.getElementById('o-eigA').textContent = ea.im[0] ? `${ea.re[0].toFixed(2)} ± ${Math.abs(ea.im[0]).toFixed(2)}i` : `${ea.re[0].toFixed(2)}, ${ea.re[1].toFixed(2)}`;
-  // Kalman rank of [B AB]
-  const cols = []; eff.B.forEach(b => { cols.push(b); cols.push(mv(eff.A, b)); });
-  let rank = cols.some(c => Math.hypot(c[0], c[1]) > 1e-9) ? 1 : 0;
-  for (let i = 0; i < cols.length; i++) for (let j = i + 1; j < cols.length; j++)
-    if (Math.abs(cols[i][0] * cols[j][1] - cols[i][1] * cols[j][0]) > 1e-6) rank = 2;
-  document.getElementById('o-kalman').textContent = rank + (rank === 2 ? ' · controllable' : ' · not controllable');
-  const W = R.W;
-  document.getElementById('o-W').innerHTML = [W[0], W[1], W[1], W[2]].map(v => `<span>${v.toFixed(3)}</span>`).join('');
-  const w = R.me.eig.w;
-  document.getElementById('o-wvals').innerHTML = `w₁ ${fmt(w[0])}<br>w₂ ${fmt(Math.max(0, w[1]))}<br>κ ${w[1] > 1e-12 ? fmt(w[0] / w[1]) : '∞'}`;
-  const m = R.me.modes, tot = m[0] + m[1];
-  [0, 1].forEach(i => {
-    const share = tot === Infinity ? (m[i] === Infinity ? 1 : 0) : tot > 0 ? m[i] / tot : 0;
-    document.getElementById(`m${i + 1}v`).textContent = m[i] === Infinity ? '∞ · unreachable' : `${fmt(m[i])} · ${Math.round(share * 100)}%`;
-    document.getElementById(`m${i + 1}b`).style.width = (share * 100).toFixed(1) + '%';
+// ---------------- readout ----------------
+function paintReadout() {
+  const M = R.M, labels = FAMILIES[P._fam].states;
+  document.getElementById('v-label').textContent = M.capOn ? 'Restoration cost, dose-capped' : 'Restoration cost';
+  document.getElementById('v-num').innerHTML = fmt(R.V) + '<small>∫Σ R u² dt</small>';
+
+  const tb = document.getElementById('modes').querySelector('tbody');
+  tb.textContent = '';
+  const tot = R.me.modes.reduce((a, b) => a + b, 0);
+  R.me.eig.w.forEach((w, i) => {
+    const m = R.me.modes[i];
+    const share = tot === Infinity ? (m === Infinity ? 1 : 0) : tot > 0 ? m / tot : 0;
+    const tr = document.createElement('tr');
+    const taskLabels = P._fam === 'glucose' ? (P.taskInsulin ? labels.slice(0, 2) : [labels[0]]) : labels;
+    tr.innerHTML = `<td>q${i + 1} · ${dirName(R.me.eig.Q[i], taskLabels)}</td><td>${fmt(w)}</td>` +
+      `<td>${m === Infinity ? '∞' : Math.round(share * 100) + '%'}</td>` +
+      `<td style="width:56px"><span class="bar"><i style="width:${(share * 100).toFixed(1)}%"></i></span></td>`;
+    tb.appendChild(tr);
   });
-  // notes under sliders
-  const ageBits = [];
-  if (P.hyp.repair) ageBits.push(`k ${P.k1.toFixed(2)}→${eff.k[0].toFixed(2)}, ${P.k2.toFixed(2)}→${eff.k[1].toFixed(2)}`);
-  if (P.hyp.suscept) ageBits.push(`B ×${eff.gs.toFixed(2)}`);
-  if (P.hyp.damage) ageBits.push(`x₀ ×${eff.grow.toFixed(2)}`);
-  if (P.hyp.cap && P.capOn) ageBits.push(`U→${eff.U.toFixed(2)}`);
-  document.getElementById('ageNote').textContent = ageBits.length ? ageBits.join(' · ') : 'no ageing hypothesis ticked';
-  document.getElementById('capNote').textContent = P.capOn ? `effective cap at this age: ${eff.U.toFixed(2)}` : 'cap off: V = E*';
-  // safety
-  const sEl = document.getElementById('safety');
+
+  const cb = document.getElementById('chans').querySelector('tbody');
+  cb.textContent = '';
+  cb.parentNode.querySelector('thead') || (() => {
+    const th = document.createElement('thead');
+    th.innerHTML = '<tr><th>channel</th><th>peak</th><th>ceiling</th><th></th></tr>';
+    cb.parentNode.insertBefore(th, cb);
+  })();
+  M.channelNames.forEach((nm, k) => {
+    // the peak of the plan you would actually give, against the tightest ceiling it meets
+    const planned = !!R.u;
+    const peak = planned ? Math.max(...R.u[k].map(Math.abs)) : R.peak[k];
+    let cap = Infinity;
+    if (M.capOn) for (let j = 0; j <= R.N; j++) cap = Math.min(cap, R.G.Us[j][k]);
+    const used = isFinite(peak) && isFinite(cap) && cap > 0 ? Math.min(1, peak / cap) : (isFinite(peak) ? 0 : 1);
+    const tight = planned && used > 0.985;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span style="color:${CH_COL[k % 3]}">●</span> ${nm}</td>` +
+      `<td${tight || !planned ? ' style="color:var(--sand)"' : ''}>${planned ? fmt(peak) + (tight ? ' · at cap' : '') : 'wants ' + fmt(peak)}</td>` +
+      `<td>${isFinite(cap) ? fmt(cap) : '∞'}</td>` +
+      `<td style="width:56px"><span class="bar sky"><i style="width:${(used * 100).toFixed(0)}%;background:${CH_COL[k % 3]};${planned ? '' : 'opacity:.45'}"></i></span></td>`;
+    cb.appendChild(tr);
+  });
+
+  const ea = eigGen(M.A(0), R.n);
+  const kv = document.getElementById('kv');
+  const gap0 = Math.hypot(...R.yT.map((v, i) => v - (R.task(M.x0))[i])), gap1 = Math.hypot(...R.d);
+  kv.innerHTML = [
+    ['Uncapped minimum E*', fmt(R.E)],
+    ['Correction left for treatment', gap0 > 1e-9 ? (gap1 <= gap0 ? Math.round(100 * (1 - gap1 / gap0)) + '% closed by the body' : '+' + Math.round(100 * (gap1 / gap0 - 1)) + '% worse than the start') : '–'],
+    ['Task rank of W', R.me.rank + ' of ' + R.p],
+    ['Condition number', R.me.eig.w[R.p - 1] > 1e-12 ? fmt(R.me.eig.w[0] / R.me.eig.w[R.p - 1]) : '∞'],
+    ['Slowest mode of A', (ea[0].im ? ea[0].re.toFixed(2) + ' ± ' + Math.abs(ea[0].im).toFixed(2) + 'i' : ea[0].re.toFixed(2))]
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+
+  // verdict
+  const vEl = document.getElementById('verdict');
   let msg = '', bad = false;
   if (!R.feasible) {
     bad = true;
-    msg = P.capOn && isFinite(R.E)
-      ? 'No plan within the dose cap reaches the target by T. The target lies outside the violet set. Raise U, lengthen T, or add a drug.'
-      : 'The correction needs a direction no drug can reach (W is singular there).';
-  } else if (P.safeOn && R.traj) {
-    const i = R.traj.findIndex(x => Math.abs(x[0]) > P.smax || Math.abs(x[1]) > P.smax);
-    if (i >= 0) { bad = true; msg = `The cheapest plan leaves the safe box at t = ${(i * H).toFixed(2)}. This lab does not re-optimise around it, so treat the plan as unacceptable.`; }
-    else msg = 'Plan stays inside the safe box the whole way.';
-  } else msg = R.converged === false ? 'Target is barely inside the capped set; the solver stopped short, so V is approximate.' : 'A plan exists. Safe-box check is off.';
-  sEl.textContent = msg; sEl.className = 'status ' + (bad ? 'bad' : 'ok');
+    msg = R.certificate
+      ? 'No plan inside the caps reaches the target by T. The set falls short by ' + fmt(R.certificate.slack) + ' along the direction the dual ran off, so the gap is certified, not a solver failure.'
+      : (isFinite(R.E) ? 'No plan inside the caps reaches the target by T.' : 'The correction needs a direction no channel can produce: W is singular there.');
+  } else {
+    const viol = [];
+    if (M.safe.length && R.traj) {
+      const all = R.traj.concat(R.tail || []);
+      all.forEach((x, j) => M.safe.forEach(s => {
+        if (x[s.i] < s.lo || x[s.i] > s.hi) viol.push({ t: j * R.h, after: j > R.N, i: s.i });
+      }));
+    }
+    if (viol.length) {
+      bad = true;
+      const v0 = viol[0];
+      msg = `The cheapest plan drives ${FAMILIES[P._fam].states[v0.i]} outside the safe corridor at t = ${v0.t.toFixed(2)}` +
+        (v0.after ? ', after the deadline, with nothing left applied.' : '.') + ' The plan is flagged, not repaired.';
+    } else msg = M.safe.length ? 'A plan exists and stays inside the safe corridor, before and after the deadline.' : 'A plan exists. No safe corridor is being checked.';
+  }
+  vEl.textContent = msg; vEl.className = 'verdict ' + (bad ? 'bad' : 'ok');
+
+  // notes under sliders
+  const note = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+  if (P._fam === 'glucose') {
+    note('hiitNote', P.hiit ? `effect left ${(trainLeft(P.sinceHIIT) * 100).toFixed(0)}% · exercise ceiling ${(vagalLeft(P.sinceHIIT) * 100).toFixed(0)}% open` : 'exercise channel off');
+    note('sleepNote', M.note);
+  } else if (P._fam === 'toy') note('ageNote', M.note);
+  else note('sdNote', M.note);
 }
 
-// ---------- plane ----------
-function drawPlane(frac) {
-  const cv = document.getElementById('plane');
-  const { ctx, w, h } = fit(cv);
-  const pad = 28, size = Math.min(w, h) - pad * 1.6;
-  const s = { pad, size }; plane = s;
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = C.panel; ctx.fillRect(0, 0, w, h);
-  const P2 = p => toPx(p, s);
-  // grid
-  ctx.lineWidth = 1; ctx.strokeStyle = C.grid;
-  for (let v = Math.ceil(VIEW.x0 * 2) / 2; v <= VIEW.x1 + 1e-9; v += 0.5) {
-    const a = P2([v, VIEW.y0]), b = P2([v, VIEW.y1]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-    const c = P2([VIEW.x0, v]), d = P2([VIEW.x1, v]); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+// ---------------- Gramian panel ----------------
+let gramKey = '';
+function paintGram() {
+  const labels = FAMILIES[P._fam].states, n = R.n, Wd = R.Ws || R.W, p = Math.sqrt(Wd.length) | 0;
+  const g = document.getElementById('gram');
+  const names = p === n ? labels : labels.slice(0, p);
+  let mx = 0; for (const v of Wd) mx = Math.max(mx, Math.abs(v));
+  const key = [...Wd].map(v => v.toFixed(6)).join(',');
+  const html = [];
+  html.push(`<div class="r" style="grid-template-columns:86px repeat(${p},minmax(0,1fr))"><span></span>` +
+    names.map(nm => `<span class="lbl" style="text-align:center">${nm.split(' ')[0]}</span>`).join('') + '</div>');
+  for (let i = 0; i < p; i++) {
+    html.push(`<div class="r" style="grid-template-columns:86px repeat(${p},minmax(0,1fr))">` +
+      `<span class="lbl">${names[i]}</span>` +
+      Array.from({ length: p }, (_, j) => {
+        const v = Wd[i * p + j], a = mx > 0 ? Math.abs(v) / mx : 0;
+        const col = v >= 0 ? `rgba(143,211,255,${(0.08 + 0.72 * a).toFixed(3)})` : `rgba(255,92,138,${(0.08 + 0.72 * a).toFixed(3)})`;
+        return `<span class="c" style="background:${col};color:${a > 0.45 ? 'var(--deep)' : 'var(--ink)'}">${v.toFixed(3)}</span>`;
+      }).join('') + '</div>');
   }
-  ctx.strokeStyle = C.rule; ctx.lineWidth = 1.2;
-  let a = P2([0, VIEW.y0]), b = P2([0, VIEW.y1]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-  a = P2([VIEW.x0, 0]); b = P2([VIEW.x1, 0]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-  ctx.fillStyle = C.muted; ctx.font = `11px ${C.mono}`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  for (let v = -1; v <= 3; v++) { const q = P2([v, VIEW.y0]); ctx.fillText(v, q[0], q[1] + 4); }
-  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  for (let v = -1; v <= 3; v++) { const q = P2([VIEW.x0, v]); ctx.fillText(v, q[0] - 5, q[1]); }
-  ctx.font = `12px ${C.body}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-  const xl = P2([VIEW.x1, 0]); ctx.fillText('x₁ inflammatory load →', xl[0] - 4, xl[1] - 4);
-  ctx.save(); const yl = P2([0, VIEW.y1]); ctx.translate(yl[0] + 14, yl[1] + 4); ctx.rotate(Math.PI / 2); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-  ctx.fillText('x₂ tissue damage →', 0, 0); ctx.restore();
+  g.innerHTML = html.join('');
+  const unchanged = P._fam === 'cortex' && gramKey === key;
+  document.getElementById('gram-cap').innerHTML =
+    (unchanged ? '<span class="chip">identical to the last state of the page</span> ' : '') +
+    `Entry (i,j) is how much the available channels couple coordinate i to coordinate j at the deadline. ` +
+    (p < n ? 'Shown for the full state, while the cost is scored on the targeted outputs only.' : '');
+  gramKey = key;
+  // reach vs measurement
+  const tb = document.getElementById('axes').querySelector('tbody');
+  tb.textContent = '';
+  const eW = jacobi(Wd, p), O = R.O, eO = R.obsEig;
+  const wmax = eW.w[0] || 1, omax = Math.max(...eO.w, 1e-12);
+  eW.w.forEach((w, i) => {
+    const q = eW.Q[i];
+    let m = 0;
+    for (let a = 0; a < p; a++) for (let b = 0; b < p; b++) m += q[a] * O[a * n + b] * q[b];
+    const push = w / wmax, see = m / omax;
+    const verdict = push > 0.12 ? (see > 0.12 ? 'push and watch' : 'push blind') : (see > 0.12 ? 'watch, cannot move' : 'out of reach both ways');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${dirName(q, labels.slice(0, p))}</td><td>${fmt(w)}</td><td>${fmt(m)}</td>` +
+      `<td style="text-align:right"><span class="chip${push > 0.12 && see > 0.12 ? '' : ' warn'}">${verdict}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
 
-  ctx.save();
-  ctx.beginPath(); const c0 = P2([VIEW.x0, VIEW.y1]); ctx.rect(c0[0], c0[1], size, size); ctx.clip();
-  const eff = R.eff;
-  // safe box
-  if (P.safeOn) {
-    const p0 = P2([-P.smax, P.smax]), p1 = P2([P.smax, -P.smax]);
-    ctx.fillStyle = alpha(C.bad, 0.07);
-    ctx.beginPath(); ctx.rect(c0[0], c0[1], size, size); ctx.rect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); ctx.fill('evenodd');
-    ctx.strokeStyle = alpha(C.bad, 0.5); ctx.setLineDash([2, 4]); ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]); ctx.setLineDash([]);
+// ---------------- canvas helpers ----------------
+let C = {};
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['ground', 'deep', 'panel', 'panel2', 'ink', 'dim', 'line', 'grid', 'sky', 'pink', 'sand', 'good'])
+    C[k] = cs.getPropertyValue('--' + k).trim();
+  C.f = '"Hanken Grotesk",system-ui,sans-serif';
+}
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  const w = Math.max(10, Math.round(r.width * dpr)), h = Math.max(10, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, r.width, r.height);
+  return { ctx, w: r.width, h: r.height };
+}
+const rgba = (hex, a) => {
+  const h = hex.replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+function poly(ctx, pts, close) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); if (close) ctx.closePath(); }
+
+// ---------------- the plane ----------------
+let view = null;
+function drawPlane() {
+  const cv = document.getElementById('plane'), { ctx, w, h } = fit(cv);
+  const M = R.M, n = R.n, labels = FAMILIES[P._fam].states;
+  const A0 = M.P[0], A1 = M.P[1];
+  const px = x => [dot2(A0, x), dot2(A1, x)];
+  // gather everything for autoscale
+  const pool = [px(M.x0), px(M.xT), px(R.xf)];
+  if (R.traj) R.traj.forEach(x => pool.push(px(x)));
+  if (R.tail) R.tail.forEach(x => pool.push(px(x)));
+  R.free.forEach(x => pool.push(px(x)));
+  if (R.capShadow) R.capShadow.forEach(p => pool.push(p));
+  let x0 = Math.min(...pool.map(p => p[0])), x1 = Math.max(...pool.map(p => p[0]));
+  let y0 = Math.min(...pool.map(p => p[1])), y1 = Math.max(...pool.map(p => p[1]));
+  const padx = Math.max(0.35, (x1 - x0) * 0.16), pady = Math.max(0.35, (y1 - y0) * 0.16);
+  x0 -= padx; x1 += padx; y0 -= pady; y1 += pady;
+  const m = { l: 52, r: 18, t: 14, b: 38 };
+  const X = v => m.l + (v - x0) / (x1 - x0) * (w - m.l - m.r);
+  const Y = v => m.t + (y1 - v) / (y1 - y0) * (h - m.t - m.b);
+  view = { x0, x1, y0, y1, m, w, h, X, Y, px, A0, A1 };
+
+  ctx.fillStyle = C.panel; ctx.fillRect(0, 0, w, h);
+  // grid
+  const ticks = (lo, hi) => { const sp = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))) * ([1, 2, 5, 10].find(f => (hi - lo) / (f * Math.pow(10, Math.floor(Math.log10((hi - lo) / 4)))) <= 6) || 1); const out = []; for (let v = Math.ceil(lo / sp) * sp; v <= hi; v += sp) out.push(+v.toFixed(10)); return out; };
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.font = `11px ${C.f}`; ctx.fillStyle = C.dim;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (const v of ticks(x0, x1)) { const x = X(v); ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, h - m.b); ctx.stroke(); ctx.fillText(String(v), x, h - m.b + 7); }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (const v of ticks(y0, y1)) { const y = Y(v); ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(w - m.r, y); ctx.stroke(); ctx.fillText(String(v), m.l - 7, y); }
+  ctx.strokeStyle = rgba('#8fd3ff', 0.3);
+  if (x0 < 0 && x1 > 0) { ctx.beginPath(); ctx.moveTo(X(0), m.t); ctx.lineTo(X(0), h - m.b); ctx.stroke(); }
+  if (y0 < 0 && y1 > 0) { ctx.beginPath(); ctx.moveTo(m.l, Y(0)); ctx.lineTo(w - m.r, Y(0)); ctx.stroke(); }
+  // axis names
+  const ax = M.P.map(row => labels[row.findIndex(v => Math.abs(v) > 0.5)] || '');
+  ctx.fillStyle = C.dim; ctx.font = `12px ${C.f}`;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(ax[0] + ' →', w - m.r, h - m.b - 5);
+  ctx.save(); ctx.translate(m.l + 14, m.t + 4); ctx.rotate(Math.PI / 2); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+  ctx.fillText(ax[1] + ' →', 0, 0); ctx.restore();
+
+  ctx.save(); ctx.beginPath(); ctx.rect(m.l, m.t, w - m.l - m.r, h - m.t - m.b); ctx.clip();
+
+  // safe corridor
+  if (M.safe.length) {
+    ctx.fillStyle = rgba('#ff5c8a', 0.10);
+    const L = m.l, Tp = m.t, Rt = w - m.r, Bt = h - m.b;
+    for (const s of M.safe) {
+      const axis = M.P.findIndex(row => Math.abs(row[s.i]) > 0.5);
+      if (axis === 0) {
+        if (s.lo > x0) ctx.fillRect(L, Tp, Math.min(X(s.lo), Rt) - L, Bt - Tp);
+        if (s.hi < x1) ctx.fillRect(Math.max(X(s.hi), L), Tp, Rt - Math.max(X(s.hi), L), Bt - Tp);
+      } else if (axis === 1) {
+        if (s.hi < y1) ctx.fillRect(L, Tp, Rt - L, Math.min(Y(s.hi), Bt) - Tp);
+        if (s.lo > y0) ctx.fillRect(L, Math.max(Y(s.lo), Tp), Rt - L, Bt - Math.max(Y(s.lo), Tp));
+      }
+    }
   }
   // vector field of A
-  ctx.strokeStyle = alpha(C.free, 0.35); ctx.fillStyle = alpha(C.free, 0.35); ctx.lineWidth = 1;
-  for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) {
-    const x = [VIEW.x0 + (i + 0.5) * (VIEW.x1 - VIEW.x0) / 13, VIEW.y0 + (j + 0.5) * (VIEW.y1 - VIEW.y0) / 13];
-    const v = mv(eff.A, x), L = Math.hypot(v[0], v[1]);
+  const Am = M.A(0);
+  ctx.strokeStyle = rgba('#8fd3ff', 0.16); ctx.lineWidth = 1;
+  for (let i = 0; i <= 11; i++) for (let j = 0; j <= 11; j++) {
+    const gx = x0 + (i + 0.5) * (x1 - x0) / 12, gy = y0 + (j + 0.5) * (y1 - y0) / 12;
+    const st = new Float64Array(n);
+    for (let k = 0; k < n; k++) st[k] = gx * A0[k] + gy * A1[k];
+    const v = new Float64Array(n);
+    for (let a = 0; a < n; a++) { let s = 0; for (let b = 0; b < n; b++) s += Am[a * n + b] * st[b]; v[a] = s; }
+    const d = [dot2(A0, v), dot2(A1, v)], L = Math.hypot(d[0] / (x1 - x0), d[1] / (y1 - y0));
     if (L < 1e-9) continue;
-    const len = 0.13 * Math.min(1, 0.35 + 0.35 * Math.log1p(L));
-    const pA = P2(x), pB = P2([x[0] + v[0] / L * len, x[1] + v[1] / L * len]);
-    arrow(ctx, pA, pB, 4);
+    const sc = 0.055 / L;
+    ctx.beginPath(); ctx.moveTo(X(gx), Y(gy));
+    ctx.lineTo(X(gx + d[0] * sc * (x1 - x0)), Y(gy + d[1] * sc * (y1 - y0)));
+    ctx.stroke();
   }
-  // capped set
-  if (R.capSet) {
-    ctx.beginPath(); R.capSet.forEach((p, i) => { const q = P2(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath();
-    ctx.fillStyle = alpha(C.cap, 0.08); ctx.fill();
-    ctx.strokeStyle = C.cap; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+  // capped reachable shadow
+  if (R.capShadow && M.capOn) {
+    poly(ctx, R.capShadow.map(p => [X(p[0]), Y(p[1])]), true);
+    ctx.fillStyle = rgba('#ffc48a', 0.07); ctx.fill();
+    ctx.strokeStyle = rgba('#ffc48a', 0.75); ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
   }
-  // W ellipse around untreated endpoint
-  const e = R.me.eig, xf = R.xf;
-  if (eff.B.length) {
-    const r1 = Math.sqrt(P.Eb * Math.max(0, e.w[0])), r2 = Math.sqrt(P.Eb * Math.max(0, e.w[1]));
+  // W ellipse around the untreated endpoint
+  const Wd = R.Ws || R.W, pdim = Math.round(Math.sqrt(Wd.length));
+  const e2 = (() => { // 2x2 projection P W P'
+    const g = [0, 1].map(a => [0, 1].map(b => {
+      let s = 0;
+      for (let i = 0; i < pdim; i++) for (let j = 0; j < pdim; j++) s += M.P[a][i] * Wd[i * pdim + j] * M.P[b][j];
+      return s;
+    }));
+    return jacobi(Float64Array.from([g[0][0], g[0][1], g[1][0], g[1][1]]), 2);
+  })();
+  const cen = px(R.xf);
+  const r1 = Math.sqrt(Math.max(0, P.Eb * e2.w[0])), r2 = Math.sqrt(Math.max(0, P.Eb * e2.w[1]));
+  const ell = [];
+  for (let i = 0; i <= 160; i++) {
+    const t = i / 160 * 2 * Math.PI, a = Math.cos(t) * r1, b = Math.sin(t) * r2;
+    ell.push([X(cen[0] + a * e2.Q[0][0] + b * e2.Q[1][0]), Y(cen[1] + a * e2.Q[0][1] + b * e2.Q[1][1])]);
+  }
+  poly(ctx, ell, true);
+  ctx.fillStyle = rgba('#8fd3ff', 0.14); ctx.fill();
+  ctx.strokeStyle = C.sky; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.strokeStyle = rgba('#8fd3ff', 0.6);
+  [[r1, e2.Q[0]], [r2, e2.Q[1]]].forEach(([r, q]) => {
     ctx.beginPath();
-    for (let i = 0; i <= 120; i++) {
-      const t = i / 120 * 2 * Math.PI, c = Math.cos(t) * r1, sn = Math.sin(t) * r2;
-      const q = P2([xf[0] + c * e.q[0][0] + sn * e.q[1][0], xf[1] + c * e.q[0][1] + sn * e.q[1][1]]);
-      i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
-    }
-    ctx.closePath(); ctx.fillStyle = alpha(C.reach, 0.16); ctx.fill(); ctx.strokeStyle = C.reach; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.strokeStyle = alpha(C.reach, 0.8);
-    [[r1, e.q[0], 'q₁'], [r2, e.q[1], 'q₂']].forEach(([r, q, lab]) => {
-      const A1 = P2([xf[0] - r * q[0], xf[1] - r * q[1]]), A2 = P2([xf[0] + r * q[0], xf[1] + r * q[1]]);
-      ctx.beginPath(); ctx.moveTo(A1[0], A1[1]); ctx.lineTo(A2[0], A2[1]); ctx.stroke();
-      if (r * s.size / (VIEW.x1 - VIEW.x0) > 18) { ctx.fillStyle = C.reach; ctx.font = `11px ${C.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lab, A2[0] + 3, A2[1] - 2); }
-    });
-    ctx.setLineDash([]);
-  }
+    ctx.moveTo(X(cen[0] - r * q[0]), Y(cen[1] - r * q[1]));
+    ctx.lineTo(X(cen[0] + r * q[0]), Y(cen[1] + r * q[1]));
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
   // untreated path
-  if (R.trajNone) {
-    ctx.strokeStyle = C.free; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
-    ctx.beginPath(); R.trajNone.forEach((x, i) => { const q = P2(x); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.setLineDash([]);
-    const q = P2(xf); ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, 2 * Math.PI); ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C.free; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.fillStyle = C.free; ctx.font = `11px ${C.mono}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('untreated end', q[0] + 7, q[1] + 3);
+  ctx.strokeStyle = rgba('#9fc0da', 0.85); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  poly(ctx, R.free.map(x => { const q = px(x); return [X(q[0]), Y(q[1])]; }));
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(X(cen[0]), Y(cen[1]), 4.5, 0, 7); ctx.fillStyle = C.panel; ctx.fill();
+  ctx.strokeStyle = C.dim; ctx.lineWidth = 1.5; ctx.stroke();
+  if (w > 520) {
+    ctx.fillStyle = C.dim; ctx.font = `11px ${C.f}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('untreated end', X(cen[0]) + 7, Y(cen[1]) + 4);
   }
-  // correction d
-  { const qa = P2(xf), qb = P2(eff.xT); ctx.strokeStyle = alpha(C.plan, 0.7); ctx.fillStyle = alpha(C.plan, 0.7); ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]); arrow(ctx, qa, qb, 7); ctx.setLineDash([]);
-    const mid = [(qa[0] + qb[0]) / 2, (qa[1] + qb[1]) / 2]; ctx.font = `italic 13px ${C.body}`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('d', mid[0] + 5, mid[1] - 3); }
-  // uncapped plan ghost
-  if (R.trajFree) {
-    ctx.strokeStyle = alpha(C.plan, 0.6); ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
-    ctx.beginPath(); R.trajFree.forEach((x, i) => { const q = P2(x); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.setLineDash([]);
-  }
-  // plan
-  const tr = R.traj;
-  if (tr) {
-    ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-    for (let i = 1; i < tr.length; i++) {
-      const out = P.safeOn && (Math.abs(tr[i][0]) > P.smax || Math.abs(tr[i][1]) > P.smax);
-      ctx.strokeStyle = out ? C.bad : C.plan;
-      const qa = P2(tr[i - 1]), qb = P2(tr[i]); ctx.beginPath(); ctx.moveTo(qa[0], qa[1]); ctx.lineTo(qb[0], qb[1]); ctx.stroke();
+  // the plan, then the drift after the deadline
+  if (R.traj) {
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.strokeStyle = C.pink;
+    poly(ctx, R.traj.map(x => { const q = px(x); return [X(q[0]), Y(q[1])]; })); ctx.stroke();
+    if (R.tail) {
+      ctx.setLineDash([2, 5]); ctx.lineWidth = 2; ctx.strokeStyle = rgba('#ff5c8a', 0.8);
+      poly(ctx, R.tail.map(x => { const q = px(x); return [X(q[0]), Y(q[1])]; })); ctx.stroke(); ctx.setLineDash([]);
+      const end = px(R.tail[R.tail.length - 1]);
+      ctx.beginPath(); ctx.arc(X(end[0]), Y(end[1]), 3, 0, 7); ctx.fillStyle = rgba('#ff5c8a', 0.8); ctx.fill();
     }
     ctx.lineCap = 'butt';
-    const k = Math.min(tr.length - 1, Math.round(frac * (tr.length - 1)));
-    const q = P2(tr[k]); ctx.beginPath(); ctx.arc(q[0], q[1], 5.5, 0, 2 * Math.PI); ctx.fillStyle = C.plan; ctx.fill();
-    ctx.strokeStyle = C.panel; ctx.lineWidth = 2; ctx.stroke();
   }
-  // drug pushes from x0
-  const q0 = P2(eff.x0);
-  eff.B.forEach((bk, i) => {
-    const col = i === 0 ? C.plan : C.u2, sc = 0.45;
-    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.6;
-    const tip = P2([eff.x0[0] - bk[0] * sc, eff.x0[1] - bk[1] * sc]);
-    arrow(ctx, q0, tip, 7);
-    ctx.font = `11px ${C.mono}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('b' + (i + 1 === 1 ? '₁' : '₂'), tip[0] + (tip[0] - q0[0]) * 0.25, tip[1] + (tip[1] - q0[1]) * 0.25 + (tip[1] === q0[1] ? -9 : 0));
-  });
   ctx.restore();
   // handles
-  ctx.fillStyle = C.ink; ctx.strokeStyle = C.panel; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.rect(q0[0] - 6.5, q0[1] - 6.5, 13, 13); ctx.fill(); ctx.stroke();
-  const qt = P2(eff.xT);
-  ctx.strokeStyle = C.panel; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(qt[0] - 9, qt[1]); ctx.lineTo(qt[0] + 9, qt[1]); ctx.moveTo(qt[0], qt[1] - 9); ctx.lineTo(qt[0], qt[1] + 9); ctx.stroke();
+  const q0 = px(M.x0), qt = px(M.xT);
+  ctx.fillStyle = C.ink; ctx.strokeStyle = C.panel; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.rect(X(q0[0]) - 6, Y(q0[1]) - 6, 12, 12); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = C.panel; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(X(qt[0]) - 9, Y(qt[1])); ctx.lineTo(X(qt[0]) + 9, Y(qt[1]));
+  ctx.moveTo(X(qt[0]), Y(qt[1]) - 9); ctx.lineTo(X(qt[0]), Y(qt[1]) + 9); ctx.stroke();
   ctx.strokeStyle = C.good; ctx.lineWidth = 3; ctx.stroke();
-  ctx.font = `12px ${C.body}`; ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-  ctx.fillText('x₀', q0[0] + 9, q0[1] - 6);
-  ctx.fillStyle = C.good; ctx.textBaseline = 'top'; ctx.fillText('target', qt[0] + 10, qt[1] + 4);
+  ctx.font = `12px ${C.f}`; ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+  ctx.fillText('start', X(q0[0]) + 10, Y(q0[1]) - 5);
+  ctx.fillStyle = C.good; ctx.textBaseline = 'top'; ctx.fillText('target', X(qt[0]) + 11, Y(qt[1]) + 4);
 }
+const dot2 = (row, x) => { let s = 0; for (let i = 0; i < row.length; i++) s += row[i] * x[i]; return s; };
 
-// ---------- strip charts ----------
-function frame(ctx, w, h, xr, yr, opts) {
-  const m = { l: 44, r: 12, t: 10, b: 26 };
-  const X = x => m.l + (x - xr[0]) / (xr[1] - xr[0]) * (w - m.l - m.r);
-  const Y = opts.log
-    ? y => m.t + (Math.log10(yr[1]) - Math.log10(y)) / (Math.log10(yr[1]) - Math.log10(yr[0])) * (h - m.t - m.b)
-    : y => m.t + (yr[1] - y) / (yr[1] - yr[0]) * (h - m.t - m.b);
-  ctx.clearRect(0, 0, w, h); ctx.fillStyle = C.panel; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.font = `10.5px ${C.mono}`; ctx.fillStyle = C.muted;
+// ---------------- strip charts ----------------
+function frame(cv, xr, yr, opt) {
+  const { ctx, w, h } = fit(cv);
+  const m = { l: 46, r: 14, t: 12, b: 26 };
+  const lg = opt.log;
+  const X = v => m.l + (v - xr[0]) / (xr[1] - xr[0]) * (w - m.l - m.r);
+  const Y = lg
+    ? v => m.t + (Math.log10(yr[1]) - Math.log10(Math.max(v, yr[0]))) / (Math.log10(yr[1]) - Math.log10(yr[0])) * (h - m.t - m.b)
+    : v => m.t + (yr[1] - v) / (yr[1] - yr[0]) * (h - m.t - m.b);
+  ctx.fillStyle = C.panel; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.font = `10.5px ${C.f}`; ctx.fillStyle = C.dim;
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  for (const t of opts.yt) { const y = Y(t); ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(w - m.r, y); ctx.stroke(); ctx.fillText(opts.yf(t), m.l - 6, y); }
+  for (const t of opt.yt) { const y = Y(t); ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(w - m.r, y); ctx.stroke(); ctx.fillText(opt.yf(t), m.l - 6, y); }
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  for (const t of opts.xt) { const x = X(t); ctx.fillText(opts.xf(t), x, h - m.b + 6); }
-  return { X, Y, m };
+  for (const t of opt.xt) ctx.fillText(opt.xf(t), X(t), h - m.b + 6);
+  return { ctx, w, h, m, X, Y };
 }
-function line(ctx, pts, X, Y, col, wd, dash) {
-  ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath();
-  let pen = false;
-  for (const [x, y] of pts) { if (!isFinite(y)) { pen = false; continue; } const px = X(x), py = Y(y); pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; }
+function line(ctx, pts, X, Y, col, lw, dash) {
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []);
+  ctx.beginPath(); let pen = false;
+  for (const [x, y] of pts) {
+    if (!isFinite(y)) { pen = false; continue; }
+    const px = X(x), py = Y(y);
+    pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true;
+  }
   ctx.stroke(); ctx.setLineDash([]);
 }
-function tag(ctx, text, x, y, col) { ctx.fillStyle = col; ctx.font = `11px ${C.mono}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(text, x, y - 2); }
+function tag(ctx, text, x, y, col) { ctx.fillStyle = col; ctx.font = `11px ${C.f}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(text, x, y - 2); }
 function logRange(vals) {
   const f = vals.filter(v => isFinite(v) && v > 0);
-  let lo = Math.min(...f), hi = Math.max(...f);
-  if (!f.length) { lo = 0.01; hi = 10; }
-  lo = Math.max(1e-4, Math.pow(10, Math.floor(Math.log10(lo)))); hi = Math.min(1e5, Math.pow(10, Math.ceil(Math.log10(hi))));
-  if (hi <= lo) hi = lo * 10;
+  if (!f.length) return [0.01, 10];
+  let lo = Math.pow(10, Math.floor(Math.log10(Math.min(...f)))), hi = Math.pow(10, Math.ceil(Math.log10(Math.max(...f))));
+  lo = Math.max(lo, 1e-5); if (hi <= lo) hi = lo * 10;
   return [lo, hi];
 }
-const decades = r => { const t = []; for (let e = Math.log10(r[0]); e <= Math.log10(r[1]) + 1e-9; e++) t.push(Math.pow(10, Math.round(e))); return t; };
-const sci = v => v >= 1 && v < 1e4 ? String(v) : v >= 0.01 && v < 1 ? String(+v.toPrecision(1)) : '1e' + Math.round(Math.log10(v));
+const decades = r => { const t = []; for (let e = Math.round(Math.log10(r[0])); e <= Math.round(Math.log10(r[1])); e++) t.push(Math.pow(10, e)); return t; };
+const sci = v => v >= 1 && v < 1e4 ? String(v) : v >= 0.001 && v < 1 ? String(+v.toPrecision(1)) : '1e' + Math.round(Math.log10(v));
 
-function drawU(frac) {
-  const { ctx, w, h } = fit(document.getElementById('c-u'));
-  const N = R.N, T = P.T;
-  let ymax = 0.5;
+function drawU() {
+  const cv = document.getElementById('c-u'), T = P.T, M = R.M;
+  let ymax = 0.4;
   [R.u, R.uFree].forEach(us => us && us.forEach(uk => uk.forEach(v => { if (isFinite(v)) ymax = Math.max(ymax, Math.abs(v)); })));
-  if (P.capOn) ymax = Math.max(ymax, R.eff.U);
-  ymax *= 1.12;
-  const step = ymax > 4 ? 2 : ymax > 2 ? 1 : 0.5, yt = [];
-  for (let v = -Math.floor(ymax / step) * step; v <= ymax; v += step) yt.push(+v.toFixed(2));
-  const { X, Y, m } = frame(ctx, w, h, [0, T], [-ymax, ymax], { yt, yf: v => v, xt: [0, T / 2, T], xf: v => v.toFixed(2), xl: 't' });
-  if (P.capOn && isFinite(R.eff.U)) {
-    ctx.fillStyle = alpha(C.cap, 0.08);
-    ctx.fillRect(m.l, Y(ymax), w - m.l - m.r, Y(R.eff.U) - Y(ymax));
-    ctx.fillRect(m.l, Y(-R.eff.U), w - m.l - m.r, Y(-ymax) - Y(-R.eff.U));
-    line(ctx, [[0, R.eff.U], [T, R.eff.U]], X, Y, C.cap, 1, [5, 4]);
-    line(ctx, [[0, -R.eff.U], [T, -R.eff.U]], X, Y, C.cap, 1, [5, 4]);
-  }
-  line(ctx, [[0, 0], [T, 0]], X, Y, C.rule, 1);
-  const cols = [C.plan, C.u2];
-  if (R.uFree && R.u !== R.uFree) R.uFree.forEach((uk, k) => line(ctx, uk.map((v, i) => [i * H, v]), X, Y, alpha(cols[k], 0.65), 1.3, [4, 4]));
-  if (R.u) R.u.forEach((uk, k) => line(ctx, uk.map((v, i) => [i * H, v]), X, Y, cols[k], 2.2));
-  if (!R.u) { ctx.fillStyle = C.bad; ctx.font = `12px ${C.body}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('No admissible plan', (m.l + w - m.r) / 2, h / 2 - 12); }
-  if (R.u) {
-    R.u.forEach((uk, k) => tag(ctx, 'u' + (k ? '₂' : '₁'), w - m.r - k * 26, m.t + 14, cols[k]));
-    const x = X(frac * T); ctx.strokeStyle = alpha(C.ink, 0.35); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, h - m.b); ctx.stroke();
-  }
+  let capmax = 0;
+  if (M.capOn) R.G.Us.forEach(U => U.forEach(u => { if (isFinite(u)) capmax = Math.max(capmax, u); }));
+  // show the ceiling where it is near the plan, not when it dwarfs it
+  ymax = Math.min(Math.max(ymax * 1.15, Math.min(capmax * 1.1, ymax * 3)), 40);
+  const step = ymax > 8 ? 4 : ymax > 4 ? 2 : ymax > 1.6 ? 1 : 0.5, yt = [];
+  for (let v = -Math.floor(ymax / step) * step; v <= ymax; v += step) yt.push(+v.toFixed(3));
+  const { ctx, w, h, m, X, Y } = frame(cv, [0, T], [-ymax, ymax], { yt, yf: v => String(v), xt: [0, T / 2, T], xf: v => v.toFixed(2) });
+  // caps as bands
+  if (M.capOn) R.G.Us[0].forEach((_, k) => {
+    const col = [C.pink, C.sky, C.sand][k % 3];
+    const up = [], dn = [];
+    for (let j = 0; j <= R.N; j += 2) { const t = j * R.h, U = R.G.Us[j][k]; if (isFinite(U)) { up.push([t, U]); dn.push([t, -U]); } }
+    if (!up.length) return;
+    line(ctx, up, X, Y, rgba(col === C.pink ? '#ff5c8a' : col === C.sky ? '#8fd3ff' : '#ffc48a', 0.45), 1, [4, 3]);
+    line(ctx, dn, X, Y, rgba(col === C.pink ? '#ff5c8a' : col === C.sky ? '#8fd3ff' : '#ffc48a', 0.45), 1, [4, 3]);
+  });
+  line(ctx, [[0, 0], [T, 0]], X, Y, rgba('#8fd3ff', 0.25), 1);
+  if (R.uFree && R.u !== R.uFree) R.uFree.forEach((uk, k) => line(ctx, uk.map((v, j) => [j * R.h, v]), X, Y, rgba(['#ff5c8a', '#8fd3ff', '#ffc48a'][k % 3], 0.5), 1.2, [2, 3]));
+  if (R.u) R.u.forEach((uk, k) => line(ctx, uk.map((v, j) => [j * R.h, v]), X, Y, [C.pink, C.sky, C.sand][k % 3], 2.2));
+  if (!R.u) { ctx.fillStyle = C.pink; ctx.font = `13px ${C.f}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('no admissible plan', (m.l + w - m.r) / 2, h / 2); }
+  else M.channelNames.forEach((nm, k) => tag(ctx, nm, w - m.r, m.t + 13 + k * 13, [C.pink, C.sky, C.sand][k % 3]));
 }
 
-function drawSweep(id, data, xKey, xr, cur, xl, xt) {
-  const { ctx, w, h } = fit(document.getElementById(id));
+function drawSweep(id, data, xr, cur, opt) {
+  const cv = document.getElementById(id);
   const yr = logRange(data.flatMap(d => [d.E, d.V, d.wmin, d.wmax]));
-  const { X, Y, m } = frame(ctx, w, h, xr, yr, { log: true, yt: decades(yr), yf: sci, xt, xf: v => String(v), xl });
+  const { ctx, w, h, m, X, Y } = frame(cv, xr, yr, { log: true, yt: decades(yr), yf: sci, xt: opt.xt, xf: opt.xf });
   // infeasible shading
-  ctx.fillStyle = alpha(C.bad, 0.09);
-  const capRows = data.filter(d => d.capped !== false && (xKey === 'a' || d.capped));
-  for (let i = 0; i < capRows.length; i++) if (capRows[i].V === Infinity) {
-    const x0 = X(i ? (capRows[i - 1][xKey] + capRows[i][xKey]) / 2 : xr[0]);
-    const x1 = X(i < capRows.length - 1 ? (capRows[i][xKey] + capRows[i + 1][xKey]) / 2 : xr[1]);
-    ctx.fillRect(x0, m.t, x1 - x0, h - m.t - m.b);
-  }
-  line(ctx, data.map(d => [d[xKey], Math.max(yr[0], d.wmax)]), X, Y, alpha(C.reach, 0.45), 1.4);
-  line(ctx, data.map(d => [d[xKey], d.wmin > 0 ? Math.max(yr[0], d.wmin) : NaN]), X, Y, C.reach, 2);
-  line(ctx, data.map(d => [d[xKey], d.E]), X, Y, C.plan, 1.4, [4, 4]);
-  if (P.capOn) line(ctx, capRows.map(d => [d[xKey], d.V]), X, Y, C.plan, 2.2);
-  const xc = X(cur); ctx.strokeStyle = alpha(C.ink, 0.5); ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+  ctx.fillStyle = rgba('#ff5c8a', 0.12);
+  data.forEach((d, i) => {
+    if (d.V !== Infinity) return;
+    const a = i ? (data[i - 1].x + d.x) / 2 : xr[0], b = i < data.length - 1 ? (d.x + data[i + 1].x) / 2 : xr[1];
+    ctx.fillRect(X(a), m.t, X(b) - X(a), h - m.t - m.b);
+  });
+  line(ctx, data.map(d => [d.x, d.wmax]), X, Y, rgba('#8fd3ff', 0.45), 1.3);
+  line(ctx, data.map(d => [d.x, d.wmin > 0 ? d.wmin : NaN]), X, Y, C.sky, 1.9);
+  line(ctx, data.map(d => [d.x, d.E]), X, Y, rgba('#ff5c8a', 0.55), 1.3, [3, 3]);
+  line(ctx, data.map(d => [d.x, d.V === Infinity ? NaN : d.V]), X, Y, C.pink, 2.3);
+  const xc = X(cur);
+  ctx.strokeStyle = rgba('#eef6fc', 0.5); ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
   ctx.beginPath(); ctx.moveTo(xc, m.t); ctx.lineTo(xc, h - m.b); ctx.stroke(); ctx.setLineDash([]);
-  // labels at right edge
-  const last = data[data.length - 1];
-  const lab = [];
-  if (isFinite(last.wmin) && last.wmin > 0) lab.push(['w₂ (min)', Y(Math.max(yr[0], last.wmin)), C.reach]);
-  lab.push(['w₁', Y(Math.max(yr[0], last.wmax)), alpha(C.reach, 0.8)]);
-  if (isFinite(last.E)) lab.push([P.capOn ? 'E*' : 'E* = V', Y(last.E), C.plan]);
-  const lastV = capRows.length ? capRows[capRows.length - 1].V : NaN;
-  if (P.capOn && isFinite(lastV)) lab.push(['V', Y(lastV), C.plan]);
-  lab.sort((p, q) => p[1] - q[1]);
+  const last = data[data.length - 1], lab = [];
+  if (last.wmin > 0) lab.push(['w min', Y(last.wmin), C.sky]);
+  lab.push(['w max', Y(last.wmax), rgba('#8fd3ff', 0.75)]);
+  if (isFinite(last.E)) lab.push(['E*', Y(last.E), rgba('#ff5c8a', 0.75)]);
+  if (isFinite(last.V) && last.V !== last.E) lab.push(['V', Y(last.V), C.pink]);
+  lab.sort((a, b) => a[1] - b[1]);
   for (let i = 1; i < lab.length; i++) if (lab[i][1] - lab[i - 1][1] < 12) lab[i][1] = lab[i - 1][1] + 12;
   for (const [t, y, c] of lab) tag(ctx, t, w - m.r - 2, Math.min(h - m.b, Math.max(m.t + 12, y)), c);
-  if (P.capOn && capRows.some(d => d.V === Infinity)) {
-    ctx.fillStyle = C.bad; ctx.font = `11px ${C.body}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    const i = capRows.findIndex(d => d.V === Infinity);
-    ctx.fillText('V = ∞', X(capRows[i][xKey]) + 4, m.t + 2);
+  if (data.some(d => d.V === Infinity)) {
+    const i = data.findIndex(d => d.V === Infinity);
+    ctx.fillStyle = C.pink; ctx.font = `11px ${C.f}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('no admissible plan', Math.min(X(data[i].x) + 4, w - 110), m.t + 2);
   }
 }
 
-// ---------- loop ----------
-let dirty = true, playing = true, t0 = performance.now();
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-if (reduce.matches) playing = false;
-function changed(presetKeep) {
-  if (!presetKeep) { activePreset = null; markPreset(); }
-  syncControls(); dirty = true;
-}
-function markPreset() {
-  document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === activePreset)));
-}
-function frameLoop(now) {
-  if (dirty) { compute(); updateGauges(); dirty = 'charts'; }
-  const period = 3200, frac = playing ? Math.min(1, ((now - t0) % (period + 700)) / period) : 1;
-  drawPlane(frac);
-  drawU(frac);
-  if (dirty === 'charts') {
-    drawSweep('c-age', AGE, 'a', [0, 1], P.age, 'age a', [0, 0.5, 1]);
-    drawSweep('c-T', HOR, 'T', [0, 6], P.T, 'horizon T', [0, 2, 4, 6]);
-    dirty = false;
-  }
-  requestAnimationFrame(frameLoop);
+function paint() {
+  paintReadout(); paintGram(); drawPlane(); drawU();
+  const K = KNOB[P._knob];
+  document.getElementById('sweep-title').textContent = K.label;
+  document.getElementById('sweep-cap').textContent = K.cap;
+  drawSweep('c-k', SWK, [K.lo, K.hi], P[P._knob], { xt: [K.lo, (K.lo + K.hi) / 2, K.hi], xf: K.fmt });
+  const Tmax = Math.max(P.T * 2.2, 3);
+  drawSweep('c-T', SWT, [0, Tmax], P.T, { xt: [0, Tmax / 2, Tmax], xf: v => v.toFixed(1) });
 }
 
-// ---------- interaction ----------
+// ---------------- interaction ----------------
+const planeCv = document.getElementById('plane');
 let drag = null;
-function pointerPos(ev) { const r = ev.currentTarget.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
-const cvPlane = document.getElementById('plane');
-cvPlane.addEventListener('pointerdown', ev => {
-  if (!R || !plane) return;
-  const p = pointerPos(ev), q0 = toPx(R.eff.x0, plane), qt = toPx(R.eff.xT, plane);
-  const d0 = Math.hypot(p[0] - q0[0], p[1] - q0[1]), dt = Math.hypot(p[0] - qt[0], p[1] - qt[1]);
-  if (Math.min(d0, dt) > 22) return;
-  drag = d0 <= dt ? 'x0' : 'xT';
-  cvPlane.setPointerCapture(ev.pointerId); ev.preventDefault();
+const at = ev => { const r = ev.currentTarget.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+function nearest(p) {
+  if (!view || !R) return null;
+  const q0 = view.px(R.M.x0), qt = view.px(R.M.xT);
+  const d0 = Math.hypot(p[0] - view.X(q0[0]), p[1] - view.Y(q0[1]));
+  const dt = Math.hypot(p[0] - view.X(qt[0]), p[1] - view.Y(qt[1]));
+  if (Math.min(d0, dt) > 24) return null;
+  return d0 <= dt ? 'x0' : 'xT';
+}
+planeCv.addEventListener('pointerdown', ev => {
+  const k = nearest(at(ev)); if (!k) return;
+  drag = k; planeCv.setPointerCapture(ev.pointerId); ev.preventDefault();
 });
-cvPlane.addEventListener('pointermove', ev => {
-  if (!plane || !R) return;
-  const p = pointerPos(ev);
-  if (!drag) {
-    const q0 = toPx(R.eff.x0, plane), qt = toPx(R.eff.xT, plane);
-    cvPlane.style.cursor = Math.min(Math.hypot(p[0] - q0[0], p[1] - q0[1]), Math.hypot(p[0] - qt[0], p[1] - qt[1])) < 22 ? 'grab' : 'crosshair';
-    return;
+planeCv.addEventListener('pointermove', ev => {
+  const p = at(ev);
+  if (!drag) { planeCv.style.cursor = nearest(p) ? 'grab' : 'crosshair'; return; }
+  const gx = view.x0 + (p[0] - view.m.l) / (view.w - view.m.l - view.m.r) * (view.x1 - view.x0);
+  const gy = view.y1 - (p[1] - view.m.t) / (view.h - view.m.t - view.m.b) * (view.y1 - view.y0);
+  const M = R.M, i0 = M.P[0].findIndex(v => Math.abs(v) > 0.5), i1 = M.P[1].findIndex(v => Math.abs(v) > 0.5);
+  const g = M.grow || 1;
+  if (drag === 'x0' && P._fam === 'glucose') { P.g0 = +gx.toFixed(2); P.i0 = +gy.toFixed(2); }
+  else if (drag === 'x0' && P._fam === 'toy') { P.x0a = +(gx / g).toFixed(2); P.x0b = +(gy / g).toFixed(2); }
+  else {
+    const key = drag === 'x0' ? '_x0' : '_xT';
+    P[key] = P[key] || Array.from(drag === 'x0' ? M.x0 : M.xT);
+    P[key][i0] = +gx.toFixed(2); P[key][i1] = +gy.toFixed(2);
   }
-  let x = fromPx(p, plane);
-  x = [Math.max(VIEW.x0, Math.min(VIEW.x1, x[0])), Math.max(VIEW.y0, Math.min(VIEW.y1, x[1]))].map(v => Math.round(v * 100) / 100);
-  if (drag === 'x0') { const g = R.eff.grow || 1; P.x0 = [x[0] / g, x[1] / g]; } else P.xT = x;
-  changed(); t0 = performance.now();
+  recompute();
 });
-const endDrag = () => { drag = null; };
-cvPlane.addEventListener('pointerup', endDrag); cvPlane.addEventListener('pointercancel', endDrag);
+const stop = () => { drag = null; };
+planeCv.addEventListener('pointerup', stop);
+planeCv.addEventListener('pointercancel', stop);
 
-document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
-  P = clone(PRESETS[b.dataset.preset]); activePreset = b.dataset.preset; markPreset(); changed(true); t0 = performance.now();
-}));
-const playBtn = document.getElementById('play');
-function syncPlay() { playBtn.textContent = playing ? 'Pause' : 'Play'; playBtn.setAttribute('aria-pressed', String(playing)); }
-playBtn.addEventListener('click', () => { playing = !playing; t0 = performance.now(); syncPlay(); });
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => loadPreset(b.dataset.preset)));
 
-const retheme = () => { readTheme(); dirty = dirty || 'charts'; };
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
-new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-window.addEventListener('resize', () => { dirty = dirty || 'charts'; });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = dirty || 'charts'; });
+let raf = 0;
+addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (R) paint(); }); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (R) paint(); });
 
-buildControls(); readTheme(); syncControls(); markPreset(); syncPlay();
-requestAnimationFrame(frameLoop);
+readTheme();
+loadPreset('cana');
+}
 </script>
-
 </body>
 </html>
