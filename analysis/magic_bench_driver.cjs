@@ -1,5 +1,5 @@
 // Runs the magic-angle bench of the moiré page in Node, extracted from the HTML.
-// Usage: node magic_bench_driver.cjs <out.json> <bands|topo|kagome|wave|rival>   (called by check_magic_bench.py, check_charge_wave.py and check_fractional_rival.py)
+// Usage: node magic_bench_driver.cjs <out.json> <bands|topo|kagome|wave|rival|mix>   (called by the checkers beside it)
 const fs = require('fs'), h = fs.readFileSync(__dirname + '/../twisted-kagome-moire-bands.html', 'utf8');
 const cut = (a, b) => h.slice(h.indexOf(a) + a.length, h.indexOf(b));
 let T; new Function('self', cut('/*<core>*/', '/*</core>*/') + ';solverCore(self)')({ test: x => T = x });
@@ -31,5 +31,9 @@ if (part === 'wave') {
 if (part === 'rival') { // 21 cells, 7 electrons: the page's exact solve, realistic or with a band made flat
   const flat = process.argv[4] === 'flat', q = { ...gr, mb: .015, ...(flat ? { w0: 0 } : {}) }, keep = flat ? 0 : 1, m = T.edSetup(q, 10, 200, keep), secs = m.ks.map((_, K) => T.edSector(m, K)), a = BP.rival(secs), fin = T.edFinish(m, a.l.slice(0, 3).map(x => secs[x.K])), g = T.bmGeom(q), b = T.bmBuild(q), R = 2 * Math.PI / (b.g1[0] * b.g2[1] - b.g1[1] * b.g2[0]);
   out.rival = { q, keep, W: m.W, secs: secs.map(({ k, E }) => ({ k, E })), xi: [...fin.xi], SK: fin.SK, pair: fin.pair, state: BP.rival(secs, fin).state, cells: BP.cells(fin.pair, 21, [R * b.g2[1], -R * b.g2[0]], [-R * b.g1[1], R * b.g1[0]]) };
+}
+if (part === 'mix') { // 15 cells, 5 electrons, all four copies; argv[4] is the dielectric constant
+  const q = { ...gr, mb: .015 }, m = T.edSetup(q, +process.argv[4], 200, 1, 15), secs = [...new Set(BP.tiles.flat(2).map(x => x.join('')))].flatMap(x => m.ks.map((_, K) => T.mixSector(m, x.split('').map(Number), K)));
+  out.mix = { q, mix: BP.mix(secs) };
 }
 fs.writeFileSync(process.argv[2], JSON.stringify(out));

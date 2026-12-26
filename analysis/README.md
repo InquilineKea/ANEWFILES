@@ -12,6 +12,7 @@ further down reproduces.
 | `check_magic_bench.py` | moiré page's magic-angle bench: strain, extra sheets, hBN, gating, kagome Dirac cones, each against a separate method | energies 5e-15 eV; Dirac shift under stretch to 0.2% of tight binding; 3 and 4 sheets match the √2 and golden-ratio rule; Chern ±1 equals Kubo; gating equals brute force |
 | `check_charge_wave.py` | moiré page's charge density wave solve, against one density matrix of all 36 momenta that allows any pattern | energies to 3e-5 meV, wave to 1e-5 electrons, density at the AA spots to 1e-4; random starts reach the same √3 × √3 wave and never beat it |
 | `check_fractional_rival.py` | moiré page's exact test of the wave against the fractional Chern insulator, rebuilt from density waves with ARPACK, plus operators on all 4096 states of a small patch | ten lowest levels of the small patch to 1e-12 meV; 21 cells: levels to 4e-10 meV, entanglement levels to 1e-9, both verdicts the same; band equals the mean-field solve with empty flat bands to 3e-6 meV |
+| `check_mixed_copies.py` | moiré page's test with electrons free to share two spins and two valleys, rebuilt from total-charge waves with a fine on extra spin | all nine shares at ε = 10 and 40: costs to 1e-7 meV, charge ripple to 3e-5; aligned levels return when spins are turned, to 1e-12 meV |
 | `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `material_inputs.py` | lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (`stack_spins.c`) | bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured |
@@ -142,9 +143,39 @@ Real settings are 1.08°, ε = 10, hBN 15 meV, w0/w1 = 0.82.
 | w0 = 0, width removed | 0.01 | 2.5 | 0.8 | Chern insulator |
 | the same on 27 cells | not run | not run | 0.8 | Chern insulator: all three ground states share one momentum, which a tripled wave cannot do |
 | w0 = 0, 5, 10, 15% of the width (16.4 meV) | 0.1, 0.4, 1.6 | 1.6, 1.0, 0.1 | 0.5, 0.2, 0.1 | border near 2 meV |
-| w0 = 0, full width | 1.6 | 0.00 | 1.0 | wave |
+| w0 = 0, full width | 1.6 | 0.00 | 1.0 | wave, but only if the electrons are held in one spin and valley: see the next section |
 
-Limits: one spin and one valley only, so a partly polarised state is not tested. The upper flat band is left out; on 18 cells with both
+Limits: one spin and one valley only (freed in the next section). The upper flat band is left out; on 18 cells with both
 bands kept, the wave's three states stay lowest, 1.6 meV below the zero-momentum sector (the other sectors were not run). 21 cells is
 small, and the 18-cell patch cannot show the Chern insulator even at w0 = 0. No magnetic field: experiments see waves at zero field and
 fractional states from about 5 T (Xie et al., arXiv 2107.10854).
+
+## Electrons free to mix spins and valleys
+
+Exact diagonalisation with N/3 electrons shared in every way between the four copies (two spins, two valleys), lower flat band of each.
+Repulsion keeps the number in each copy and the spin of each valley fixed, so every share is solved separately. Numbers are the lowest energy
+with one electron moved to the other valley / with one or more spins turned, in meV above the state with all electrons in one copy.
+Negative means that mixing wins. Real settings are 1.08°, ε = 10, hBN 15 meV, w0/w1 = 0.82.
+
+| setting | cells | other valley | spins turned | verdict |
+|---|---|---|---|---|
+| real | 12 / 15 / 18 / 21 | 0.38 / 0.39 / 0.32 / 0.55 | 0.54 / 0.53 / 0.36 / 0.63 | stay together |
+| ε = 5, 20 | 15 | 1.17, 0.10 | 2.04, 0.12 | stay together |
+| ε = 40 | 12 / 15 / 21 | 0.02 / 0.02 / 0.02 | 0.04 / 0.03 / 0.04 | too close; on 12 cells all four copies filled alike lies 0.04 below |
+| 1.0°, 1.2° | 15 | 0.43, 0.46 | 0.59, 0.70 | stay together |
+| hBN 30 meV | 15 | 0.16 | 0.19 | stay together |
+| stretched 0.2% | 12 / 15 / 18 | −0.03 / −0.08 / 0.14 | 0.69 / 0.36 / not run | open |
+| w0/w1 = 0.75, 0.7, 0.65, 0.6, 0.5 | 15 | 0.16, 0.02, −0.07, −0.14, −0.15 | 0.27, 0.12, 0.02, −0.16, −0.27 | changes near 0.7 on this patch |
+| w0/w1 = 0.4 | 12 / 15 / 18 / 21 | 0.17 / −0.08 / −0.22 / 0.20 | −0.28 / −0.22 / −0.75 / 0.16 | open: the patches disagree |
+| w0 = 0, full width | 12 / 15 / 18 | 0.01 / 0.03 / −0.12 | −0.28 / −0.18 / −0.38 | mixes on small patches |
+| w0 = 0, width removed (Chern insulator) | 15 / 21 | 0.73 / 1.06 | 0.20 / 0.24 | stay together |
+
+On 15 cells at real settings the charge ripple at the wave's spacing is 0.31 to 0.33 for every share, so the wave does not depend on how
+spins and valleys are arranged. Rearranging the charge costs 2.5 meV, about five times more than moving an electron between copies.
+
+Limits: on 12, 15 and 18 cells every share that matters was solved, on 21 at w0/w1 = 0.82 and 0.4 only one
+electron moved, any number of spins turned in one valley, and 4 + 3 electrons in the two valleys with aligned spins (1.07 and 0.44 above).
+Shares that turn spins and use both valleys at once are untested there. Mixed states with more moved
+can be lower than the numbers above (at w0/w1 = 0.4 the best share on 15 cells gains 0.42, on 12 cells 0.52). Only 12 and 21 cells have the
+three-fold symmetry of the lattice. The upper flat band is left out, and no state that mixes the valleys coherently beyond fixed numbers in
+each is excluded or singled out: such a state lies in the sectors with electrons in both valleys.
