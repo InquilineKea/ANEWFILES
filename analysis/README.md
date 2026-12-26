@@ -15,6 +15,7 @@ further down reproduces.
 | `check_mixed_copies.py` | moiré page's test with electrons free to share two spins and two valleys, rebuilt from total-charge waves with a fine on extra spin | all nine shares at ε = 10 and 40: costs to 1e-7 meV, charge ripple to 3e-5; aligned levels return when spins are turned, to 1e-12 meV |
 | `check_band_in_field.py` | flat band in a magnetic field (Landau-level basis), dressed as on the page | free levels to 1e-10, exact identity for the overlaps to 1e-6 eV, state counts P±1, zero-field limit to 0.1 meV |
 | `check_charge_background.py` | dressed flat band when the background charge is counted from a half-full pair, two separate sheets or empty bands, rebuilt from full density matrices; the page's verdict for each | energies to 1e-6 meV, overlaps to 1e-6, verdicts as in the table below |
+| `check_parker_settings.py` | the exact solve at the settings of Parker et al. (arXiv 2112.13837), on patches where the wave fits and where it cannot; their top band in a field | widths within 3% of their Fig. 3, holes against electrons to 1e-6 meV, state counts P-1 |
 | `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `material_inputs.py` | lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (`stack_spins.c`) | bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured |
@@ -204,10 +205,11 @@ Calibration by exact solve without a field (21 cells, 7 electrons, same band def
 | wave step / Chern step | 6.1 / 0.0 | 4.6 / 0.0 | 3.7 / 0.0 | 2.8 / 0.0 | 2.0 / 0.4 | 0.2 / 1.5 | 0.0 / 2.1 |
 
 So the field flattens the band in one valley, but its geometry reaches only what w0/w1 of about 0.6 to 0.7 gives at zero field, where the
-wave wins even in a perfectly flat band. A switch near 5 T is not expected at w0/w1 = 0.82. Starting from weaker AA tunnelling the trace
+wave wins even when the band is flat for the minority carriers. That argues against a switch near 5 T at w0/w1 = 0.82, but it is not the only way to match
+the band, and the way Parker et al. match it says otherwise (last section). Treat the question as open. Starting from weaker AA tunnelling the trace
 number at 4.7 T is 1.14 (w0/w1 = 0.6), 1.09 (0.5) and 1.05 (0.4) in valley A, with rms widths of 2.4 to 2.7 meV.
 
-With the background counted from two separate sheets (last section) the outcome is the same but closer. Trace number of the lower band before / after
+With the background counted from two separate sheets (next section) the outcome is the same but closer. Trace number of the lower band before / after
 dressing at w0/w1 = 0.82, 12 × 12 mesh: 1.56 / 3.31 without a field, 1.35 / 3.02 at 4.7 T in valley A (rms width 0.6 meV after dressing, and a clean gap of
 4.9 meV above it). At zero field w0/w1 = 0.7 already gives 1.36 / 2.52, and there the wave still wins, by 0.7 meV with a perfectly flat band.
 The trace number needs a fine mesh: 4 × 4 points gave 0.97 / 1.53 at 7 T, 8 × 8 gave 1.23 / 2.45.
@@ -248,3 +250,64 @@ How firm the two-sheet result is, at w0/w1 = 0.5 and 0.82, full width:
 
 Limits: the background is not updated when the electrons rearrange, and the states of the coupled bands are kept fixed. At 0.82 the upper flat band overlaps
 the lower one in energy for every choice but the last, and it is left out. The repulsion in the background is cut at 4 moiré wavevectors.
+
+## Our settings against Parker et al.
+
+Parker et al., arXiv 2112.13837, study the same competition with DMRG on a cylinder. Section, figure and equation numbers are theirs.
+
+| | here | Parker et al. |
+|---|---|---|
+| twist angle | 1.08° | 1.06° |
+| AB tunnelling w1 | 97.5 meV | 110 meV |
+| AA/AB ratio | 0.82 | varied from 0 to 0.8; 0.5 to 0.8 called realistic (Sec. II A) |
+| hBN mass, one sheet | 15 meV | 30 meV |
+| ε, gate distance | 10, 200 Å | 10, 250 Å |
+| background counted from | half-full flat pair | the same, "infinite temperature" (App. C, option c) |
+| filling | one electron per three cells above empty flat bands | 3 + 2/3, the mirror image |
+| which width is scaled | the one seen by the minority carriers | the one seen above three full flat bands (their λ) |
+| many-electron method | exact, 21 cells | DMRG, endless cylinder 8 cells around |
+| in a field | one-electron band only | one-electron band only; the winner is looked up at zero field (Fig. 7) |
+
+Velocity is not given in their text; 2.8 eV hopping was assumed, which reproduces their widths: 22.0, 22.5, 23.9, 26.8, 31.9 and 39.8 meV at ratios 0 to 0.75,
+against 22.4, 22.7, 24.0, 26.8, 32 and 40 read off Fig. 3. In a field, at ratio 0.7: 15.7, 9.1 and 5.7 meV at flux 1/12, 1/6 and 1/4, against about 15, 8 and 4.7 (Fig. 6).
+Their trace violation is 2π (trace number - 1): 2.66 here with a fine step at ratio 0.7, 2.8 there.
+
+**No field.** At the full width both find no Chern insulator at 1.06° for any ratio. With the width scaled down the borders differ, and most of that is the shape of the patch.
+The tripled wave does not fit on 8 cells around, because 8 is not a multiple of 3. On our patches, winner with entanglement steps (wave / Chern):
+
+| ratio, λ | 21 cells, wave fits | 21 cells, wave blocked | their DMRG |
+|---|---|---|---|
+| 0.45, 0.25 | Chern, 0.1 / 1.5 | Chern, 0.1 / 3.2 | Chern |
+| 0.6, 0 | wave, 1.6 / 0.0 | unclear | Chern |
+| 0.6, 0.25 | wave, 2.9 / 0.0 | Chern, 0.0 / 2.3 | Chern |
+| 0.6, 0.5 | wave, 4.0 / 0.0 | unclear | Chern |
+| 0.75, 0 | wave, 3.2 / 0.0 | unclear | wave |
+
+At 0.6 and 0.25 another size agrees: on 24 cells the wave wins where it fits (2.9 / 0.0), and on a 3 × 8 patch it is gone (0.0 / 0.8, just short of the 0.8 asked for).
+Both states can live on a patch where the wave fits, so that contest is the fair one. Even so, blocking the wave does not give their Chern insulator at λ = 0.5.
+
+**Larger twist.** They find a Chern insulator without a field near 1.17° (Fig. 8). Here, full width, ratios 0.5 and 0.6: wave at 1.17° and 1.20° where it fits
+(steps 1.1 to 1.5), unclear where it is blocked. Not reproduced.
+
+**In a field.** Their recipe finds the zero-field ratio with the same trace number, scales λ to the same width, and looks up the winner. With our solver as the lookup table:
+
+| field | patch | 0.5 | 0.6 | 0.7 | 0.8 |
+|---|---|---|---|---|---|
+| 4.5 T (flux 1/6) | fits | wave | wave | wave | wave |
+| 4.5 T | blocked | Chern | Chern | Chern | Chern |
+| 5.4 T (1/5) | fits | wave | wave | wave, gap 0.1 | Chern, weakly |
+| 6.8 T (1/4) | fits | Chern, gap 0.1 | Chern | Chern | Chern, weakly |
+
+So this recipe puts the switch between about 5 and 7 T on the fair patch, and below 4.5 T on the blocked one. Their own border runs between flux 0.03 and 0.13, about 1 to 3.5 T (Fig. 7e).
+
+**Why the earlier forecast here said no.** The two ends of the band cannot be matched at once. In a field one leftover level per group stays apart from the rest. As the
+minority carriers see it, it lies above the average in the real field and at or below it in the zero-field stand-ins that give a Chern insulator (meV):
+
+| | 0.6, 5.4 T | 0.8, 5.4 T | 0.5, 6.8 T | 0.6, 6.8 T | 0.7, 6.8 T | 0.8, 6.8 T |
+|---|---|---|---|---|---|---|
+| in the field | +2.9 | +1.6 | +2.2 | +1.9 | +1.5 | +1.1 |
+| zone centre of the stand-in | +0.1 | -4.1 | 0.0 | -1.1 | -2.9 | -5.1 |
+| recipe's winner | wave | Chern | Chern | Chern | Chern | Chern |
+
+Match the minority carriers' band instead and the wave wins: for ratio 0.6 at 5.4 T (stand-in 0.45, width x 0.42) with steps 3.0 / 0.0 and a gap of 2.2 meV. With a band perfectly
+flat for them the wave wins from 0.45 to 0.61 and 0.36 is unclear. Neither stand-in is right, so only a many-electron solve in the field can decide.
