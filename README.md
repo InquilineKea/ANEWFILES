@@ -2,6 +2,16 @@
 
 A directory of research experiments, interactive demonstrations, and analysis code.
 
+**Written with AI assistance.** This index, the repository catalogue and the
+`agile-representation-ecosystem` prototype were committed in scripted batches on
+2026-10-17 and 2026-10-20, several commits landing within the same second, so
+they were not typed by hand. Every project this index links to sits on a branch
+named `claude/...`, which is how a Claude coding session names its branches. The
+commit history is all under one human name and does not distinguish any
+hand-written part. The human contribution was the specification and the
+direction; `crsociety_forum_thread.txt` is a downloaded archive and is nobody's
+authored work here.
+
 **Across GitHub:** [Browse all 66 public repositories by subject](REPOSITORIES.md) · [Repository inventory JSON](repository-catalog.json)
 
 **Start here:** projects currently live on separate branches. The default branch is an index and archive; cloning it does not put every project into your working directory.
