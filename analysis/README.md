@@ -13,6 +13,7 @@ further down reproduces.
 | `check_charge_wave.py` | moiré page's charge density wave solve, against one density matrix of all 36 momenta that allows any pattern | energies to 3e-5 meV, wave to 1e-5 electrons, density at the AA spots to 1e-4; random starts reach the same √3 × √3 wave and never beat it |
 | `check_fractional_rival.py` | moiré page's exact test of the wave against the fractional Chern insulator, rebuilt from density waves with ARPACK, plus operators on all 4096 states of a small patch | ten lowest levels of the small patch to 1e-12 meV; 21 cells: levels to 4e-10 meV, entanglement levels to 1e-9, both verdicts the same; band equals the mean-field solve with empty flat bands to 3e-6 meV |
 | `check_mixed_copies.py` | moiré page's test with electrons free to share two spins and two valleys, rebuilt from total-charge waves with a fine on extra spin | all nine shares at ε = 10 and 40: costs to 1e-7 meV, charge ripple to 3e-5; aligned levels return when spins are turned, to 1e-12 meV |
+| `check_band_in_field.py` | flat band in a magnetic field (Landau-level basis), dressed as on the page | free levels to 1e-10, exact identity for the overlaps to 1e-6 eV, state counts P±1, zero-field limit to 0.1 meV |
 | `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `material_inputs.py` | lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (`stack_spins.c`) | bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured |
@@ -179,3 +180,31 @@ Shares that turn spins and use both valleys at once are untested there. Mixed st
 can be lower than the numbers above (at w0/w1 = 0.4 the best share on 15 cells gains 0.42, on 12 cells 0.52). Only 12 and 21 cells have the
 three-fold symmetry of the lattice. The upper flat band is left out, and no state that mixes the valleys coherently beyond fixed numbers in
 each is excluded or singled out: such a state lies in the sectors with electrons in both valleys.
+
+## Would a magnetic field help the fractional Chern insulator?
+
+Cheap check only: how the lower flat band changes in a field, not a many-electron solve in a field. Real settings, 12 × 12 mesh. The trace
+number is 1 for an ideal band; ripple is the band's own density at the first moiré harmonic. The two directions of the field
+are the two valleys. Reproduce with `check_band_in_field.py 12x1`, `6x2`, `4x3`, `3x4`.
+
+| field | rms width (meV), valley A / B | trace, A / B | ripple, A / B |
+|---|---|---|---|
+| 0 | 3.7 | 1.56 | 0.42 |
+| 4.7 T | 1.3 / 10.3 | 1.35 / 2.27 | 0.43 / 0.38 |
+| 7.0 T | 0.8 / 11.8 | 1.30 / 2.56 | 0.43 / 0.36 |
+| 9.3 T | 0.5 / 12.7 | 1.25 / 2.80 | 0.43 / 0.35 |
+
+Calibration by exact solve without a field (21 cells, 7 electrons, same band definition, band made perfectly flat):
+
+| w0/w1 | 0.82 | 0.7 | 0.6 | 0.5 | 0.4 | 0.3 | 0.2 |
+|---|---|---|---|---|---|---|---|
+| trace | 1.56 | 1.36 | 1.24 | 1.15 | 1.09 | 1.05 | 1.02 |
+| wave step / Chern step | 6.1 / 0.0 | 4.6 / 0.0 | 3.7 / 0.0 | 2.8 / 0.0 | 2.0 / 0.4 | 0.2 / 1.5 | 0.0 / 2.1 |
+
+So the field flattens the band in one valley, but its geometry reaches only what w0/w1 of about 0.6 to 0.7 gives at zero field, where the
+wave wins even in a perfectly flat band. A switch near 5 T is not expected at w0/w1 = 0.82. Starting from weaker AA tunnelling the trace
+number at 4.7 T is 1.14 (w0/w1 = 0.6), 1.09 (0.5) and 1.05 (0.4) in valley A, with rms widths of 2.4 to 2.7 meV.
+
+Limits: one electron at a time, so this is a forecast. The trace number is a proxy calibrated at zero field. The lower band is defined before
+dressing; at zero field and w0/w1 = 0.82 the dressed band overlaps with it by 82%, and its trace number is 2.64 instead of 1.56
+(2.36 at 4.7 T in valley A). The Chern insulator's density shifts with the field and the wave's does not, which is not included.
