@@ -8,6 +8,8 @@ levels per momentum gives the bands. The flat pair is dressed by the charge back
   python3 check_band_in_field.py test        free levels, an exact identity for the overlaps, number of states   (seconds)
   python3 check_band_in_field.py limit       band energy per cell runs into the zero-field value                  (1-2 min)
   python3 check_band_in_field.py 6x2 [.82]   one field: P x mesh points, w0/w1; both directions                   (1-2 min)
+  python3 check_band_in_field.py 4x2 .82 sheets   the same with the charge counted from two separate sheets,
+                                            lower band before and after dressing, helpful direction only     (2-3 min)
   python3 check_band_in_field.py zero [.82]  the same numbers without a field                                     (10 s)
 """
 import os, sys, time
@@ -151,6 +153,52 @@ class Zero:
         for i,j in ((1,0),(0,1),(1,1)) if g1@g2<0 else ((1,0),(0,1),(1,-1)):
             b=c.Q.index((i*N1,j*N1));q_=(i*g1+j*g2)/N1;t.append(2*(1-abs(c.lam[b])**2).mean()/(q_@q_))
         s.T=np.mean(t)*2*np.pi/cell(q);r=[abs(c.lam[c.Q.index((i*N,j*N))].mean()) for i,j in (((1,0),(0,1),(1,1)) if g1@g2<0 else ((1,0),(0,1),(1,-1)))];s.r=np.mean(r)
+class FS(Field):
+    """charge counted from two uncoupled neutral sheets in the same field"""
+    def __init__(s,*a,**k):
+        super().__init__(*a,**k);N=s.N;pad=int(3.4*N)+60;m=np.arange(1,pad);b=np.diag(np.sqrt(m),1);s.lam,U=np.linalg.eigh(1j*(b.T-b));s.U=U[:N+1]
+        z=Field({**s.q,'w0':0,'w1':0,'mb':0,'mt':0},*a[1:],**k);w,v=np.linalg.eigh(z.H0);f=np.where(abs(w)<1e-7,.5,w<0);s.ref=(v*f)@v.conj().T
+    def flats(s):
+        super().flats();s.X=[]
+        for x in range(s.n):
+            for y in range(s.n):w,v=np.linalg.eigh(s.H(x,y));c=len(w)//2;v=v[:,:c-s.P];s.X.append(v@v.conj().T-s.ref)
+        s.excess=np.trace(s.X[0]).real/s.P;return s
+    def left(s,C,q):
+        """C+ exp(-iqr) as rows in the full basis"""
+        r,ph=s.ang(-q);e=np.exp(-1j*r*s.lam);o=np.zeros((C.shape[1],s.off[-1]),complex)
+        for l in (0,1):
+            f=np.exp(1j*s.sg*s.l2*cross(q,s.q0)) if l else 1.
+            for x in (0,1):
+                m=(s.nA,s.nB)[x];i=s.sl(l,x);p=ph[:m];o[:,i]=f*((((C[i]*p.conj()[:,None]).conj().T@s.U[:m])*e)@s.U[:m].conj().T)*p.conj()
+        return o
+    def rhoD(s,qc):
+        g1,g2=s.g[1],s.g[2];sc=np.sign(cross(g1,g2));r={};I=np.eye(s.off[-1])
+        for a in range(-6,7):
+            for b in range(-6,7):
+                G=a*g1+b*g2;k=np.linalg.norm(G)
+                if k<1e-9 or k>qc*np.linalg.norm(g1)+1e-9:continue
+                O=s.left(I,G);t=0
+                for x in range(s.n):
+                    for y in range(s.n):t+=(O*s.X[x*s.n+y].T).sum()*np.exp(-1j*s.sg*sc*2*np.pi*(-a*y+b*x)/s.n)*(-1)**(a*b*s.P)
+                r[a,b]=t/(s.P*s.n**2)
+        return r
+    def dressS(s,back,qc=4.):
+        g1,g2=s.g[1],s.g[2];n=s.n;N1=s.P*n;A=cell(s.q)*N1**2;R=int(1.2*qc*N1)+1;gn=np.linalg.norm(g1);sc=np.sign(cross(g1,g2));V=lambda k:2*np.pi*14399.6/s.die*np.tanh(k*s.gate)/k/A;h=[np.diag(e).astype(complex) for e in s.e]
+        for i in range(-R,R+1):
+            for j in range(-R,R+1):
+                q=(i*g1+j*g2)/N1;k=np.linalg.norm(q)
+                if k<1e-12 or k>qc*gn+1e-9:continue
+                for x in range(n):
+                    for y in range(n):L=s.left(s.C[x*n+y],q);h[x*n+y]-=V(k)*(L@s.X[((x+i)%n)*n+(y+j)%n])@L.conj().T
+        for (a,b),z in back.items():
+            G=a*g1+b*g2
+            for x in range(n):
+                for y in range(n):C=s.C[x*n+y];h[x*n+y]+=V(np.linalg.norm(G))*N1**2*2*np.conj(z)*s.M(C,C,G)*np.exp(-1j*s.sg*sc*2*np.pi*(-a*y+b*x)/n)*(-1)**(a*b*s.P)
+        s.h=[(x+x.conj().T)/2 for x in h];P=s.P;gp={m:s.e[:,m].min()-s.e[:,m-1].max() for m in (P-1,P,P+1) if 0<m<2*P};s.m=m=max(gp,key=gp.get);return s
+    def look(s):
+        m=s.m;w=[np.linalg.eigh(x[:m,:m]) for x in s.h];s.w=np.array([x[0] for x in w]);s.Cd=[c[:,:m]@x[1] for c,x in zip(s.C,w)];s.geo();o=f'projected rms {s.w.std():.2f} trace {s.T:.3f} mean per cell {s.w.mean()*m/s.P:.3f}'
+        w=[np.linalg.eigh(x) for x in s.h];e=np.array([x[0] for x in w]);s.Cd=[c@x[1] for c,x in zip(s.C,w)];s.geo();return o+f' | dressed rms {e[:,:m].std():.2f} trace {s.T:.3f} gap {e[:,m].min()-e[:,m-1].max():.2f} direct {(e[:,m]-e[:,m-1]).min():.2f}'
+
 
 def pair(q,P,n):
     f=[Field(q,P,g,n=n).flats() for g in (1,-1)];r=[x.rho() for x in f];b={k:r[0][k]+r[1][k] for k in r[0]};return [x.dress(b) for x in f]
@@ -179,6 +227,8 @@ if __name__=='__main__':
         with mp.get_context('fork').Pool(3) as pool:z,x,y=pool.map(one,(0,6,12),1)
         print(f'energy per cell (meV): no field {z:.3f}, 4.67 T {x:.3f}, 2.34 T {y:.3f}');report('B squared extrapolation to zero field (meV)',abs(y-(x-y)/3-z),.1)
     elif a=='zero':z=Zero(q,12);print(f'w0/w1 {cor}, no field: rms width {z.c.eb.std():.2f} meV, trace {z.T:.3f}, ripple {z.r:.3f}')
+    elif len(sys.argv)>3:
+        P,n=map(int,a.split('x'));f=[FS(q,P,g,n=n).flats() for g in (-1,1)];r=[x.rhoD(4.) for x in f];x=f[0].dressS({k:r[0][k]+r[1][k] for k in r[0]});print(f'sheets, w0/w1 {cor}, {-tesla(q,P):+.2f} T, mesh {P*n}:',x.look())
     else:
         P,n=map(int,a.split('x'))
         for x in pair(q,P,n):x.geo();print(f'w0/w1 {cor}, {x.sg*tesla(q,P):+.2f} T: rms width {x.w.std():.2f} meV, trace {x.T:.3f}, ripple {x.r:.3f}, states per cell {x.n0:.3f}',flush=True)

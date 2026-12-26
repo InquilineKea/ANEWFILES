@@ -14,6 +14,7 @@ further down reproduces.
 | `check_fractional_rival.py` | moiré page's exact test of the wave against the fractional Chern insulator, rebuilt from density waves with ARPACK, plus operators on all 4096 states of a small patch | ten lowest levels of the small patch to 1e-12 meV; 21 cells: levels to 4e-10 meV, entanglement levels to 1e-9, both verdicts the same; band equals the mean-field solve with empty flat bands to 3e-6 meV |
 | `check_mixed_copies.py` | moiré page's test with electrons free to share two spins and two valleys, rebuilt from total-charge waves with a fine on extra spin | all nine shares at ε = 10 and 40: costs to 1e-7 meV, charge ripple to 3e-5; aligned levels return when spins are turned, to 1e-12 meV |
 | `check_band_in_field.py` | flat band in a magnetic field (Landau-level basis), dressed as on the page | free levels to 1e-10, exact identity for the overlaps to 1e-6 eV, state counts P±1, zero-field limit to 0.1 meV |
+| `check_charge_background.py` | dressed flat band when the background charge is counted from a half-full pair, two separate sheets or empty bands, rebuilt from full density matrices; the page's verdict for each | energies to 1e-6 meV, overlaps to 1e-6, verdicts as in the table below |
 | `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `material_inputs.py` | lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (`stack_spins.c`) | bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured |
@@ -129,7 +130,8 @@ Exact diagonalisation of the lower flat band of one copy, a third full (ν = −
 Hartree–Fock solve. Both states have three ground states, so the verdict comes from the particle entanglement spectrum with three electrons
 kept: a clear step after 3·C(N/3, 3) levels means the wave, after the count of patterns with at most one electron in any three
 neighbouring orbitals the Chern insulator (105 and 637 on 21 cells, 252 and 1710 on 27). "Step" is in units of the entanglement level.
-Real settings are 1.08°, ε = 10, hBN 15 meV, w0/w1 = 0.82.
+Real settings are 1.08°, ε = 10, hBN 15 meV, w0/w1 = 0.82. Everything in this table counts the background charge from a half-full flat pair.
+The border moves a lot with that choice: see the last section.
 
 | setting | step, wave | step, Chern | gap (meV) | verdict |
 |---|---|---|---|---|
@@ -205,6 +207,44 @@ So the field flattens the band in one valley, but its geometry reaches only what
 wave wins even in a perfectly flat band. A switch near 5 T is not expected at w0/w1 = 0.82. Starting from weaker AA tunnelling the trace
 number at 4.7 T is 1.14 (w0/w1 = 0.6), 1.09 (0.5) and 1.05 (0.4) in valley A, with rms widths of 2.4 to 2.7 meV.
 
+With the background counted from two separate sheets (last section) the outcome is the same but closer. Trace number of the lower band before / after
+dressing at w0/w1 = 0.82, 12 × 12 mesh: 1.56 / 3.31 without a field, 1.35 / 3.02 at 4.7 T in valley A (rms width 0.6 meV after dressing, and a clean gap of
+4.9 meV above it). At zero field w0/w1 = 0.7 already gives 1.36 / 2.52, and there the wave still wins, by 0.7 meV with a perfectly flat band.
+The trace number needs a fine mesh: 4 × 4 points gave 0.97 / 1.53 at 7 T, 8 × 8 gave 1.23 / 2.45.
+
 Limits: one electron at a time, so this is a forecast. The trace number is a proxy calibrated at zero field. The lower band is defined before
 dressing; at zero field and w0/w1 = 0.82 the dressed band overlaps with it by 82%, and its trace number is 2.64 instead of 1.56
 (2.36 at 4.7 T in valley A). The Chern insulator's density shifts with the field and the wave's does not, which is not included.
+
+## What is the background charge counted from?
+
+The flat band is dressed by electrons the model does not follow one by one. How strongly depends on which state counts as "no extra charge", and the
+literature uses several. Five choices, same exact solve (21 cells, 7 electrons, one copy), real settings except w0/w1:
+
+| counted from | band width at 0.82 (meV) | winner at 0.82 | Chern insulator wins, full width | Chern insulator wins, band made flat |
+|---|---|---|---|---|
+| half-full flat pair (used above) | 32 | wave, gap 3.1 | nowhere down to w0 = 0 | w0/w1 ≤ 0.3 |
+| coupled sheets at neutrality, without hBN | 30 | wave, gap 3.2 | nowhere down to 0 | ≤ 0.4, weakly |
+| the same, with hBN | 50 | wave, gap 3.3 | nowhere down to 0 | ≤ 0.3 |
+| two separate sheets | 14 | wave, gap 2.2 | ≤ 0.5; unclear at 0.6 | ≤ 0.6; unclear at 0.65 |
+| empty flat bands (undressed) | 4 | wave, gap 3.7 | ≤ 0.4; unclear at 0.5 | ≤ 0.3 |
+
+So the wave at realistic AA tunnelling does not depend on the choice, but the border does. The earlier statement that the Chern insulator needs a band squeezed
+to about 2 meV holds only when counting from the half-full pair or from the neutral coupled sheets.
+
+How firm the two-sheet result is, at w0/w1 = 0.5 and 0.82, full width:
+
+| change | at 0.5 | at 0.82 |
+|---|---|---|
+| 24 cells | Chern insulator, gap 1.1 | wave, gap 1.7 |
+| plane waves to 4.1 instead of 3.1 | Chern insulator, 1.3 | wave, 2.4 |
+| ε = 5 | Chern insulator, 1.4 | wave, 2.0 |
+| ε = 20 | wave, 0.2 | not run |
+| hBN 5 meV | Chern insulator, weakly (0.15) | unclear, 0.01 |
+| hBN 30 meV | wave, 0.4 | wave, 3.5 |
+| 1.0° / 1.2° | Chern insulator, 0.8 / wave, 1.3 | wave, 1.4 / 3.0 |
+| free spins and valleys, 12 cells | stay together, by 0.21 | stay together, by 0.51 |
+| free spins and valleys, 15 cells | stay together, by 0.40 | stay together, by 0.32 |
+
+Limits: the background is not updated when the electrons rearrange, and the states of the coupled bands are kept fixed. At 0.82 the upper flat band overlaps
+the lower one in energy for every choice but the last, and it is left out. The repulsion in the background is cut at 4 moiré wavevectors.

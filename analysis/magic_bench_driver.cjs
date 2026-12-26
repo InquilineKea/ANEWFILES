@@ -1,5 +1,5 @@
 // Runs the magic-angle bench of the moiré page in Node, extracted from the HTML.
-// Usage: node magic_bench_driver.cjs <out.json> <bands|topo|kagome|wave|rival|mix>   (called by the checkers beside it)
+// Usage: node magic_bench_driver.cjs <out.json> <bands|topo|kagome|wave|rival|mix|refs>   (called by the checkers beside it)
 const fs = require('fs'), h = fs.readFileSync(__dirname + '/../twisted-kagome-moire-bands.html', 'utf8');
 const cut = (a, b) => h.slice(h.indexOf(a) + a.length, h.indexOf(b));
 let T; new Function('self', cut('/*<core>*/', '/*</core>*/') + ';solverCore(self)')({ test: x => T = x });
@@ -35,5 +35,10 @@ if (part === 'rival') { // 21 cells, 7 electrons: the page's exact solve, realis
 if (part === 'mix') { // 15 cells, 5 electrons, all four copies; argv[4] is the dielectric constant
   const q = { ...gr, mb: .015 }, m = T.edSetup(q, +process.argv[4], 200, 1, 15), secs = [...new Set(BP.tiles.flat(2).map(x => x.join('')))].flatMap(x => m.ks.map((_, K) => T.mixSector(m, x.split('').map(Number), K)));
   out.mix = { q, mix: BP.mix(secs) };
+}
+if (part === 'refs') { // the dressed band for each way of counting the background, and optionally the exact verdict; argv[4] w0/w1, argv[5] a reference to solve with
+  const q = { ...gr, mb: .015, w0: +process.argv[4] * gr.w1 };
+  out.refs = { q, bands: ['half', 'none', 'sheets'].map(ref => { const m = T.edSetup(q, 10, 200, 1, 21, ref); return { ref, ks: m.ks, eb: [...m.eb], W: m.W, sep: m.sep, Q: m.Q, lam: Array.from(m.lr, (x, i) => Math.hypot(x, m.li[i])) }; }) };
+  if (process.argv[5]) { const m = T.edSetup(q, 10, 200, 1, 21, process.argv[5]), secs = m.ks.map((_, K) => T.edSector(m, K)), a = BP.rival(secs), fin = T.edFinish(m, a.l.slice(0, 3).map(x => secs[x.K])), v = BP.rival(secs, fin); out.refs.solved = { ref: process.argv[5], state: v.state, gap: v.gap, wave: v.wave, fci: v.fci }; }
 }
 fs.writeFileSync(process.argv[2], JSON.stringify(out));

@@ -229,8 +229,9 @@ canvas{display:block;width:100%}
       <div class="two" id="fci">
         <div class="bplot"><h3>The wave against the fractional Chern insulator <small id="fState" role="status"></small></h3>
           <p class="cap">At one electron per three cells the electrons have another choice: a liquid in which each acts like three particles of charge ⅓. No averaged calculation can see it, so this one keeps every state of 7 electrons on 21 moiré cells and averages nothing between them. Allow half a minute or more.</p>
-          <div class="presets"><button class="btn primary" id="fGo">Test the wave</button><button class="btn" id="fReal">Realistic, on hBN</button><button class="btn" id="fEasy">Help the rival</button></div>
+          <div class="presets"><button class="btn primary" id="fGo">Test the wave</button><button class="btn" id="fReal">Realistic, on hBN</button><button class="btn" id="fEasy">Help the rival</button><button class="btn" id="fSheets">Rival at full width</button></div>
           <div class="prm"><label for="fKeep">Keep the band’s own width</label><output id="fKeepO">100%</output><input type="range" id="fKeep" min="0" max="100" step="5" value="100"><div class="hint">0% makes the band perfectly flat. In theory a magnetic field does part of this.</div></div>
+          <div class="prm"><label for="fRef">Count the background charge from</label><output></output><select id="fRef"><option value="half">a half-full flat pair</option><option value="sheets">two separate sheets</option><option value="none">empty flat bands</option></select><div class="hint">Filled electrons further down push on the flat band too. How much depends on what counts as zero, and theorists disagree. Used by both exact tests.</div></div>
           <p class="bstory" id="fSay" aria-live="polite"></p><div class="chips" id="fChip"></div></div>
         <div class="bplot"><h3>Riding on one electron, where are the others?</h3><div class="v3"><canvas id="gPair"></canvas><canvas id="oPair" aria-label="3D landscape of where the other electrons are, seen from any one electron, which sits at the post in the middle. Drag to orbit, scroll or pinch to zoom."></canvas><div class="hud" id="hPair" hidden></div></div></div>
       </div>
@@ -238,13 +239,13 @@ canvas{display:block;width:100%}
         <div class="bplot"><h3>Energies: three ground states either way</h3><canvas id="cFciE" aria-label="Lowest two energies at each of the 21 total momenta, the three ground states highlighted"></canvas></div>
         <div class="bplot"><h3>Entanglement: the fingerprint</h3><canvas id="cFciX" aria-label="Entanglement levels in order, with the counts expected for a wave and for a Chern insulator marked"></canvas></div>
       </div>
-      <p class="cap">Both rivals have three ground states, so energies cannot tell them apart. The entanglement levels can: look for the one clean step. After 105 levels it is the wave, after 637 the Chern insulator. <b>Where the border sits:</b> on graphene at 1.08° with ε = 10, the Chern insulator needs two kinds of help at once. Tunnelling at the AA spots has to drop to about 0.3 of that at the AB spots (about 0.8 in real sheets), and the band has to be squeezed to about 2 meV. If only the tunnelling is weakened, the electrons may prefer to mix spins and valleys instead, which this test cannot see. <b>A magnetic field</b> is not in this test. A separate band calculation suggests that 5 tesla flattens the band in one valley but leaves its shape too far from the Chern insulator’s side, so no switch is expected near 5 tesla at realistic tunnelling. At 0.2% stretch neither state is clear. <b>What this leaves out:</b> all electrons share one spin and one valley (the next test frees them) and stay in the lower flat band, and 21 cells is a small patch, so the border is approximate, though a separate run on 27 cells agreed at both ends. It always tests one electron per three cells, wherever the gate slider sits. Devices agree on the ordering: waves without a magnetic field, fractional states from about 5 tesla.</p>
+      <p class="cap">Both rivals have three ground states, so energies cannot tell them apart. The entanglement levels can: look for the one clean step. After 105 levels it is the wave, after 637 the Chern insulator. <b>Where the border sits</b> depends on what the background charge is counted from, for graphene at 1.08° on hBN with ε = 10. Count from a half-full flat pair, and the Chern insulator needs AA tunnelling near 0.3 of the AB value and a band squeezed to about 2 meV. Count from two separate sheets, and about 0.5 is enough with the band at its full width. Real sheets are thought to sit near 0.8, where the wave won for every way of counting tried. If only the tunnelling is weakened, electrons may also mix spins and valleys, which this test cannot see. <b>A magnetic field</b> is not in this test. A separate band calculation, done for both of these ways of counting, suggests that 5 tesla flattens the band in one valley but leaves its shape on the wave’s side, so no switch is expected near 5 tesla at realistic tunnelling. At 0.2% stretch neither state is clear. <b>What this leaves out:</b> all electrons share one spin and one valley (the next test frees them) and stay in the lower flat band, and 21 cells is a small patch, so the border is approximate, though a separate run on 27 cells agreed at both ends. It always tests one electron per three cells, wherever the gate slider sits. Devices agree on the ordering: waves without a magnetic field, fractional states from about 5 tesla.</p>
       <div class="two" id="mix">
         <div class="bplot"><h3>Let the electrons mix spins and valleys <small id="mState" role="status"></small></h3>
           <p class="cap">The test above keeps every electron in one spin and one valley. Here 5 electrons on 15 cells can spread over all four copies, two spins times two valleys, in every possible way. Spreading saves kinetic energy but costs repulsion. Allow a minute or two.</p>
           <div class="presets"><button class="btn primary" id="mGo">Let them mix</button><button class="btn" id="mReal">Realistic, on hBN</button><button class="btn" id="mWeak">Weaken the repulsion</button><button class="btn" id="mFlat">Weaken AA tunnelling</button></div>
           <p class="bstory" id="mSay" aria-live="polite"></p><div class="chips" id="mChip"></div>
-          <p class="cap">Each block is the cheapest state with that many electrons moved, above the state with all of them together. A block below the floor would mean that mixing wins. <b>What this leaves out:</b> the upper flat band, and anything a patch of 15 cells is too small to show. Costs of a few hundredths of a meV cannot be trusted. <b>How firm it is:</b> at realistic settings the electrons stay together on patches of 12, 15, 18 and 21 cells. With AA tunnelling at 0.4 of AB they mix on 12, 15 and 18 cells but, as far as tested, not on 21, so that case is open.</p></div>
+          <p class="cap">Each block is the cheapest state with that many electrons moved, above the state with all of them together. A block below the floor would mean that mixing wins. <b>What this leaves out:</b> the upper flat band, and anything a patch of 15 cells is too small to show. Costs of a few hundredths of a meV cannot be trusted. <b>How firm it is:</b> at realistic settings the electrons stay together on patches of 12, 15, 18 and 21 cells. With AA tunnelling at 0.4 of AB they mix on 12, 15 and 18 cells but, as far as tested, not on 21, so that case is open. Those runs count the background from a half-full pair. Counted from two separate sheets, electrons stay together on 12 and 15 cells, both at realistic tunnelling and at 0.5.</p></div>
         <div class="bplot"><h3>What it costs to move electrons</h3><div class="v3"><canvas id="gMix"></canvas><canvas id="oMix" aria-label="3D blocks: energy cost of moving 0, 1 or 2 of 5 electrons to the other valley, and of turning 0, 1 or 2 spins. Drag to orbit, scroll or pinch to zoom."></canvas><div class="hud" id="hMix" hidden></div></div></div>
       </div>
       <p class="cap"><b>Sources:</b> <a href="https://arxiv.org/abs/0912.2102">van Hove peaks by tunnelling, Andrei’s group</a>; <a href="https://arxiv.org/abs/1009.4203">continuum model, Bistritzer &amp; MacDonald</a>; <a href="https://arxiv.org/abs/1805.06819">graphene tunnelling strengths, Koshino et al.</a>; <a href="https://arxiv.org/abs/1803.02342">superconductivity at 1.05°, Cao et al.</a>; <a href="https://arxiv.org/abs/1808.07865">pressure at 1.27°, Yankowitz et al.</a>; <a href="https://arxiv.org/abs/1901.10485">more sheets, Khalaf et al.</a>; <a href="https://arxiv.org/abs/1902.10146">strain, Bi et al.</a>; <a href="https://arxiv.org/abs/1901.08209">hBN and Chern numbers, Zhang et al.</a>; <a href="https://arxiv.org/abs/1912.06150">four-copy filling, Zondiner et al.</a>; <a href="https://arxiv.org/abs/1904.10153">stripe charge order, Jiang et al.</a>; <a href="https://arxiv.org/abs/2012.09829">charge waves against fractional Chern insulators, Wilhelm et al.</a>; <a href="https://arxiv.org/abs/2107.10854">fractional Chern insulators from 5 T, Xie et al.</a>; <a href="https://arxiv.org/abs/2112.13837">how a field helps them, Parker et al.</a>; <a href="https://arxiv.org/abs/2605.06551">magic angles in twisted kagome metals</a>. <b>Assumed:</b> graphene tunnelling grows by e for every 0.41 Å of squeeze, and U is e²/εL, the repulsion of two electrons one moiré period apart.</p>
@@ -561,20 +562,43 @@ function solverCore(self){
     return {E,gap:st.same?st.gap:0,mu:st.mu,it:it+1,err,occ,mix:Math.sqrt(mix),rho,n,iso:m.iso,P:o.keep?P.map(p=>[...p]):null}; // charge per moiré cell at wavevector (x g1 + y g2)/nk: rho from half filling, n from empty flat bands
   }
   /* Exact many-electron states of one flat band, a third full, on a patch of 21 moiré cells: 7 electrons, 116,280 configurations.
-     Same bands, repulsion and background as the Hartree–Fock solve above. keep: how much of the band's own width to keep, 0 to 1 */
+     Same bands and repulsion as the Hartree–Fock solve above. keep: how much of the band's own width to keep, 0 to 1.
+     ref: what the background charge is counted from. half: the flat pair half full, as above. sheets: two uncoupled neutral sheets, so the full bands
+     further down count too. none: empty flat bands, which leaves the band as the sheets alone make it */
   const edCache=new Map(),GATE_ED=200;
-  function edSetup(q,die,gate,keep,N=21){
-    const key=JSON.stringify([q,die,gate,keep,N]);let m=edCache.get(key);if(m)return m;
+  // full bands below the flat pair, minus two uncoupled sheets filled to neutrality: density matrix over the plane waves at k
+  function edExcess(B,k,al){
+    const n=B.n,h=n/2,R=new Float64Array(n*n),I=new Float64Array(n*n),[X,Y]=bmHam(bmBuild({...B.q,w0:0,w1:0,mb:0,mt:0,V:0}),k);
+    for(let s=0;s<h-1;s++){const o=s*n;for(let i=0;i<n;i++){const a=al.xr[o+i],b=al.xi[o+i];for(let j=0;j<n;j++){const c=al.xr[o+j],d=al.xi[o+j];R[i*n+j]+=a*c+b*d;I[i*n+j]+=b*c-a*d;}}}
+    for(let i=0;i<n;i+=2){const x=X[i*n+i+1],y=Y[i*n+i+1],e=Math.hypot(x,y);R[i*n+i]-=.5;R[(i+1)*n+i+1]-=.5;if(e>1e-9){R[i*n+i+1]+=x/e/2;I[i*n+i+1]+=y/e/2;R[(i+1)*n+i]+=x/e/2;I[(i+1)*n+i]-=y/e/2;}}
+    return [R,I];
+  }
+  // exchange with, and repulsion from, that excess, for one electron in the empty flat pair; the repulsion is cut at 4 moiré wavevectors
+  function edSheets({N,ks,co,mod,ix,nrm,n,A,die,gate,hr,hi}){
+    const qf=4*nrm(N,0)+1e-9,VV=k=>TAU*14399.6/die*Math.tanh(k*gate)/k/A/N,pairs=(P,R,gx,gy)=>{const o=[];for(const [k,p] of P.mp){const r=R.mp.get(k+gx*100+gy);if(r!==undefined)o.push(p,r);}return o;};
+    for(let a=0;a<N;a++)for(let c=0;c<N;c++)for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
+      const d=nrm(ks[c][0]-ks[a][0]+N*i,ks[c][1]-ks[a][1]+N*j);if(d<1e-9||d>qf)continue;const l=pairs(co[a],co[c],i,j),m=l.length,F=co[a].o,[DR,DI]=co[c].D,fr=new Float64Array(2*m),fi=new Float64Array(2*m),v=VV(d),id=new Int32Array(m);
+      for(let t=0;t<m;t+=2)for(let z=0;z<2;z++){id[t+z]=2*l[t+1]+z;for(let s=0;s<2;s++){fr[s*m+t+z]=F.xr[s*n+2*l[t]+z];fi[s*m+t+z]=F.xi[s*n+2*l[t]+z];}}
+      const S=[0,0,0,0],T=[0,0,0,0];for(let u=0;u<m;u++){const o=id[u]*n;let x0=0,y0=0,x1=0,y1=0;for(let w=0;w<m;w++){const p=DR[o+id[w]],q=DI[o+id[w]],a0=fr[w],b0=fi[w],a1=fr[m+w],b1=fi[m+w];x0+=p*a0-q*b0;y0+=p*b0+q*a0;x1+=p*a1-q*b1;y1+=p*b1+q*a1;}
+        for(let s=0;s<2;s++){const e=fr[s*m+u],f=fi[s*m+u];S[2*s]+=e*x0+f*y0;T[2*s]+=e*y0-f*x0;S[2*s+1]+=e*x1+f*y1;T[2*s+1]+=e*y1-f*x1;}}
+      for(let z=0;z<4;z++){hr[a][z]-=v*S[z];hi[a][z]-=v*T[z];}}
+    for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const d=nrm(N*i,N*j);if(d<1e-9||d>qf)continue;const v=VV(d);let r=0,w=0;
+      for(const c of co){const l=pairs(c,c,i,j);for(let t=0;t<l.length;t+=2)for(let z=0;z<2;z++){const o=(2*l[t]+z)*n+2*l[t+1]+z;r+=4*c.D[0][o];w+=4*c.D[1][o];}} // two spins, two valleys
+      co.forEach((c,a)=>{const l=pairs(c,c,i,j),F=c.o;for(let s=0;s<2;s++)for(let u=0;u<2;u++){let x=0,y=0;for(let t=0;t<l.length;t+=2)for(let z=0;z<2;z++){const p=s*n+2*l[t]+z,q=u*n+2*l[t+1]+z;x+=F.xr[p]*F.xr[q]+F.xi[p]*F.xi[q];y+=F.xr[p]*F.xi[q]-F.xi[p]*F.xr[q];}hr[a][2*s+u]+=v*(r*x-w*y);hi[a][2*s+u]+=v*(r*y+w*x);}});}
+  }
+  function edSetup(q,die,gate,keep,N=21,ref='half'){
+    const key=JSON.stringify([q,die,gate,keep,N,ref]);let m=edCache.get(key);if(m)return m;
     const Ne=N/3,[ta,tb,tc,td]=N===21?[5,1,4,5]:[5,1,0,3],B=bmBuild(q),{pw,g1,g2,Gm}=B,n=B.n,h=n/2,mod=x=>((x%N)+N)%N,at=new Map(),ks=[],nrm=(x,y)=>Math.hypot(x*g1[0]+y*g2[0],x*g1[1]+y*g2[1])/N;
     for(let a=0;a<N;a++)for(let b=0;b<N;b++){const x=mod(td*a-tb*b),y=mod(ta*b-tc*a);if(!at.has(x*N+y)){at.set(x*N+y,-1);ks.push([x,y]);}} // patch spanned by 5L1+L2 and 4L1+5L2 (21 cells) or 3L2 (15 cells)
     ks.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);ks.forEach((k,i)=>at.set(k[0]*N+k[1],i));const ix=(x,y)=>at.get(mod(x)*N+mod(y)),add=ks.map(a=>ks.map(b=>ix(a[0]+b[0],a[1]+b[1])));
-    const co=ks.map(([x,y])=>{let s=null,b=1e9;for(const u of [0,-N])for(const v of [0,-N]){const d=nrm(x+u,y+v);if(d<b-1e-9){b=d;s=[u,v];}}const X=(x+s[0])/N,Y=(y+s[1])/N,[R,I]=bmHam(B,[Gm[0]+X*g1[0]+Y*g2[0],Gm[1]+X*g1[1]+Y*g2[1]]),o=heev(n,R,I,h-1,h+1),mp=new Map();pw.forEach(([l,i,j],p)=>mp.set(l*1e4+(i+s[0]/N+50)*100+j+s[1]/N+50,p));return {o,mp,e:[1e3*o.ev[h-1],1e3*o.ev[h]]};});
+    const co=ks.map(([x,y])=>{let s=null,b=1e9;for(const u of [0,-N])for(const v of [0,-N]){const d=nrm(x+u,y+v);if(d<b-1e-9){b=d;s=[u,v];}}const X=(x+s[0])/N,Y=(y+s[1])/N,kv=[Gm[0]+X*g1[0]+Y*g2[0],Gm[1]+X*g1[1]+Y*g2[1]],[R,I]=bmHam(B,kv),al=heev(n,R,I,ref==='sheets'?0:h-1,h+1),z=al.xr.length-2*n,o={ev:al.ev,xr:al.xr.slice(z),xi:al.xi.slice(z)},mp=new Map();pw.forEach(([l,i,j],p)=>mp.set(l*1e4+(i+s[0]/N+50)*100+j+s[1]/N+50,p));return {o,mp,e:[1e3*o.ev[h-1],1e3*o.ev[h]],D:ref==='sheets'?edExcess(B,kv,al):null};});
     const av=co.reduce((s,c)=>s+c.e[0]+c.e[1],0)/2/N,Q=[];for(const [x,y] of ks)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(nrm(x+N*i,y+N*j)<2.05*nrm(N,0)+1e-9)Q.push([x+N*i,y+N*j]);Q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]); // q and -q mirror each other in this order
     const nq=Q.length,A=TAU*TAU/Math.abs(g1[0]*g2[1]-g1[1]*g2[0]),len=Q.map(([x,y])=>nrm(x,y)),V=len.map(k=>k<1e-9?0:TAU*14399.6/die*Math.tanh(k*gate)/k/A/N),to=[],Mr=new Float64Array(nq*N*4),Mi=new Float64Array(nq*N*4);
     Q.forEach(([x,y],b)=>{to.push(ks.map(([i,j])=>ix(i+x,j+y)));ks.forEach(([i,j],a)=>{const c=to[b][a],gx=Math.floor((i+x)/N),gy=Math.floor((j+y)/N),P=co[a],R=co[c];for(const [k,p] of P.mp){const r=R.mp.get(k+gx*100+gy);if(r===undefined)continue;for(let s=0;s<2;s++)for(let t=0;t<2;t++)for(let z=0;z<2;z++){const u=s*n+2*p+z,w=t*n+2*r+z,o=(b*N+a)*4+s*2+t;Mr[o]+=P.o.xr[u]*R.o.xr[w]+P.o.xi[u]*R.o.xi[w];Mi[o]+=P.o.xr[u]*R.o.xi[w]-P.o.xi[u]*R.o.xr[w];}}});});
     // one electron on top of empty flat bands: its own band, exchange and the charge missing against half filling
     const hr=ks.map((_,a)=>[co[a].e[0]-av,0,0,co[a].e[1]-av]),hi=ks.map(()=>[0,0,0,0]);
-    Q.forEach(([x,y],b)=>{let r=0,w=0;const L=!mod(x)&&!mod(y)&&len[b]>1e-9;if(L)for(let a=0;a<N;a++)for(const z of [0,3]){r-=2*Mr[((nq-1-b)*N+a)*4+z];w-=2*Mi[((nq-1-b)*N+a)*4+z];}
+    if(ref==='sheets')edSheets({N,ks,co,mod,ix,nrm,n,pw,A,die,gate,hr,hi});
+    if(ref==='half')Q.forEach(([x,y],b)=>{let r=0,w=0;const L=!mod(x)&&!mod(y)&&len[b]>1e-9;if(L)for(let a=0;a<N;a++)for(const z of [0,3]){r-=2*Mr[((nq-1-b)*N+a)*4+z];w-=2*Mi[((nq-1-b)*N+a)*4+z];}
       for(let a=0;a<N;a++){const o=(b*N+a)*4;for(let s=0;s<2;s++)for(let t=0;t<2;t++){for(let u=0;u<2;u++){const c=o+s*2+u,d=o+t*2+u;hr[a][s*2+t]+=V[b]/2*(Mr[c]*Mr[d]+Mi[c]*Mi[d]);hi[a][s*2+t]+=V[b]/2*(Mi[c]*Mr[d]-Mr[c]*Mi[d]);}if(L){const c=o+s*2+t;hr[a][s*2+t]+=V[b]*(r*Mr[c]-w*Mi[c]);hi[a][s*2+t]+=V[b]*(r*Mi[c]+w*Mr[c]);}}}});
     const bd=ks.map((_,a)=>heev(2,Float64Array.from(hr[a]),Float64Array.from(hi[a]),0,2)),e0=bd.map(o=>o.ev[0]),em=e0.reduce((s,x)=>s+x,0)/N,eb=e0.map(x=>em+keep*(x-em)),lr=new Float64Array(nq*N),li=new Float64Array(nq*N);
     for(let b=0;b<nq;b++)for(let a=0;a<N;a++){const c=to[b][a],P=bd[a],R=bd[c],o=(b*N+a)*4;let x=0,y=0;for(let s=0;s<2;s++)for(let t=0;t<2;t++){const pr=P.xr[s]*R.xr[t]+P.xi[s]*R.xi[t],pi=P.xr[s]*R.xi[t]-P.xi[s]*R.xr[t];x+=pr*Mr[o+s*2+t]-pi*Mi[o+s*2+t];y+=pr*Mi[o+s*2+t]+pi*Mr[o+s*2+t];}lr[b*N+a]=x;li[b*N+a]=y;}
@@ -647,7 +671,7 @@ function solverCore(self){
   }
   if(self.test)self.test({heev,build,hk,run,relax,bmGeom,bmBuild,bmHam,runBm,hfSetup,hfSolve,edSetup,edSector,edFinish,mixSector});
   self.onmessage=ev=>{const t=ev.data,base={cmd:t.cmd,gen:t.gen,job:t.job,idx:t.idx,s:t.s};
-    try{const o=t.cmd==='bm'?runBm(t):t.cmd==='hf'?{hf:hfSolve(hfSetup(t.q,t.nk,t.die,t.gate),t.nu,t.seed,t.o||{})}:t.cmd==='mix'?{mix:mixSector(edSetup(t.q,t.die,GATE_ED,t.keep,15),t.sh,t.K)}:t.cmd==='ed'?{ed:(m=>t.gs?edFinish(m,t.gs):edSector(m,t.K))(edSetup(t.q,t.die,GATE_ED,t.keep))}:run(t);self.postMessage({...base,...o},[o.w,o.xr,o.xi].filter(Boolean).map(a=>a.buffer));}
+    try{const o=t.cmd==='bm'?runBm(t):t.cmd==='hf'?{hf:hfSolve(hfSetup(t.q,t.nk,t.die,t.gate),t.nu,t.seed,t.o||{})}:t.cmd==='mix'?{mix:mixSector(edSetup(t.q,t.die,GATE_ED,t.keep,15,t.ref),t.sh,t.K)}:t.cmd==='ed'?{ed:(m=>t.gs?edFinish(m,t.gs):edSector(m,t.K))(edSetup(t.q,t.die,GATE_ED,t.keep,21,t.ref))}:run(t);self.postMessage({...base,...o},[o.w,o.xr,o.xi].filter(Boolean).map(a=>a.buffer));}
     catch(err){self.postMessage({...base,cmd:'error',msg:String(err&&err.message||err)});}};
 }
 /*</core>*/
@@ -1494,8 +1518,9 @@ function buildBench(){
   $('mGo').addEventListener('click',mixRun);$('mReal').addEventListener('click',()=>{bRecipe('cdw');$('fKeep').value=100;mixRun();});
   $('mFlat').addEventListener('click',()=>{bRecBtn('');bOp='';bSetAll(B.mat==='gr'?{cor:.4,die:10,mb:B.mb||15}:{die:10,mb:B.mb||15});benchLater(true);mixRun();});
   $('mWeak').addEventListener('click',()=>{bRecBtn('');bOp='';bSetAll({die:40,mb:B.mb||15});benchLater(true);mixRun();});
-  $('fGo').addEventListener('click',fciRun);$('fKeep').addEventListener('input',fciDraw);
-  $('fEasy').addEventListener('click',()=>{bRecBtn('');bOp='';bSetAll(B.mat==='gr'?{cor:0,mb:B.mb||15}:{mb:B.mb||15});$('fKeep').value=0;benchLater(true);fciRun();});
+  $('fGo').addEventListener('click',fciRun);$('fKeep').addEventListener('input',fciDraw);$('fRef').addEventListener('change',()=>{fciDraw();mixDraw();});
+  $('fSheets').addEventListener('click',()=>{bRecBtn('');bOp='';bSetAll(B.mat==='gr'?{cor:.5,die:10,mb:15}:{die:10,mb:B.mb||15});$('fKeep').value=100;$('fRef').value='sheets';benchLater(true);fciRun();});
+  $('fEasy').addEventListener('click',()=>{bRecBtn('');bOp='';bSetAll(B.mat==='gr'?{cor:0,mb:B.mb||15}:{mb:B.mb||15});$('fKeep').value=0;$('fRef').value='half';benchLater(true);fciRun();});
   $('fReal').addEventListener('click',()=>{bRecipe('cdw');$('fKeep').value=100;fciRun();});
   $('wGo').addEventListener('click',()=>waveRun());$('wFine').addEventListener('click',()=>waveRun(true));$('wTab').addEventListener('click',e=>{const f=e.target.dataset.fam;if(f){WV.pick={fam:f};waveDraw();}});
   bSync();
@@ -1536,11 +1561,11 @@ const vWave=scene('gWav','oWav',{yaw:-.35,pitch:.62,zoom:.95},(S,x,W,H)=>{
   S.view(W,H,2.75,[0,0,.35]);S.R.mesh(S.ms);S.R.tubes(S.tb);$('hWav').textContent=S.say;
 });
 /* ---- the wave against the fractional Chern insulator, by exact diagonalisation */
-let FC=null,fTok=0;const fKeep=()=>+$('fKeep').value/100,fKey=()=>JSON.stringify([bQ(),B.die,fKeep()]),fStale=()=>FC&&FC.key!==fKey();
+let FC=null,fTok=0;const fKeep=()=>+$('fKeep').value/100,fRef=()=>$('fRef').value,fKey=()=>JSON.stringify([bQ(),B.die,fKeep(),fRef()]),fStale=()=>FC&&FC.key!==fKey();
 const fNo=()=>B.nL>2?'This test covers two sheets.':B.die>60?'Repulsion is off, so there is nothing to compete over. Lower the dielectric constant first.':!B.mb&&!B.mt?'This test needs hBN. Without it the two flat bands touch, and neither can be filled by thirds on its own. Press “Lay it on hBN” first.':'';
 async function fciRun(){
   const key=fKey(),q=bQ(),no=fNo(),tok=++fTok;bDrop('fci');if(no){FC={key,no};fciDraw();return;}
-  const t0=performance.now(),job={cmd:'ed',q,die:B.die,keep:fKeep()};let n=0;FC={key,busy:true,n:0};fciDraw();
+  const t0=performance.now(),job={cmd:'ed',q,die:B.die,keep:fKeep(),ref:fRef()};let n=0;FC={key,busy:true,n:0};fciDraw();
   try{const out=(await bCall('fci',Array.from({length:21},(_,K)=>({...job,K})),()=>{if(tok===fTok){FC.n=++n;fciDraw();}})).map(m=>m.ed);if(tok!==fTok)return;
     const a=BP.rival(out),fin=(await bCall('fci',[{...job,gs:a.l.slice(0,3).map(x=>({K:x.K,v:out[x.K].v}))}],()=>{}))[0].ed;if(tok!==fTok)return;
     const real=bReal(bmGeom(q)),c=BP.cells(fin.pair,21,real.L1,real.L2),at=(i,j)=>c[((i+21)%21)*21+(j+21)%21];FC={key,v:BP.rival(out,fin),fin,real,W:out[0].W,sep:out[0].sep,keep:job.keep,ms:performance.now()-t0,n1:(at(1,0)+at(0,1)+at(1,1))/3,n2:(at(1,-1)+at(2,1)+at(1,2))/3};
@@ -1570,7 +1595,7 @@ const vPair=scene('gPair','oPair',{yaw:-.35,pitch:.62,zoom:.95},(S,x,W,H)=>{
 const sgn=e=>(e<-.0005?'−':'')+meV2(Math.abs(e));let MX=null,mTok=0;const mStale=()=>MX&&MX.key!==fKey(),kelvin=e=>(e/.08617).toFixed(e<.17?1:0)+' K';
 async function mixRun(){
   const key=fKey(),q=bQ(),no=fNo(),tok=++mTok;bDrop('mix');if(no){MX={key,no};mixDraw();return;}
-  const sh=[...new Set(BP.tiles.flat(2).map(x=>x.join('')))].map(x=>x.split('').map(Number)).reverse(),t0=performance.now(),jobs=sh.flatMap(x=>Array.from({length:15},(_,K)=>({cmd:'mix',q,die:B.die,keep:fKeep(),sh:x,K})));let n=0;MX={key,busy:true,n:0,of:jobs.length};mixDraw();
+  const sh=[...new Set(BP.tiles.flat(2).map(x=>x.join('')))].map(x=>x.split('').map(Number)).reverse(),t0=performance.now(),jobs=sh.flatMap(x=>Array.from({length:15},(_,K)=>({cmd:'mix',q,die:B.die,keep:fKeep(),ref:fRef(),sh:x,K})));let n=0;MX={key,busy:true,n:0,of:jobs.length};mixDraw();
   try{const out=(await bCall('mix',jobs,()=>{if(tok===mTok){MX.n=++n;mixDraw();}})).map(m=>m.mix);if(tok!==mTok)return;const w=out.find(x=>x.W!==undefined);MX={key,v:BP.mix(out),W:w.W*fKeep(),sep:w.sep,ms:performance.now()-t0};
   }catch(e){if(tok===mTok)MX={key,no:'That did not finish: '+e.message};}
   mixDraw();
