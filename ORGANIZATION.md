@@ -1,64 +1,44 @@
-# Project organization and migration
+# How this repo is organized
 
-Status: index published; repository split pending. The connected GitHub tools used for this pass support file edits but do not expose repository creation. No destination repository is implied to exist.
+[All projects](README.md)
 
-## Destination mapping
+One repo, one folder per project, all on `main`. Each folder has its own README. This replaces an October 2026 plan to split the projects into several new repos.
 
-| Proposed repository | Source branch | Paths to carry forward |
-|---|---|---|
-| interactive-science-lab | claude/gramian-interactive-simulation-s90ud9 | gramian-lab/ |
-| interactive-science-lab | claude/zealous-ptolemy-5ta9rh | noggin-island/ |
-| interactive-science-lab | claude/gifted-meitner-cppi8d | computational-matter-zoo/ |
-| kagome-research | claude/nice-cerf-umzz6k | analysis/, agsci_tasks/, both twisted-kagome HTML files, applicable .gitignore rules |
-| brain-atlas-analysis | claude/endothelial-atlas-download-7vk2je | Atlas scripts, README files, results, and documented dataset provenance |
-| boston-environment-analysis | claude/explore-boston-data-mcp-UuLpd | Boston scripts, maps, results, and documented data sources |
-| personal-research-tools | claude/check-gtex-eqtl-variants-em0bA | check_gtex_eqtl.py and gtex_eqtl_results.json under gtex-eqtl/ |
-| ANEWFILES archive | claude/elegant-noether-tt38nx | Keep existing evaluation branch linked from the index |
-| ANEWFILES archive | claude/curl-forum-thread-umkeC | Forum text and project index |
+## Old names and new names
 
-Computational matter zoo is currently a report plus Python checks, so it needs its own Python environment even when grouped with browser demonstrations.
+| Was | Now | Source branch | Taken at |
+|---|---|---|---|
+| Loose kagome pages, `analysis/`, `agsci_tasks/` | [`twisted-kagome-simulators/`](twisted-kagome-simulators/README.md) | [`claude/nice-cerf-umzz6k`](https://github.com/InquilineKea/ANEWFILES/tree/claude/nice-cerf-umzz6k) | `dc2b548` |
+| `noggin-island/` | [`brain-age-games/`](brain-age-games/README.md) | [`claude/zealous-ptolemy-5ta9rh`](https://github.com/InquilineKea/ANEWFILES/tree/claude/zealous-ptolemy-5ta9rh) | `6965ddd` |
+| `gramian-lab/` | [`biological-age-control-simulator/`](biological-age-control-simulator/README.md) | [`claude/gramian-interactive-simulation-s90ud9`](https://github.com/InquilineKea/ANEWFILES/tree/claude/gramian-interactive-simulation-s90ud9) | `cae2b43` |
+| Loose atlas files, `README_spatial.md` | [`mouse-brain-cell-atlas/cell-types-by-region/`](mouse-brain-cell-atlas/cell-types-by-region/README.md) | [`claude/endothelial-atlas-download-7vk2je`](https://github.com/InquilineKea/ANEWFILES/tree/claude/endothelial-atlas-download-7vk2je) | `69b8eda` |
+| Loose atlas files, `README_aging.md` | [`mouse-brain-cell-atlas/changes-with-age/`](mouse-brain-cell-atlas/changes-with-age/README.md) | same branch | `69b8eda` |
+| Loose atlas files, `README_entropy.md` | [`mouse-brain-cell-atlas/cell-mixing-entropy/`](mouse-brain-cell-atlas/cell-mixing-entropy/README.md) | same branch | `69b8eda` |
+| Loose atlas files, `README_ftu.md` | [`mouse-brain-cell-atlas/hippocampus-innervation/`](mouse-brain-cell-atlas/hippocampus-innervation/README.md) | same branch | `69b8eda` |
+| Loose atlas files, `README_endothelial.md` | [`human-endothelial-cell-downloader/`](human-endothelial-cell-downloader/README.md) | same branch | `69b8eda` |
+| Loose Boston files | [`boston-311-complaints-and-pollution/`](boston-311-complaints-and-pollution/README.md) | [`claude/explore-boston-data-mcp-UuLpd`](https://github.com/InquilineKea/ANEWFILES/tree/claude/explore-boston-data-mcp-UuLpd) | `d10998c` |
+| Loose GTEx script and result | [`foxo3-variant-gene-expression-lookup/`](foxo3-variant-gene-expression-lookup/README.md) | [`claude/check-gtex-eqtl-variants-em0bA`](https://github.com/InquilineKea/ANEWFILES/tree/claude/check-gtex-eqtl-variants-em0bA) | `9950c95` |
+| `computational-matter-zoo/` | [`materials-that-compute-review/`](materials-that-compute-review/README.md) | [`claude/gifted-meitner-cppi8d`](https://github.com/InquilineKea/ANEWFILES/tree/claude/gifted-meitner-cppi8d) | `df0859a` |
+| `chatgpt-elegance-eval/` | [`chatgpt-elegance-and-aging-review/`](chatgpt-elegance-and-aging-review/README.md) | [`claude/elegant-noether-tt38nx`](https://github.com/InquilineKea/ANEWFILES/tree/claude/elegant-noether-tt38nx) | `8531811` |
+| `agile-representation-ecosystem/` | [`science-agent-team-simulator/`](science-agent-team-simulator/README.md) | already on `main` | `2029fe2` |
+| `crsociety_forum_thread.txt` | [`cr-society-forum-thread/`](cr-society-forum-thread/README.md) | already on `main`, and copied on every branch | `2029fe2` |
+| `REPOSITORIES.md`, `repository-catalog.json` | [`github-repository-list/`](github-repository-list/README.md) | already on `main` | `2029fe2` |
 
-## Source checkpoints
+## What the move changed
 
-These are the observed branch tips on 2026-10-18, before the index changes. Recheck branch tips before migrating to capture newer work.
+Each branch was merged with its full history, so `git log --follow` on a file still reaches its first commit. File names inside each project stayed the same, apart from READMEs.
 
-| Source | Commit |
-|---|---|
-| GTEx | 9950c95750f03ce02096339eb945c1c075cd99e2 |
-| Forum archive | 0ded36431ac4975dbc886a5513c2a085e6906705 |
-| Elegance evaluation | 8531811ac7797332f63ecc78bb519d828d508fd3 |
-| Brain / endothelial atlas | 69b8edacfa652bf0d5e859978abf588f12b621cd |
-| Boston environment | d10998c876dbfcf7c7b6d5f87d3f6eacb80a4845 |
-| Computational matter zoo | df0859a5ac129f0e2cf7d9455f416a4ecefc84aa |
-| Gramian Lab | dc48873ca30fba98d38ec3181100687a66effe76 |
-| Kagome | ec5a12acb0b45b432a3e92e839c1fb64d2b810bb |
-| Noggin Island | 6965ddd48b8e5c88ecccc878c1c2e0a3145fb443 |
+Two scripts were edited so that they still find their files: `check_gtex_eqtl.py` now saves beside itself instead of to a fixed address, and `entropy_analysis.py` now looks in `changes-with-age/` for the code it borrows. No result, figure or data file was changed.
 
-## Migration procedure
+## Later work
 
-1. Create the destination repositories with deliberate visibility and a permanent default branch.
-2. Refresh and preserve source branch references. Keep ANEWFILES and its historical branches available.
-3. Copy the listed project paths with a provenance note linking to the exact source commits. A snapshot copy preserves provenance through the archive but does not transfer full per-file Git history; use history filtering if full history in each destination is required.
-4. Keep existing internal paths intact initially. Move scripts, data, and outputs only after checking relative-path assumptions.
-5. Audit imports and external tools. Add project-specific environment definitions; produce lockfiles from a successfully resolved and tested environment. Do not invent version pins.
-6. Document data sources, download instructions, synthetic fixtures, and generated results. Assess large datasets before copying them into new Git histories.
-7. Run each project's appropriate check in its own environment. Record commands, versions, and results in its README; keep checks independent of live API access where feasible.
-8. Update the ANEWFILES index to the verified destination URLs. Mark the old branches as historical in documentation without deleting them.
+The eight project branches are still there, unchanged. If a session commits more work to one that kept its own folder layout, bring it in with a subtree merge. For the kagome project:
 
-## Project conventions
+```bash
+git fetch origin
+git merge -X subtree=twisted-kagome-simulators origin/claude/nice-cerf-umzz6k
+```
 
-Each active project should have:
+The atlas branch was split across several folders, so later work there needs to be moved by hand.
 
-- A README with purpose, example output, setup, run command, and scientific limitations.
-- A clearly identified entry point.
-- Dependency declarations and a tested lockfile where dependencies are substantial.
-- Small reproducible example data, with synthetic examples labeled explicitly.
-- An appropriate automated check after its runtime has been verified.
-- Separate locations for source, tests, and generated results when moving files will not break existing scripts.
-- Source commit and data provenance for imported work.
-
-Branches should describe temporary changes, such as `fix/eigenvalue-validation`. Independent projects should have permanent folders or repositories.
-
-## Validation of this organization pass
-
-The index was built from the nine observed branches and their file trees. Relevant setup files, scripts, and reports were inspected. This pass changes documentation only; no scientific analyses or project runtimes were executed.
+For new work, start from `main` and add a folder whose name says what the project does.

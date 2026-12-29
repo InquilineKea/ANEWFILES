@@ -1,5 +1,7 @@
 # Evaluating "MOST ELEGNT LONGEVITY RESEARCH?": an evaluation and ontology
 
+[All projects](../README.md) · From the branch [`claude/elegant-noether-tt38nx`](https://github.com/InquilineKea/ANEWFILES/tree/claude/elegant-noether-tt38nx)
+
 An evaluation, explanation and ontology of a 9-turn ChatGPT conversation that goes from *ranking astrophysics by elegance* to *finding the dynamical axes of aging with an agent swarm*.
 
 - Source conversation: <https://chatgpt.com/share/6ad2a18d-21dc-83e9-992c-aa99d06f411b> (extracted text in [`source-transcript.md`](source-transcript.md))

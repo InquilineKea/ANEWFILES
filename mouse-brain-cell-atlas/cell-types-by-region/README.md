@@ -1,6 +1,8 @@
 # Real spatial data + cell-type frequencies (Allen Brain Cell Atlas)
 
-This is the follow-up to `README_endothelial.md`, and it supersedes that file's
+[Mouse brain cell atlas](../README.md) · [All projects](../../README.md)
+
+This is the follow-up to [the human endothelial cell downloader](../../human-endothelial-cell-downloader/README.md), and it supersedes that file's
 central claim that **nothing could be downloaded**. Something could.
 
 ## What changed
@@ -28,8 +30,8 @@ data was downloaded and analysed.** No credentials, no boto3 — plain HTTPS.
 anatomical parcellation *and* per-cell x/y/z coordinates in millimetres.
 
 ```bash
-python3 abc_fetch.py --list
-python3 abc_fetch.py --dataset merfish      # 1.6 GB
+python3 ../abc_fetch.py --list
+python3 ../abc_fetch.py --dataset merfish      # 1.6 GB
 python3 abc_frequencies.py merfish_cells.csv
 ```
 

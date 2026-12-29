@@ -58,7 +58,7 @@ import pandas as pd
 from scipy import stats
 from scipy.spatial import cKDTree
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "changes-with-age"))
 from aging_composition import bh_fdr, cliffs_delta, load  # noqa: E402
 from aging_confound_check import is_non_neuronal  # noqa: E402
 

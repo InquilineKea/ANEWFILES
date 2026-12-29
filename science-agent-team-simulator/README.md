@@ -1,4 +1,15 @@
-# Agile Representation Ecosystem: runnable toy prototype
+# Science agent team simulator
+
+[All projects](../README.md)
+
+A toy model of a team of science agents, each with its own way of seeing a problem, and five rules for choosing whose turn it is. No real AI agents run in it.
+
+- `prototype.py`: the first version, described on this page.
+- [`v0.2/`](v0.2/README.md): the second version, where the team brings in a new kind of model when all the old ones fail. It has tests.
+
+It was first called "Agile Representation Ecosystem".
+
+## Version 1: runnable toy prototype
 
 A small, dependency-light simulator for a **need-driven, modular, burst-activated scientific agent ecosystem**. It is a proof of mechanics, not a validated scientific discovery system.
 

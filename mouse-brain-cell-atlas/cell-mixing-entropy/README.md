@@ -1,5 +1,7 @@
 # Does spatial entropy increase with age?
 
+[Mouse brain cell atlas](../README.md) · [All projects](../../README.md)
+
 **The direct question cannot be tested with any dataset reachable here, and
 the closest testable relative points the opposite way.**
 
@@ -21,7 +23,7 @@ Contrasting these would confound species with age completely — a mouse-vs-huma
 entropy difference says nothing about ageing. Meanwhile `Zeng-Aging-Mouse-10Xv3`
 has 108 donors and a real age contrast, and is dissociated scRNA-seq: the
 coordinates do not exist. This is the same age/space trade-off documented in
-`README_spatial.md`, now binding on a specific hypothesis.
+[the cell types by region page](../cell-types-by-region/README.md), now binding on a specific hypothesis.
 
 So rather than substitute a lookalike and call it an answer, this splits into
 three honest pieces.
@@ -71,7 +73,7 @@ and is reported as a different quantity, not a proxy.
 samples are *less* diverse in cell-type composition, not more.
 
 The all-cells figure is mostly the neuronal-dropout confound from
-`README_aging.md`: losing neurons removes many distinct types at once and
+[the changes with age page](../changes-with-age/README.md): losing neurons removes many distinct types at once and
 mechanically lowers diversity. Restricting to non-neuronal cells shrinks the
 effect by 3.5×, to −0.067 nats.
 

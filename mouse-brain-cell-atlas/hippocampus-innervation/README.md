@@ -1,5 +1,7 @@
 # FTU innervation
 
+[Mouse brain cell atlas](../README.md) · [All projects](../../README.md)
+
 ## Scope, and the honest limit up front
 
 "FTU" (functional tissue unit) is HuBMAP vocabulary — glomerulus, alveolus,

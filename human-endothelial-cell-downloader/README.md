@@ -1,4 +1,16 @@
-# Age-heterogeneous human endothelial cell atlas → h5ad
+# Human endothelial cell downloader
+
+[All projects](../README.md)
+
+A script that gathers human endothelial cells (the cells that line blood vessels) from donors of every age, from before birth to the 80s, into one `.h5ad` file.
+
+> **`endothelial_demo.h5ad` is synthetic.** It only shows the file format, and no real human cells are in this folder. The real download has to be run on a computer with normal internet access.
+>
+> For real data that did download, see the [mouse brain cell atlas](../mouse-brain-cell-atlas/README.md).
+
+From the branch [`claude/endothelial-atlas-download-7vk2je`](https://github.com/InquilineKea/ANEWFILES/tree/claude/endothelial-atlas-download-7vk2je).
+
+## Age-heterogeneous human endothelial cell atlas → h5ad
 
 Tooling to pull a human endothelial-cell montage with maximum **age
 heterogeneity** as `.h5ad`, ready for downstream statistics.

@@ -1,6 +1,6 @@
 # InquilineKea — public repository catalog
 
-[Back to ANEWFILES](README.md) · [Machine-readable inventory](repository-catalog.json)
+[Back to ANEWFILES](../README.md) · [Machine-readable inventory](repository-catalog.json)
 
 A preliminary navigation layer for **66 public repositories**, inspected on 2026-10-18. Each repository appears once below. Private repositories are excluded.
 
@@ -12,7 +12,7 @@ Categories are provisional discovery aids, especially when a repository has no u
 - [Protein Policy Lab](https://github.com/InquilineKea/protein-policy-lab): interactive protein experiments.
 - [HOMP Anatomy Lab](https://github.com/InquilineKea/homp-anatomy-lab): higher-order message passing visualization.
 - [AgingInAoE2](https://github.com/InquilineKea/AgingInAoE2): behavioral analysis with provenance.
-- [ANEWFILES project index](README.md): projects currently stored on separate branches.
+- [ANEWFILES project index](../README.md): eleven smaller projects, each in its own folder.
 
 ## Browse by subject
 
@@ -69,7 +69,7 @@ Categories are provisional discovery aids, especially when a repository has no u
 | Repository | Purpose / review note | Provenance |
 |---|---|---|
 | [homp-anatomy-lab](https://github.com/InquilineKea/homp-anatomy-lab) | Interactive higher-order message passing, Hodge operators, and multiscale dynamics. | Standalone repository |
-| [ANEWFILES](https://github.com/InquilineKea/ANEWFILES) | Branch-based research collection; see the project index for Gramian, Kagome, atlas, and other work. | Standalone repository |
+| [ANEWFILES](https://github.com/InquilineKea/ANEWFILES) | Eleven smaller projects in named folders, from twisted kagome simulators to brain games and a mouse brain cell atlas. | Standalone repository |
 
 ## Hardware
 

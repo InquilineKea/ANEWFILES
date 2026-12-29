@@ -1,8 +1,10 @@
 # Does brain cell composition change with age?
 
+[Mouse brain cell atlas](../README.md) · [All projects](../../README.md)
+
 Allen Brain Cell Atlas, `Zeng-Aging-Mouse-10Xv3`. 108 donors, two age groups.
 This is the dataset with real biological replication and no spatial
-coordinates (see `README_spatial.md` for why you cannot have both).
+coordinates (see [the cell types by region page](../cell-types-by-region/README.md) for why you cannot have both).
 
 > **Correction.** An earlier version of this file reported that microglia,
 > pericytes and smooth muscle rise with age while endothelium stays flat. That
@@ -113,7 +115,7 @@ dissociation bias, so treat it as a hypothesis, not a result.
 
 It is a statistical operation, not anything to do with cell segmentation —
 there is no segmentation in this dataset at all (that was the MERFISH imaging
-data in `README_spatial.md`; this is dissociated scRNA-seq, where cells are
+data in [the cell types by region page](../cell-types-by-region/README.md); this is dissociated scRNA-seq, where cells are
 physically separated before sequencing).
 
 The problem: the unit of observation is a **donor × region** sample (58 donors

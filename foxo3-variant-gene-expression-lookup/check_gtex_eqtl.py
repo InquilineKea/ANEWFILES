@@ -14,6 +14,7 @@ import json
 import time
 import urllib.request
 import urllib.parse
+from pathlib import Path
 
 GTEX_BASE = "https://gtexportal.org/api/v2"
 
@@ -190,7 +191,7 @@ def main():
             for rsid in VARIANTS
         }
     }
-    out_path = "/home/user/ANEWFILES/gtex_eqtl_results.json"
+    out_path = Path(__file__).with_name("gtex_eqtl_results.json")
     with open(out_path, "w") as f:
         json.dump(output, f, indent=2)
     print(f"\nFull results saved → {out_path}")
