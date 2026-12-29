@@ -16,6 +16,7 @@ further down reproduces.
 | `check_band_in_field.py` | flat band in a magnetic field (Landau-level basis), dressed as on the page | free levels to 1e-10, exact identity for the overlaps to 1e-6 eV, state counts P±1, zero-field limit to 0.1 meV |
 | `check_charge_background.py` | dressed flat band when the background charge is counted from a half-full pair, two separate sheets or empty bands, rebuilt from full density matrices; the page's verdict for each | energies to 1e-6 meV, overlaps to 1e-6, verdicts as in the table below |
 | `check_parker_settings.py` | the exact solve at the settings of Parker et al. (arXiv 2112.13837), on patches where the wave fits and where it cannot; their top band in a field | widths within 3% of their Fig. 3, holes against electrons to 1e-6 meV, state counts P-1 |
+| `check_twisted_mote2.py` | twisted MoTe₂ without a field: exact solve of the first hole band, five published parameter sets, patches where the tripled wave fits and where it cannot; compiles `exact_solve.cpp` | operators on every state 4e-13 meV; three published absolute energies to the accuracy of the plot; full band −1.0000. At filling 1/3 the winner depends on the patch, at 2/3 it does not, see below |
 | `kagome_graphene_inputs.py` | converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. `--shear` recomputes the stiffness | AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145 |
 | `check_lattice_physics.py` | lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback | map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15) |
 | `material_inputs.py` | lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (`stack_spins.c`) | bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured |
@@ -311,3 +312,53 @@ minority carriers see it, it lies above the average in the real field and at or 
 
 Match the minority carriers' band instead and the wave wins: for ratio 0.6 at 5.4 T (stand-in 0.45, width x 0.42) with steps 3.0 / 0.0 and a gap of 2.2 meV. With a band perfectly
 flat for them the wave wins from 0.45 to 0.61 and 0.36 is unclear. Neither stand-in is right, so only a many-electron solve in the field can decide.
+
+## Twisted MoTe₂: which zero-field results survive a change of patch?
+`check_twisted_mote2.py`. Holes in the first band of one valley, continuum model of Wu et al., bare Coulomb repulsion unless noted, 21 cells, nothing filled underneath
+(so none of the background-charge choices above arise). "Fits" and "blocked" are two compact patches of equal size; only the first can hold the √3 × √3 wave.
+Winner by entanglement count as before (step > 0.8 and twice the other).
+
+**Does the solver reproduce published numbers?**
+
+| | here | published |
+|---|---|---|
+| lowest energy, 12 cells, 2.5°, ε = 5, gate 50 Å, 1 / 2 / 3 bands (meV) | −71.75 / −73.77 / −74.24 | −71.7 / −73.7 / −74.2 (arXiv 2309.16548, Fig. 2, read off the plot) |
+| gap, 27 cells, 1.8°, ε = 10, filling 1/3 | 1.99 meV | about 2 (2304.12261, Fig. 8) |
+| gap, 27 cells, 2.0°, ε = 10, filling 2/3 | 2.01 | about 2.2 (Fig. 8) |
+| fourth level above the lowest, 27 cells, 2.5°, filling 2/3 / 1/3 | 1.25 / 1.37, the latter a wave | about 1.25 / 1.4, wave (Fig. 7b) |
+| valleys, 15 cells, ε = 10 | aligned at 2°; at 3.5° aligned at 2/3 (3.2 meV), not at 1/3 | the same |
+
+**Map** (`twisted_mote2_map.json`). 240 solves: five parameter sets, 2.0 to 3.9°, ε = 5 and 10, both fillings, both patches.
+- Filling 1/3: 11 of the 60 settings change winner, always wave where it fits and Chern insulator where it is blocked, never the reverse. Four of the five sets have such a window.
+- Filling 2/3: none of 60. Some borderline settings pass the count on one patch only, but the wave never wins.
+
+**At 3.7° with the set fitted at that angle** (Jia et al., arXiv 2311.04958), ε = 10, filling 1/3:
+
+| | wave fits | wave blocked |
+|---|---|---|
+| 21 cells: gap, steps wave / Chern | 0.62 meV, 1.5 / 0.0 | 2.07 meV, 0.1 / 2.0 |
+| 24 cells | 0.75 meV, 1.4 / 0.0 | 1.88 meV, 0.0 / 1.7 |
+| total Chern number of the three states | 0.0000 | −1.0000 (−1/3 each) |
+| second band, at most 1 / 2 holes in it | wave, gap 0.96 / 1.02 | gap 2.04 / 1.92, count unclear |
+| energy per hole, image energy removed | 0 | +0.17 meV |
+
+The energy comparison is trusted because the same correction brings the two patches within 0.01 to 0.02 meV where both hold the Chern insulator (2.0, 3.0 and 3.5° in three sets); flipped
+settings differ by 0.17 to 0.68. It is not a clean test close to the border: at 3.7° and ε = 5 both count as Chern insulators and still differ by 0.09. Where the wave fits, both states can live, so that contest is the fair one: the wave wins. As the angle grows it takes over near 3.6° on the fair patch, while the
+blocked one still passes as a Chern insulator at 3.9° (unclear at 4.2°). At ε = 5 the border moves to between 3.7 and 3.9°, and one hole allowed into the second band already removes the
+Chern insulator at 3.7° on the fair patch (step 1.6 to 0.04) but not on the blocked one (1.2, gap 4.2 meV).
+
+**Filling 2/3 at 3.7°.** Total Chern number −2 (−2/3 each) on both patches. How safe it is depends on the parameter set (smallest gap over boundary twists, wave fits):
+
+| set, ε | wang, 5 | jia, 10 | r39, 5 | reddy, 5 |
+|---|---|---|---|---|
+| gap (meV) | 7.1 | 2.2 | 1.0 | 0.5 |
+
+At ε = 10 the reddy, r39 and r45 sets give no Chern insulator at this angle.
+
+**What is new here, and what is not.** That a patch must be able to hold the wave is known: Reddy et al. call it essential and choose 27 cells for it; He, Simon and Parameswaran (arXiv 2505.06354) choose cylinders 6 cells around. Aguilar-Méndez and
+Wagner (arXiv 2610.22479) find the wave at 1/3 once further bands are mixed in, on 12 cells where it fits. Not found in the papers read: the same-size comparison, the change of the Chern number, its
+size in degrees and in energy, and that 2/3 is immune.
+
+**Limits.** Patches of 21 and 24 cells; one band except where stated, and at most two holes in the second. Two-band runs use three momenta only. The valley is held
+aligned in the map; at 3.7° (Jia et al., ε = 10) turning one hole costs 1.3 meV at 1/3 where the wave fits, 2.6 where it is blocked (21 cells) and 7.4 at 2/3 (15 cells), in one band. Published
+two-band work finds the alignment at 1/3 much weaker, as does experiment. The wave's gap near its border is small (0.6 meV) and the border itself will move with size. No disorder, no strain, no displacement field.
