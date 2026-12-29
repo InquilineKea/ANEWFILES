@@ -4,6 +4,8 @@
 
 An evaluation, explanation and ontology of a 9-turn ChatGPT conversation that goes from *ranking astrophysics by elegance* to *finding the dynamical axes of aging with an agent swarm*.
 
+**Connects to:** the [biological age control simulator](../biological-age-control-simulator/README.md), which puts numbers on what can be pushed and what can be measured.
+
 - Source conversation: <https://chatgpt.com/share/6ad2a18d-21dc-83e9-992c-aa99d06f411b> (extracted text in [`source-transcript.md`](source-transcript.md))
 - Interactive concept map: [`concept-map.html`](concept-map.html). Download it and open it in a browser, or serve the folder with GitHub Pages.
 - Written 2026-10-16. Confidence flags are inline. **"Can't verify"** means the source was after my knowledge or behind a host the sandbox couldn't reach (aging-us.com and the Penn BE faculty site were both blocked).

@@ -9,6 +9,8 @@ Two interactive 3D physics pages about the kagome lattice (corner-sharing triang
 | [`twisted-kagome-weyl-hyperlattice.html`](twisted-kagome-weyl-hyperlattice.html) | Stack and twist kagome layers, set the spins, and watch Weyl nodes, Fermi arcs and the Hall signal follow. |
 | [`twisted-kagome-moire-bands.html`](twisted-kagome-moire-bands.html) | Pick a twist angle for two layers and see the electron bands, where the electrons sit, and when flat bands appear. It includes a magic-angle bench for graphene and kagome graphene. |
 
+**Connects to:** the [materials that compute review](../materials-that-compute-review/REPORT.md#51-fluxes-mod-gauge-one-object-for-both-of-you), which is about the same loop phases that the lattice page displays.
+
 ## Open it
 
 Download this folder (or clone the repo) and open either HTML file in a browser. Keep `gl3d.js` beside them, because both pages load it.

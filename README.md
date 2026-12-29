@@ -2,6 +2,8 @@
 
 Eleven smaller projects, each in its own folder: physics simulators, brain games, cell atlases, and a few reviews and archives. They share nothing but the repo, so you can open any one without the rest.
 
+**[Outline of everything inside](OUTLINE.md):** every page, report, analysis and data set, with what it shows and how the projects connect.
+
 ## Open in a browser
 
 | Project | What it is |

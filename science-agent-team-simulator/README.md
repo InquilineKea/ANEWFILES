@@ -9,6 +9,8 @@ A toy model of a team of science agents, each with its own way of seeing a probl
 
 It was first called "Agile Representation Ecosystem".
 
+**Connects to:** the [materials that compute review](../materials-that-compute-review/REPORT.md#6-the-swarm-rebuilt), which designs a real test of agent teams, and the [AI-Scientist results](../twisted-kagome-simulators/agsci_tasks/RESULTS.md), where a real agent was run.
+
 ## Version 1: runnable toy prototype
 
 A small, dependency-light simulator for a **need-driven, modular, burst-activated scientific agent ecosystem**. It is a proof of mechanics, not a validated scientific discovery system.

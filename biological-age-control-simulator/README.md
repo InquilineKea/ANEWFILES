@@ -11,6 +11,8 @@ Pick an intervention and see what it does to the cheapest treatment plan and to 
 
 Download [`index.html`](index.html) and open it in a browser. It is one file with nothing to install. The fonts come from Google, so they need internet.
 
+**Connects to:** the [elegance and aging review](../chatgpt-elegance-and-aging-review/README.md#34-the-kalman-decomposition-argument), which argues that views of aging differ on how much of it can be steered at all.
+
 ## How far to trust it
 
 The numbers in the model are plausible, not fitted to patients. Published effect sizes are read into a toy model, not reproduced by it. The page's own "What it is not" section says more.

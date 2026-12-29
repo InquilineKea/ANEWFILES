@@ -1,6 +1,6 @@
 # How this repo is organized
 
-[All projects](README.md)
+[All projects](README.md) · [Outline](OUTLINE.md)
 
 One repo, one folder per project, all on `main`. Each folder has its own README. This replaces an October 2026 plan to split the projects into several new repos.
 

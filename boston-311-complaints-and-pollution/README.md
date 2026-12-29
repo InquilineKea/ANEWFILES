@@ -3,7 +3,7 @@
 [All projects](../README.md)
 
 Do complaints to Boston's 311 line (trash, dead animals, needles, rodents, dumping, graffiti) follow pollution, traffic, income or racial diversity from one ZIP code to the next?
-The complaint sample is 358 requests from April to June 2024.
+The complaint sample is 358 requests, nearly all of them from 16 to 18 April 2024.
 
 | Comparison | Script | Pictures and maps | Table |
 |---|---|---|---|
@@ -33,6 +33,7 @@ python3 boston_income_311.py
 - The pollution figures in `boston_ejscreen_311.py` and `boston_traffic_pollution_corr.py` are typed into the scripts, not downloaded. A later commit calls them "hardcoded EJScreen estimates", so check them against the EPA before quoting them.
 - The air quality in `boston_massgis_aqs_311.py` is spread across 24 ZIP codes from only two monitors, so it hardly varies. The correlations with it are weak.
 - The scripts use different population figures, so complaints per 1,000 people don't match between tables.
-- These are correlations between ZIP codes in a small sample, not causes.
+- The sample covers about three days, and no comparison with complaints is statistically clear. These are correlations, not causes.
+- In the first set of charts, the panels for building emissions and food inspections came out empty.
 
 From the branch [`claude/explore-boston-data-mcp-UuLpd`](https://github.com/InquilineKea/ANEWFILES/tree/claude/explore-boston-data-mcp-UuLpd).
