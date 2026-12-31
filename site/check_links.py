@@ -19,6 +19,7 @@ for page in pages:
             continue
         total += 1
         path, _, anchor = link.partition("#")
+        path = path.partition("?")[0]
         target = ROOT / unquote(gh.group(1)) if gh else (page.parent / unquote(path)).resolve() if path else page
         ok = target.exists() and (gh or target.is_file())
         if ok and anchor and target.suffix == ".html" and f'id="{anchor}"' not in target.read_text():

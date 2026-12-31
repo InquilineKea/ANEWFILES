@@ -9,6 +9,7 @@ from Markdown reports, so rebuild after editing those:
     and github-repository-list/repository-catalog.json
 """
 import csv
+import hashlib
 import html
 import importlib.util
 import json
@@ -73,7 +74,7 @@ SHELL = """<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{r}site/style.css">
+<link rel="stylesheet" href="{r}site/style.css?{version}">
 </head>
 <body>
 <nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="{r}index.html">Small experiments</a>{crumb}<a href="{r}index.html#projects">All projects</a><a href="{r}index.html#ties">How they connect</a></div></nav>
@@ -215,7 +216,7 @@ def boston_scatter():
     out = []
     for r in data:
         x, y = (float(r["income_k"]) - 25) / 155 * 100, float(r["complaint_count"]) / 54 * 100
-        out.append(f'<b style="left:{x:.1f}%;bottom:{y:.1f}%" title="{r["zip"]}: {float(r["complaint_count"]):.0f} complaints, median income ${float(r["median_income"]):,.0f}"></b>')
+        out.append(f'<b style="left:{x:.1f}%;bottom:{y:.1f}%" title="{r["zip"]}: {float(r["complaint_count"]):.0f} complaint{"" if float(r["complaint_count"]) == 1 else "s"}, median income ${float(r["median_income"]):,.0f}"></b>')
         if r["zip"] in ("02118", "02114"):
             out.append(f'<em style="left:{x:.1f}%;bottom:{y:.1f}%">{r["zip"]}</em>')
     return f'<div class="plot">{"".join(out)}</div><div class="ends"><span>$25,000</span><span>Median household income</span><span>$180,000</span></div>'
@@ -339,6 +340,8 @@ def _norm(p):
 
 # ---------------------------------------------------------------- pages
 def build():
+    # A new address for each version of the styles, so browsers never mix an old one with a new page.
+    version = hashlib.sha1((ROOT / "site/style.css").read_bytes()).hexdigest()[:8]
     for address, source in PAGES.items():
         depth = address.count("/")
         r = "../" * depth
@@ -353,7 +356,7 @@ def build():
             here = ' aria-current="page"' if f == folder else ""
             projects.append(f'<li><a href="{r}{url}{"index.html" if url.endswith("/") else ""}"{here}>{name}</a></li>')
         crumb = f'<a href="{meta["parent"].split(" | ")[1]}">{meta["parent"].split(" | ")[0]}</a>' if "parent" in meta else ""
-        page = SHELL.format(source=source, title=meta["title"], description=html.escape(meta["description"]), r=r, body=body.strip(),
+        page = SHELL.format(source=source, title=meta["title"], description=html.escape(meta["description"]), r=r, version=version, body=body.strip(),
                             crumb=crumb, projects="\n".join(projects), code=f"{REPO}/tree/main/{folder}")
         (ROOT / address).write_text(page)
         print(f"{address:70s} {len(page) // 1000:4d} kB")
