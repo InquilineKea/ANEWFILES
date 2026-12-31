@@ -118,3 +118,4 @@ button{font:inherit;cursor:pointer}
 @media(max-width:820px){.open,.duo,.duo.wide{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.bar .in{gap:2px 22px}.bar .home{width:100%}.note{padding:16px 18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+td:first-child code{white-space:nowrap}
