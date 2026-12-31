@@ -26,6 +26,7 @@
                     top: 0.0%;
                 }
                 .leaflet-container { font-size: 1rem; }
+                .leaflet-tile-pane { filter: grayscale(1) contrast(.75) brightness(1.15); }
             </style>
 
             <style>html, body {
@@ -93,13 +94,13 @@
         
     
             var tile_layer_a41e7ee5f9d7b97c17a6821d2df2ec47 = L.tileLayer(
-                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
   "maxZoom": 20,
-  "maxNativeZoom": 20,
+  "maxNativeZoom": 19,
   "noWrap": false,
-  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
   "subdomains": "abcd",
   "detectRetina": false,
   "tms": false,
@@ -1330,7 +1331,7 @@
     
             var layer_control_bc9271cd05c07d219b51e15c8e824535_layers = {
                 base_layers : {
-                    "cartodbpositron" : tile_layer_a41e7ee5f9d7b97c17a6821d2df2ec47,
+                    "OpenStreetMap" : tile_layer_a41e7ee5f9d7b97c17a6821d2df2ec47,
                 },
                 overlays :  {
                     "Median Income by ZIP" : feature_group_cf5309f391298b778896fe534d6261bc,

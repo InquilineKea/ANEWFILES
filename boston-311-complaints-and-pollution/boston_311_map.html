@@ -26,6 +26,7 @@
                     top: 0.0%;
                 }
                 .leaflet-container { font-size: 1rem; }
+                .leaflet-tile-pane { filter: grayscale(1) contrast(.75) brightness(1.15); }
             </style>
 
             <style>html, body {
@@ -64,11 +65,10 @@
       <b>Boston 311 + Emissions</b><br>
       <span style="color:#e74c3c">&#9679;</span> Rodent Activity<br>
       <span style="color:#8e44ad">&#9679;</span> Needle Cleanup<br>
-      <span style="color:#f39c12">&#9679;</span> Litter<br>
-      <span style="color:#d35400">&#9679;</span> Overflowing Trash<br>
+      <span style="color:#c0392b">&#9679;</span> Residential Trash out Illegally<br>
       <span style="color:#922b21">&#9679;</span> Illegal Dumping<br>
-      <span style="color:#2980b9">&#9679;</span> Graffiti<br>
-      <span style="color:#27ae60">&#9679;</span> Encampment<br>
+      <span style="color:#2980b9">&#9679;</span> Graffiti Removal<br>
+      <span style="color:#7f8c8d">&#9679;</span> Dead Animal Pickup<br>
       <span style="color:#e74c3c;opacity:0.4">&#11044;</span> BERDO emissions (bubble size = magnitude)
     </div>
     
@@ -97,13 +97,13 @@
         
     
             var tile_layer_838ec6180d3d2131b6a756b291feed2b = L.tileLayer(
-                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
   "maxZoom": 20,
-  "maxNativeZoom": 20,
+  "maxNativeZoom": 19,
   "noWrap": false,
-  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
   "subdomains": "abcd",
   "detectRetina": false,
   "tms": false,
@@ -6294,7 +6294,7 @@
     
             var layer_control_b5ef01b80a1fb10dfbe7c9f95c2cbb16_layers = {
                 base_layers : {
-                    "cartodbpositron" : tile_layer_838ec6180d3d2131b6a756b291feed2b,
+                    "OpenStreetMap" : tile_layer_838ec6180d3d2131b6a756b291feed2b,
                 },
                 overlays :  {
                     "311 Complaints (heat)" : heat_map_2d086285ba074e5d92996702da37c2cd,

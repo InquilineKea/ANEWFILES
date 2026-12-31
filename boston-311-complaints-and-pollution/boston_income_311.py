@@ -226,7 +226,7 @@ def build_map(merged, df_311_raw):
         import folium
         from folium.plugins import HeatMap
 
-    m = folium.Map(location=[42.315, -71.07], zoom_start=12, tiles="CartoDB positron")
+    m = folium.Map(location=[42.315, -71.07], zoom_start=12, tiles="OpenStreetMap")
 
     # ── Layer 1: Income choropleth via circle markers ─────────────────────────
     inc_min = merged["median_income"].min()
