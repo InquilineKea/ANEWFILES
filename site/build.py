@@ -279,13 +279,17 @@ def repositories():
             cats.append(r["category"])
     for c in cats:
         items = [r for r in data if r["category"] == c]
-        out.append(f'<h2>{html.escape(c)}</h2><ul class="kinds">')
+        out.append(f'<h2>{html.escape("Not sorted yet" if c == "Needs subject review" else c)}</h2><ul class="kinds">')
         for r in items:
             text = r.get("summary") or r.get("description") or ""
-            if re.search(r"needs? (a |an )?(project|scope|subject|purpose)|purpose needs|replace generic|review", text, re.I):
+            if re.search(r"needs? (a |an )?(project|scope|subject|purpose)|purpose needs|replace generic|review|confirm deployment", text, re.I):
                 text = r.get("description") or ""
-            fork = " A copy of someone else's project." if r.get("fork") else ""
-            out.append(f'<li><h3><a href="https://github.com/InquilineKea/{r["name"]}">{html.escape(r["name"])}</a></h3><p>{html.escape(text)}{fork}</p></li>')
+            text = re.sub(r":[a-z_]+:\s*", "", text).strip()
+            text = text[0].upper() + text[1:] if len(text) > 1 else ""
+            if text and text[-1] not in ".!?":
+                text += "."
+            fork = " A fork of another project." if r.get("fork") else ""
+            out.append(f'<li><h3><a href="https://github.com/InquilineKea/{r["name"]}">{html.escape(r["name"])}</a></h3><p>{(html.escape(text) + fork).strip()}</p></li>')
         out.append("</ul>")
     return "\n".join(out)
 
