@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/endothelial.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>Human endothelial cell downloader | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Code to gather human blood vessel lining cells from before birth to the 80s into one file, and the two traps it steps around.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../index.html">Small experiments</a><a href="../index.html#projects">All projects</a><a href="../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>Human endothelial cell downloader</h1>
+<p>Endothelial cells line every blood vessel. This script would gather them from people of all ages, from before birth to the 80s, so that one study could follow them across a life.</p></div></div>
+<div class="part" style="margin-top:36px"><p class="note"><b>It hasn't been run yet.</b> The code is written and tested, but the machine it was built on couldn't reach the data. The only cells in the repo are 1,800 made-up ones that show the format.</p></div>
+<div class="part"><h2>Why it's harder than a search</h2><div class="duo">
+<div><h3>The obvious search misses most of them</h3><p>Ask the database for "endothelial cell" and you get only the cells labeled exactly that. Capillary, artery, vein and lymph vessel cells carry their own labels, and they vanish without a warning.</p><p>So the script first lists every label that is really in use, then asks for each by name. It leaves out one impostor: cells from the cornea, which share the word but not the job.</p></div>
+<div><h3>Ages are written in words</h3><p>One study writes "45-year-old", another "third decade", another "Carnegie stage 13". The script turns them all into years, with birth at zero and time before birth below it. It also records how vague each one was.</p></div></div>
+<div class="scroll" style="margin-top:28px"><table><thead><tr><th>What the study wrote</th><th class='n'>Age in years</th><th>How exact</th></tr></thead><tbody><tr><td>Carnegie stage 13</td><td class="n">−0.69</td><td>Approximate</td></tr><tr><td>20 post-conception week human stage</td><td class="n">−0.38</td><td>Exact week</td></tr><tr><td>third decade human stage</td><td class="n">25</td><td>Middle of a decade</td></tr><tr><td>45-year-old human stage</td><td class="n">45</td><td>Exact</td></tr><tr><td>45-49 year-old stage</td><td class="n">47</td><td>Middle of a range</td></tr><tr><td>human adult stage</td><td class="n">54.5</td><td>Too vague to use as a point</td></tr></tbody></table></div>
+<p>One of its own tests caught a quiet mistake here. "45 to 49" was being read as 49, because the pattern matched the end of the range. Now it gives the middle.</p></div>
+<div class="part"><h2>Why this source</h2>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Ages covered</th><th>Verdict</th></tr></thead><tbody>
+<tr><td><b>CELLxGENE Census</b></td><td>Before birth to the 80s, in one query</td><td>Chosen</td></tr>
+<tr><td>Tabula Sapiens</td><td>Adults only, 24 donors</td><td>A good backup</td></tr>
+<tr><td>Human Protein Atlas</td><td>None, because donors are averaged together</td><td>Can't be used</td></tr></tbody></table></div></div>
+<div class="part prose"><h2>Run it</h2><p>On a computer with ordinary internet access, start small:</p>
+<pre><code>pip install cellxgene-census anndata pandas numpy scipy
+python3 fetch_endothelial_atlas.py --tissue lung --max-cells 50000</code></pre>
+<p>Asking for everything could bring back one to two million cells and several gigabytes. These cells come from tissue that was broken apart, so they have ages but no positions. The <a href="https://github.com/InquilineKea/small-experiments/tree/main/human-endothelial-cell-downloader">files and notes</a> are in the repo.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Why it matters</h2><ul class="kinds">
+<li><h3><a href="../mouse-brain-cell-atlas/changes-with-age/index.html">What changes with age in mice</a></h3><p>These same cells lose a quarter of their share in old mouse brains. Nobody here has checked people yet.</p></li>
+<li><h3><a href="../mouse-brain-cell-atlas/cell-types-by-region/index.html">Where they sit</a></h3><p>263,000 of them, drawn where they were found in a mouse brain.</p></li>
+</ul></div></section>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../twisted-kagome-simulators/index.html">Twisted kagome simulators</a></li>
+<li><a href="../mouse-brain-cell-atlas/index.html">Mouse brain cell atlas</a></li>
+<li><a href="../boston-311-complaints-and-pollution/index.html">Boston 311 complaints and pollution</a></li>
+<li><a href="../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../materials-that-compute-review/index.html">Materials that compute: a review</a></li>
+<li><a href="../human-endothelial-cell-downloader/index.html" aria-current="page">Human endothelial cell downloader</a></li>
+<li><a href="../foxo3-variant-gene-expression-lookup/index.html">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/human-endothelial-cell-downloader">This project's files on GitHub</a><a href="../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/boston.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>Boston 311 complaints and pollution | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Do complaints about trash, rats and needles follow income, traffic or diversity across Boston? Two maps you can open, and an honest answer from a small sample.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../index.html">Small experiments</a><a href="../index.html#projects">All projects</a><a href="../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open"><div><h1>Boston 311 complaints and pollution</h1>
+<p>Do complaints about trash, rats and needles follow income, traffic or who lives there? In this sample, nothing lines up clearly.</p>
+<div class="go"><a href="boston_311_map.html">Open the complaint map</a><a href="income_311_map.html">Open the income map</a></div></div>
+<figure><a class="pic" href="boston_311_map.html"><img src="../front-page-pictures/boston-complaints.webp" width="1100" height="932" alt="Red, purple, blue and gray dots on dark blue that trace the shape of Boston"></a><figcaption>Each dot is one complaint. No map is drawn under them, and they still trace the city.</figcaption></figure></div>
+<div class="part"><h2>What people called about</h2>
+<p>358 complaints to the city's 311 line, nearly all from 16 to 18 April 2024.</p>
+<figure><div class="bars"><span class="l hot">Trash put out illegally</span><span class="b hot"><i style="width:calc(1.0000 * (100% - 5.2em))"></i>166</span>
+<span class="l">Dead animals</span><span class="b"><i style="width:calc(0.4277 * (100% - 5.2em))"></i>71</span>
+<span class="l">Needles</span><span class="b"><i style="width:calc(0.3373 * (100% - 5.2em))"></i>56</span>
+<span class="l">Rodents</span><span class="b"><i style="width:calc(0.1988 * (100% - 5.2em))"></i>33</span>
+<span class="l">Illegal dumping</span><span class="b"><i style="width:calc(0.1145 * (100% - 5.2em))"></i>19</span>
+<span class="l">Graffiti</span><span class="b"><i style="width:calc(0.0783 * (100% - 5.2em))"></i>13</span></div></figure></div>
+<div class="part"><h2>What the complaints follow</h2>
+<p>Each row compares 24 ZIP codes. A dot at the right edge would mean that complaints rise in step, and one in the middle means no link. With only 24 ZIP codes, a link has to pass a dashed line before it stands out from chance.</p>
+<figure><div class="bars links"><span class="l">Racial diversity</span><span class="track"><s class="edge" style="left:9.6%"></s><s class="edge" style="left:90.4%"></s><s style="left:50%"></s><i style="left:50.0%;width:36.0%"></i><b style="left:86.0%"></b></span><span class="v">+0.36</span>
+<span class="l">Traffic</span><span class="track"><s class="edge" style="left:9.6%"></s><s class="edge" style="left:90.4%"></s><s style="left:50%"></s><i style="left:50.0%;width:28.9%"></i><b style="left:78.9%"></b></span><span class="v">+0.29</span>
+<span class="l">Poverty</span><span class="track"><s class="edge" style="left:9.6%"></s><s class="edge" style="left:90.4%"></s><s style="left:50%"></s><i style="left:50.0%;width:8.3%"></i><b style="left:58.3%"></b></span><span class="v">+0.08</span>
+<span class="l">Racial diversity, per resident</span><span class="track"><s class="edge" style="left:9.6%"></s><s class="edge" style="left:90.4%"></s><s style="left:50%"></s><i style="left:37.0%;width:13.0%"></i><b style="left:37.0%"></b></span><span class="v">−0.13</span>
+<span class="l">Income</span><span class="track"><s class="edge" style="left:9.6%"></s><s class="edge" style="left:90.4%"></s><s style="left:50%"></s><i style="left:34.5%;width:15.5%"></i><b style="left:34.5%"></b></span><span class="v">−0.16</span><span></span><span class="ends"><span>Fewer complaints</span><span>More complaints</span></span><span></span></div><figcaption>Correlation with the number of complaints. The scale runs from −0.5 to +0.5, and the dashed lines are at 0.40.</figcaption></figure>
+<p>Diverse ZIP codes come closest, but they also have more people. Count complaints per resident, and that link is gone.</p></div>
+<div class="part"><h2>One ZIP code does a lot of the work</h2>
+<p>280 of the complaints fall in these 24 ZIP codes. 02118, the South End, has 49 of them. The next highest, 02114, has 27, and half of all ZIP codes have fewer than 12.</p>
+<figure><div class="ends" style="margin-bottom:4px"><span>Complaints, 0 to 54</span></div><div class="plot"><b style="left:93.8%;bottom:1.9%" title="02108: 1 complaints, median income $170,379"></b><b style="left:88.5%;bottom:7.4%" title="02109: 4 complaints, median income $162,179"></b><b style="left:65.3%;bottom:0.0%" title="02110: 0 complaints, median income $126,157"></b><b style="left:30.5%;bottom:1.9%" title="02111: 1 complaints, median income $72,321"></b><b style="left:52.7%;bottom:16.7%" title="02113: 9 complaints, median income $106,625"></b><b style="left:62.2%;bottom:50.0%" title="02114: 27 complaints, median income $121,418"></b><em style="left:62.2%;bottom:50.0%">02114</em><b style="left:17.1%;bottom:27.8%" title="02115: 15 complaints, median income $51,454"></b><b style="left:68.8%;bottom:35.2%" title="02116: 19 complaints, median income $131,648"></b><b style="left:31.7%;bottom:90.7%" title="02118: 49 complaints, median income $74,155"></b><em style="left:31.7%;bottom:90.7%">02118</em><b style="left:7.8%;bottom:22.2%" title="02119: 12 complaints, median income $37,158"></b><b style="left:17.2%;bottom:5.6%" title="02120: 3 complaints, median income $51,698"></b><b style="left:11.2%;bottom:3.7%" title="02121: 2 complaints, median income $42,411"></b><b style="left:36.1%;bottom:24.1%" title="02122: 13 complaints, median income $81,025"></b><b style="left:30.4%;bottom:22.2%" title="02124: 12 complaints, median income $72,189"></b><b style="left:25.8%;bottom:35.2%" title="02125: 19 complaints, median income $64,983"></b><b style="left:26.9%;bottom:11.1%" title="02126: 6 complaints, median income $66,689"></b><b style="left:77.6%;bottom:22.2%" title="02127: 12 complaints, median income $145,357"></b><b style="left:38.1%;bottom:33.3%" title="02128: 18 complaints, median income $84,023"></b><b style="left:78.6%;bottom:13.0%" title="02129: 7 complaints, median income $146,815"></b><b style="left:58.0%;bottom:13.0%" title="02130: 7 complaints, median income $114,933"></b><b style="left:49.4%;bottom:22.2%" title="02131: 12 complaints, median income $101,566"></b><b style="left:69.3%;bottom:16.7%" title="02132: 9 complaints, median income $132,457"></b><b style="left:35.5%;bottom:20.4%" title="02134: 11 complaints, median income $80,027"></b><b style="left:40.4%;bottom:22.2%" title="02135: 12 complaints, median income $87,603"></b></div><div class="ends"><span>$25,000</span><span>Median household income</span><span>$180,000</span></div></figure></div>
+<div class="part prose"><h2>How far to trust it</h2>
+<ul><li><b>It's three days.</b> A different week could look different.</li>
+<li><b>Complaints aren't conditions.</b> They show who picks up the phone as much as where the trash is.</li>
+<li><b>The pollution comparison isn't shown here.</b> Its figures were typed in as estimates, not downloaded from the EPA, so they need checking first. The air readings come from only two monitors for the whole city.</li></ul>
+<p>The <a href="https://github.com/InquilineKea/small-experiments/tree/main/boston-311-complaints-and-pollution">files and scripts</a> include all of it, with the same warnings.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="../mouse-brain-cell-atlas/cell-mixing-entropy/index.html">The same formula, on a brain</a></h3><p>Shannon's diversity measure scores the mix of people in a ZIP code here, and the mix of cells in a mouse brain there.</p></li>
+</ul></div></section>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../twisted-kagome-simulators/index.html">Twisted kagome simulators</a></li>
+<li><a href="../mouse-brain-cell-atlas/index.html">Mouse brain cell atlas</a></li>
+<li><a href="../boston-311-complaints-and-pollution/index.html" aria-current="page">Boston 311 complaints and pollution</a></li>
+<li><a href="../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../materials-that-compute-review/index.html">Materials that compute: a review</a></li>
+<li><a href="../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></li>
+<li><a href="../foxo3-variant-gene-expression-lookup/index.html">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/boston-311-complaints-and-pollution">This project's files on GitHub</a><a href="../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+title: Human endothelial cell downloader
+description: Code to gather human blood vessel lining cells from before birth to the 80s into one file, and the two traps it steps around.
+---
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>Human endothelial cell downloader</h1>
+<p>Endothelial cells line every blood vessel. This script would gather them from people of all ages, from before birth to the 80s, so that one study could follow them across a life.</p></div></div>
+<div class="part" style="margin-top:36px"><p class="note"><b>It hasn't been run yet.</b> The code is written and tested, but the machine it was built on couldn't reach the data. The only cells in the repo are 1,800 made-up ones that show the format.</p></div>
+<div class="part"><h2>Why it's harder than a search</h2><div class="duo">
+<div><h3>The obvious search misses most of them</h3><p>Ask the database for "endothelial cell" and you get only the cells labeled exactly that. Capillary, artery, vein and lymph vessel cells carry their own labels, and they vanish without a warning.</p><p>So the script first lists every label that is really in use, then asks for each by name. It leaves out one impostor: cells from the cornea, which share the word but not the job.</p></div>
+<div><h3>Ages are written in words</h3><p>One study writes "45-year-old", another "third decade", another "Carnegie stage 13". The script turns them all into years, with birth at zero and time before birth below it. It also records how vague each one was.</p></div></div>
+<div class="scroll" style="margin-top:28px">{{age_table()}}</div>
+<p>One of its own tests caught a quiet mistake here. "45 to 49" was being read as 49, because the pattern matched the end of the range. Now it gives the middle.</p></div>
+<div class="part"><h2>Why this source</h2>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Ages covered</th><th>Verdict</th></tr></thead><tbody>
+<tr><td><b>CELLxGENE Census</b></td><td>Before birth to the 80s, in one query</td><td>Chosen</td></tr>
+<tr><td>Tabula Sapiens</td><td>Adults only, 24 donors</td><td>A good backup</td></tr>
+<tr><td>Human Protein Atlas</td><td>None, because donors are averaged together</td><td>Can't be used</td></tr></tbody></table></div></div>
+<div class="part prose"><h2>Run it</h2><p>On a computer with ordinary internet access, start small:</p>
+<pre><code>pip install cellxgene-census anndata pandas numpy scipy
+python3 fetch_endothelial_atlas.py --tissue lung --max-cells 50000</code></pre>
+<p>Asking for everything could bring back one to two million cells and several gigabytes. These cells come from tissue that was broken apart, so they have ages but no positions. The <a href="{{tree}}human-endothelial-cell-downloader">files and notes</a> are in the repo.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Why it matters</h2><ul class="kinds">
+<li><h3><a href="{{r}}mouse-brain-cell-atlas/changes-with-age/index.html">What changes with age in mice</a></h3><p>These same cells lose a quarter of their share in old mouse brains. Nobody here has checked people yet.</p></li>
+<li><h3><a href="{{r}}mouse-brain-cell-atlas/cell-types-by-region/index.html">Where they sit</a></h3><p>263,000 of them, drawn where they were found in a mouse brain.</p></li>
+</ul></div></section>

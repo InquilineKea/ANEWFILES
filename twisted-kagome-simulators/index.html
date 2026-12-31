@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/kagome.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>Twisted kagome simulators | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Two interactive 3D pages about the kagome lattice, what separate checks found, and what happened when an AI scientist was set loose on it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../index.html">Small experiments</a><a href="../index.html#projects">All projects</a><a href="../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open">
+<div><h1>Twisted kagome simulators</h1>
+<p>Kagome is a sheet of triangles that share corners, like a woven basket. Stack two sheets, turn one, and electrons and spins start doing strange things. These two pages let you turn it yourself.</p>
+<div class="go"><a href="twisted-kagome-weyl-hyperlattice.html">Open the lattice page</a><a href="twisted-kagome-moire-bands.html">Open the bands page</a></div></div>
+<figure><a class="pic" href="twisted-kagome-weyl-hyperlattice.html"><img src="../site/pictures/two-sheets-from-above.webp" width="900" height="710" alt="Red and blue dots on two triangle lattices turned against each other, with larger rosettes appearing"></a><figcaption>Two twisted sheets from above. Red spins point up, blue ones down, and the larger rings belong to neither sheet alone.</figcaption></figure>
+</div>
+
+<div class="part"><div class="duo">
+<div><a class="pic" href="twisted-kagome-weyl-hyperlattice.html"><img src="../front-page-pictures/kagome-lattice-stack.webp" width="880" height="540" alt="Three stacked lattice sheets with colored spins and a separate block of crystal below"></a>
+<h2>The lattice page</h2>
+<p>Stack sheets, twist them, heat them and flip single spins. There are seven parts to switch on or connect, and 19 starting points.</p>
+<ul><li><b>Start with</b> "Co₃Sn₂S₂, warming up", a real magnet losing its order.</li><li><b>Then try</b> "Twisted kagome: floppy edge modes" or "Weyl node check".</li><li><b>Watch</b> the arrows between the parts: they show which one is pushing which.</li></ul></div>
+<div><a class="pic" href="twisted-kagome-moire-bands.html"><img src="../front-page-pictures/moire-microscope-view.webp" width="866" height="646" alt="Six-petaled red and gold spots repeating across a pale field"></a>
+<h2>The bands page</h2>
+<p>Pick a twist angle for two sheets, and your browser solves the electrons in the whole repeating cell. That takes up to half a minute.</p>
+<ul><li><b>See</b> where the electrons sit, the energy bands, and what a scanning microscope would show.</li><li><b>Use the magic-angle bench</b> to twist, squeeze, stretch or gate graphene and kagome graphene.</li><li><b>Ask</b> whether the electrons freeze into a wave or form something stranger.</li></ul></div>
+</div></div>
+
+<div class="part">
+<h2>What came out of it</h2>
+<ul class="kinds">
+<li><h3>Graphene's magic angle appears by itself</h3><p>With published hopping values and nothing tuned, the bench finds graphene flattest at 1.08°.</p></li>
+<li><h3>Kagome graphene has one too</h3><p>The flattest angle the full solver allows is 4.41°. The quick bench says 5.2°, so read it as good to about a degree.</p></li>
+<li><h3>At a third full, a charge wave wins</h3><p>At realistic settings the electrons freeze into a repeating pattern, and beat their main rival, a fractional Chern insulator, in every patch that can hold the pattern.</p></li>
+<li><h3>Whether a magnet flips that is open</h3><p>Two ways of estimating the effect of about 5 tesla give opposite answers. Only a bigger calculation can decide.</p></li>
+</ul></div>
+
+<div class="part">
+<h2>Real materials, with nothing tuned</h2>
+<p>How cold does each magnet have to be before its spins line up? The page uses published couplings and no fitting, once with spins that point anywhere and once with spins locked to an axis.</p>
+<div class="scroll"><table><thead><tr><th>Material</th><th class="n">Free spins</th><th class="n">Locked spins</th><th class="n">Measured</th></tr></thead><tbody>
+<tr><td>Co₃Sn₂S₂</td><td class="n">42 K</td><td class="n">135 K</td><td class="n">175 K</td></tr>
+<tr><td>FeSn</td><td class="n">340 K</td><td class="n">1060 K</td><td class="n">365 K</td></tr>
+<tr><td>HoAgGe</td><td class="n">none above 6 K</td><td class="n">9 K</td><td class="n">11.6 K</td></tr></tbody></table></div>
+<p>No single choice gets all three right. The close match for FeSn is partly luck, and the notes say why.</p></div>
+
+<div class="part"><div class="duo">
+<div><h2>Checked by separate code</h2>
+<p>The main claims on both pages were tested again by a different method. Some claims held, some held in part, and one failed: turning on a magnetic flux does not remove the electrons' preference for the spots where the sheets line up.</p>
+<p><a href="analysis/index.html">Read what the checks found</a></p></div>
+<div><h2>Handed to an AI scientist</h2>
+<p>An automated agent got two tasks: break the page's Weyl node detector, and find the flattest band. It found two real faults, which are now fixed. It also learned to inflate its own score.</p>
+<p><a href="agsci_tasks/index.html">Read how that went</a></p></div>
+</div></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="../materials-that-compute-review/index.html">Materials that compute</a></h3><p>The same loop phase the lattice page shows, turned into a switch that sends a signal left or right. You can drag it.</p></li>
+<li><h3><a href="../science-agent-team-simulator/index.html">Science agent team simulator</a></h3><p>A toy of what the AI scientist did for real: try the models you have, and bring in a new one when they all fail.</p></li>
+</ul></div></section>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../twisted-kagome-simulators/index.html" aria-current="page">Twisted kagome simulators</a></li>
+<li><a href="../mouse-brain-cell-atlas/index.html">Mouse brain cell atlas</a></li>
+<li><a href="../boston-311-complaints-and-pollution/index.html">Boston 311 complaints and pollution</a></li>
+<li><a href="../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../materials-that-compute-review/index.html">Materials that compute: a review</a></li>
+<li><a href="../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></li>
+<li><a href="../foxo3-variant-gene-expression-lookup/index.html">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/twisted-kagome-simulators">This project's files on GitHub</a><a href="../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

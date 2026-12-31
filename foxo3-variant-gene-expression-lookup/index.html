@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/foxo3.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>FOXO3 variant gene expression lookup | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Do two gene variants linked to long life also change the genes around FOXO3? In the GTEx database, only FOXO3 itself shows up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../index.html">Small experiments</a><a href="../index.html#projects">All projects</a><a href="../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>FOXO3 variant gene expression lookup</h1>
+<p>FOXO3 is one of the few genes tied to long life in study after study. Do the variants behind that link change its neighbors too? In the public GTEx database, the answer is no: only FOXO3 itself.</p></div></div>
+<div class="part" style="margin-top:40px"><h2>The neighborhood</h2>
+<p>Four genes on chromosome 6, drawn to scale over five million letters of DNA. The shaded band is as far as GTEx looks from a variant.</p>
+<div class="chrom"><i class="reach" style="left:57.45%;width:40.25999999999999%"></i><i class="line"></i>
+<u class="far" style="left:2.46%;width:max(5px,2.54%)"></u><span class="far up" style="left:3.73%">HACE1</span><u class="far" style="left:27.80%;width:max(5px,5.39%)"></u><span class="far up" style="left:30.49%">ATG5</span><u class="main" style="left:76.15%;width:max(5px,2.40%)"></u><span class="main up" style="left:77.35%">FOXO3</span><u class="near" style="left:84.35%;width:max(5px,2.09%)"></u><span class="near down" style="left:85.40%">SESN1</span></div>
+<p>SESN1 is inside the band, so GTEx could have found a link and didn't. HACE1 and ATG5 are too far away for its standard scan to see, so this can't speak for them.</p></div>
+<div class="part"><h2>What GTEx lists</h2>
+<div class="scroll"><table><thead><tr><th>Variant</th><th>FOXO3</th><th>SESN1</th><th>HACE1</th><th>ATG5</th></tr></thead><tbody>
+<tr><td><b>rs2802292</b></td><td>Linked, in the pancreas</td><td>None listed</td><td>Out of range</td><td>Out of range</td></tr>
+<tr><td><b>rs4945816</b></td><td>Linked, in the cerebellum</td><td>None listed</td><td>Out of range</td><td>Out of range</td></tr></tbody></table></div>
+<p>Both links are small, and each shows up in just one tissue. "None listed" means that nothing passed GTEx's bar. It doesn't prove that there's no effect.</p></div>
+<div class="part prose"><h2>Run it again</h2><p>One short script asks the question. It needs only Python and internet:</p>
+<pre><code>python3 foxo3-variant-gene-expression-lookup/check_gtex_eqtl.py</code></pre>
+<p>If GTEx can't be reached, the script still prints "negative result", so look for <code>ERROR</code> lines before you trust a rerun. The <a href="https://github.com/InquilineKea/small-experiments/blob/main/foxo3-variant-gene-expression-lookup/gtex_eqtl_results.json">saved answer</a> has the exact figures.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="../cr-society-forum-thread/index.html">CR Society forum thread</a></h3><p>Living longer by eating less, instead of by the genes you were born with.</p></li>
+<li><h3><a href="../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></h3><p>The other project here that asks what age does to people's cells.</p></li>
+</ul></div></section>
+<style>.chrom{position:relative;height:150px;margin:30px 0 8px!important}.chrom>*{position:absolute}.reach{top:0;bottom:0;background:var(--sun);opacity:.45;border-radius:8px}.line{left:0;right:0;top:50%;border-top:2px solid var(--mute)}.chrom u{top:calc(50% - 13px);height:26px;border-radius:4px;background:var(--mute)}.chrom u.main{background:var(--mark)}.chrom span{transform:translateX(-50%);font-weight:700;font-size:15px;color:var(--soft)}.chrom span.main{color:var(--mark)}.chrom .up{top:28px}.chrom .down{bottom:26px}</style>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../twisted-kagome-simulators/index.html">Twisted kagome simulators</a></li>
+<li><a href="../mouse-brain-cell-atlas/index.html">Mouse brain cell atlas</a></li>
+<li><a href="../boston-311-complaints-and-pollution/index.html">Boston 311 complaints and pollution</a></li>
+<li><a href="../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../materials-that-compute-review/index.html">Materials that compute: a review</a></li>
+<li><a href="../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></li>
+<li><a href="../foxo3-variant-gene-expression-lookup/index.html" aria-current="page">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/foxo3-variant-gene-expression-lookup">This project's files on GitHub</a><a href="../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

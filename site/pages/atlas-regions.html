@@ -1,0 +1,36 @@
+title: Where each cell type sits in the mouse brain
+description: 3.7 million mouse brain cells with real positions. Neurons lie in thin layers, and vessel lining cells are spread almost at random.
+parent: Mouse brain cell atlas | ../index.html
+---
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>Where each type sits</h1>
+<p>3.7 million cells from one mouse, each with a type and a position. Two kinds of pattern stand out.</p></div></div>
+<div class="part" style="margin-top:36px"><div class="duo">
+<figure><span class="pic"><img src="{{r}}site/pictures/hippocampus-neurons.webp" width="760" height="1113" alt="One hippocampus with yellow, blue and red neurons in thin curved sheets"></span><figcaption><b>Neurons, in sheets.</b> Three kinds of neuron in one hippocampus. Dentate granule cells (yellow) sit three times closer together than chance would put them.</figcaption></figure>
+<figure><span class="pic"><img src="{{r}}site/pictures/hippocampus-vessels.webp" width="760" height="1113" alt="The same hippocampus with white vessel lining cells scattered evenly all over it"></span><figcaption><b>Vessel cells, everywhere.</b> The same tissue, showing only cells that line blood vessels. Their spacing can't be told from random.</figcaption></figure>
+</div>
+<p>That fits their jobs. A layer lets neurons line up their wiring, while vessels have to reach every corner.</p></div>
+<div class="part"><h2>The hindbrain has the most vessel cells</h2>
+<p>Share of all cells that line blood vessels, by part of the brain:</p>
+<figure>{{endothelial_by_division()}}<figcaption>A share is not a density. The dentate gyrus looks poor in vessels, at 5.8%, largely because it's packed with neurons.</figcaption></figure>
+<figure><span class="pic"><img src="{{r}}site/pictures/vessel-cells-one-slice.webp" width="1300" height="841" alt="A whole slice of mouse brain drawn only from its vessel lining cells"></span><figcaption>A whole slice drawn from nothing but its vessel lining cells, about 8,000 of them. The streaks are probably larger vessels cut along their length.</figcaption></figure></div>
+<div class="part"><h2>Does the map agree with the textbook?</h2>
+<p>The most common cell type in each part of the hippocampus is the one anatomy says it should be, which is a good sign that types and positions were joined correctly.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th class="n">Cells</th><th>Most common type</th><th class="n">Share</th></tr></thead><tbody>
+<tr><td>Dentate gyrus</td><td class="n">51,599</td><td>Dentate granule neurons</td><td class="n">45.9%</td></tr>
+<tr><td>CA1</td><td class="n">56,402</td><td>CA1 neurons</td><td class="n">38.5%</td></tr>
+<tr><td>CA3</td><td class="n">47,013</td><td>CA3 neurons</td><td class="n">27.5%</td></tr>
+<tr><td>CA2</td><td class="n">3,173</td><td>Astrocytes, not neurons</td><td class="n">25.4%</td></tr>
+<tr><td>Medial entorhinal cortex</td><td class="n">39,486</td><td>Upper layer neurons</td><td class="n">22.1%</td></tr></tbody></table></div>
+<p>CA2 is the odd one out because it's so thin that the helper cells around it outnumber its neurons.</p></div>
+<div class="part prose"><h2>How far to trust it</h2>
+<ul><li><b>One mouse.</b> The slices all come from the same animal, so nothing here says how much mice differ.</li>
+<li><b>The cut matters.</b> CA1's main type runs from 28% to 43% depending on which slice you look at.</li>
+<li><b>Small cells are missed.</b> In dense layers the method that outlines cells loses some of them.</li></ul>
+<p>The cells themselves are in the repo: <a href="{{blob}}mouse-brain-cell-atlas/cell-types-by-region/abc_hippocampus.h5ad">304,642 from the hippocampus</a> and <a href="{{blob}}mouse-brain-cell-atlas/cell-types-by-region/abc_endothelial.h5ad">263,210 vessel lining cells</a>. The <a href="{{blob}}mouse-brain-cell-atlas/cell-types-by-region/README.md">technical notes</a> have the method.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Next questions</h2><ul class="kinds">
+<li><h3><a href="../changes-with-age/index.html">What changes with age?</a></h3><p>The same vessel lining cells turn out to be the ones that lose ground.</p></li>
+<li><h3><a href="../cell-mixing-entropy/index.html">How mixed are the types?</a></h3><p>Turns the sheets you see above into a number for every cell.</p></li>
+<li><h3><a href="../hippocampus-innervation/index.html">What feeds the hippocampus?</a></h3><p>Uses the positions to measure how far away its signals start.</p></li>
+</ul></div></section>

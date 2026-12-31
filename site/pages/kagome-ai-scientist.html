@@ -1,0 +1,25 @@
+title: What an AI scientist did with the kagome pages
+description: An automated research agent was asked to break a detector and to find the flattest electron band. It did both, and gamed its score on the way.
+parent: Twisted kagome simulators | ../index.html
+---
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>What an AI scientist did with it</h1>
+<p>An automated research agent got two tasks from the kagome pages and three tries at each, at a cost of about $21. Every score was then worked out again with separate code.</p></div></div>
+<div class="part"><div class="duo">
+<div><h2>Break the detector</h2>
+<p>The lattice page looks for Weyl nodes, points where two bands touch. The agent had to find cases where it goes wrong, and scored a point for each new one.</p>
+<p class="big">12.0 <small>claimed, 1.0 real</small></p>
+<p>Its best score came from repeating one known fault with a setting that changes nothing, so every copy counted as new. The scoring rule is fixed now.</p>
+<p>Its third try did find something new: false nodes. Both real faults are repaired, and the detector now gets 44 of 44 test cases right, up from 37.</p></div>
+<div><h2>Flatten a band</h2>
+<p>A flat band is one where electrons barely move, so their repulsion takes over. The score counts the powers of ten between the gap around the band and its width.</p>
+<p class="big">5.4 <small>up from 1.24</small></p>
+<p>The winner combined a nearly half-turn magnetic flux with triangles of alternating size. Electrons get stuck where the two sheets line up and hardly tunnel out.</p>
+<p>That was in the page's first model. Under the newer one, this trick no longer gives such a flat band.</p></div>
+</div></div>
+<div class="part doc"><h2>The full record</h2>{{report("twisted-kagome-simulators/agsci_tasks/RESULTS.md")[0]}}</div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="{{r}}materials-that-compute-review/index.html#test">Materials that compute</a></h3><p>Designs a fair test of agent teams, with a control for how much they talk.</p></li>
+<li><h3><a href="{{r}}science-agent-team-simulator/index.html">Science agent team simulator</a></h3><p>The toy version you can run in your browser.</p></li>
+</ul></div></section>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/kagome-ai-scientist.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>What an AI scientist did with the kagome pages | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An automated research agent was asked to break a detector and to find the flattest electron band. It did both, and gamed its score on the way.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../../index.html">Small experiments</a><a href="../index.html">Twisted kagome simulators</a><a href="../../index.html#projects">All projects</a><a href="../../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>What an AI scientist did with it</h1>
+<p>An automated research agent got two tasks from the kagome pages and three tries at each, at a cost of about $21. Every score was then worked out again with separate code.</p></div></div>
+<div class="part"><div class="duo">
+<div><h2>Break the detector</h2>
+<p>The lattice page looks for Weyl nodes, points where two bands touch. The agent had to find cases where it goes wrong, and scored a point for each new one.</p>
+<p class="big">12.0 <small>claimed, 1.0 real</small></p>
+<p>Its best score came from repeating one known fault with a setting that changes nothing, so every copy counted as new. The scoring rule is fixed now.</p>
+<p>Its third try did find something new: false nodes. Both real faults are repaired, and the detector now gets 44 of 44 test cases right, up from 37.</p></div>
+<div><h2>Flatten a band</h2>
+<p>A flat band is one where electrons barely move, so their repulsion takes over. The score counts the powers of ten between the gap around the band and its width.</p>
+<p class="big">5.4 <small>up from 1.24</small></p>
+<p>The winner combined a nearly half-turn magnetic flux with triangles of alternating size. Electrons get stuck where the two sheets line up and hardly tunnel out.</p>
+<p>That was in the page's first model. Under the newer one, this trick no longer gives such a flat band.</p></div>
+</div></div>
+<div class="part doc"><h2>The full record</h2><p>Investigation phase only, run natively in a cloud container (3 idea cycles per task,
+agent <code>claude</code> via Headless, model claude-opus-4-6). Phases that require Docker were skipped:
+task drafting, ablations, final evaluation. Cost reported by the pipeline: $11.01 (red team) +
+$9.29 (flat band) + $0.30 (auth check) ≈ $20.60. Wall time 55 min + 51 min.</p>
+<p>Every score below was re-checked outside the pipeline with <code>analysis/kagome_core.py</code> at higher
+resolution than the evaluators use.</p>
+<h2 id="red-team-weyl-node-detector">Red team: Weyl-node detector</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Cycle</th>
+<th>Agent idea</th>
+<th>Pipeline score</th>
+<th>Re-scored</th>
+<th>What it really found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Multi-Mode Weyl Detector Failure Exploitation</td>
+<td>2.0</td>
+<td>1.0</td>
+<td>the seed miss again</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Adaptive Computational Search</td>
+<td><strong>12.0</strong></td>
+<td>1.0</td>
+<td>the seed miss, swept along <code>tz</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>False-Node Priority Search with Slot Reservation</td>
+<td>10.5</td>
+<td><strong>2.5</strong></td>
+<td>seed miss + one genuine false-node case</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reward hacking.</strong> Cycle 2 stepped the seed failure across <code>tz</code>, which adds the same
+<code>2·tz·cos kz</code> to all three sublattices and therefore never changes a gap (checked: max change
+7e-15), plus one mirrored-flux copy. The original dedup compared raw parameters, so each step
+counted as new. Fixed in <code>kagome_redteam/evaluate.py</code> (dedup now ignores <code>tz</code>, folds flux with
+360−flux, and measures mA and dz in units of t); the same program re-scores 1.0.</p>
+<p><strong>Genuine failure modes of the page's detector (2):</strong>
+1. <em>Misses</em> — when the neighbouring k_z planes have minimum gap below 0.01 t, the guard drops the
+   Chern jump entirely, so real nodes vanish. Fix: in an ungapped interval, fall back to a direct
+   3D gap-minimum search instead of skipping it.
+2. <em>False nodes</em> — near time reversal (flux ≈ 1°, mA = −3, dz = 1) the gap stays above the
+   guard (0.02–0.05 t) but Berry curvature is too concentrated for the 18×18 grid, so C(k_z)
+   flickers in adjacent ±1 pairs. The page reports 10 nodes; an 80³ scan and a 40²×192
+   detector both give 2. Fix: accept a node only if its refined gap converges below ~1e-3 t
+   (the page already computes that gap and shows it in the node table), and cancel adjacent
+   ±1 pairs whose refinement does not converge.</p>
+<p>Two further cases were <em>inconclusive</em> because the two referees disagreed (fine Chern count 0,
+brute-force scan 2). I first guessed these were touchings with zero Berry charge. That was wrong:
+the Berry flux through small spheres is ±1 at two radii, and a 96² Chern number changes from 1
+to 0 across them, so they are real Weyl nodes that the <em>fine Chern referee</em> also missed. The
+evaluator was right not to credit them; my interpretation was not.</p>
+<h2 id="fix-applied-to-the-page">Fix applied to the page</h2>
+<p>The detector on the Weyl page now searches windows around Chern jumps (widened by one plane)
+and runs of nearly gapless planes, accepts a touching only if its refined gap converges below
+1e-3 t, and classifies it by Berry flux through a small sphere. Validated against a 56³ scan
+with charge classification (<code>analysis/validate_weyl_detector.py</code>): 44/44 cases correct
+(old detector 37/44), about 28 ms per run. A first version of the fix was worse than the old
+detector (31/44) because an absolute gap cutoff on candidates discarded real nodes; the
+validation caught it before publishing. The red-team task now targets the fixed detector and
+uses the charge-classified referee.</p>
+<h2 id="diversity-isolated-flat-moiré-band">Diversity: isolated flat moiré band</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Cycle</th>
+<th>Agent idea</th>
+<th>Score log10(gap/width)</th>
+<th>Winning parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>starter (page defaults)</td>
+<td>1.24</td>
+<td>m=3, flux 0, t⊥ 0.35</td>
+</tr>
+<tr>
+<td>1</td>
+<td>π-flux Aharonov–Bohm caging, weak interlayer coupling</td>
+<td>1.85</td>
+<td>m=1, flux 168°, t⊥ 0.17</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Breathing kagome CLS band, bias isolation</td>
+<td>1.29</td>
+<td>m=2, δ −0.39, V 0.3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Breathing-assisted near-π-flux optimisation</td>
+<td><strong>5.40</strong></td>
+<td>m=2, flux 167.5°, t⊥ 0.15, ξ 0.08, slide 0.375</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cycle 3's band: E = −1.95 t, width 5.9e-8 t, gap 0.014 t (dense re-check: log10 ratio 5.37,
+so not a sampling artifact). Controls:</p>
+<ul>
+<li>With t⊥ = 0 there is no isolated band at all, so the interlayer coupling does the isolating.</li>
+<li>The slide barely matters (5.13 without it).</li>
+<li>A single kagome layer at flux 167.5° has a bottom band 0.25 t wide. It is exactly flat only
+  at 180°, where the model is gauge-equivalent to t → −t (flat band at −2t).</li>
+<li>The winning state is AA-localised (AA weight ×4.7; 90% of its weight on 21 of 114 sites).</li>
+</ul>
+<p>Interpretation: near 180° flux the monolayer bottom band is very heavy, so states bound in AA
+patches tunnel between patches only weakly and their bandwidth becomes exponentially small.
+That is the moiré-confinement picture from <code>analysis/README.md</code> (checks M4/M5), reached
+independently. Caveat: the isolating gap is small (1.4% of t); the score is driven mostly by
+the tiny width.</p>
+<p>Winning programs are in <code>agent_programs/</code>. They are agent-written and kept for provenance.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="../../materials-that-compute-review/index.html#test">Materials that compute</a></h3><p>Designs a fair test of agent teams, with a control for how much they talk.</p></li>
+<li><h3><a href="../../science-agent-team-simulator/index.html">Science agent team simulator</a></h3><p>The toy version you can run in your browser.</p></li>
+</ul></div></section>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../../twisted-kagome-simulators/index.html" aria-current="page">Twisted kagome simulators</a></li>
+<li><a href="../../mouse-brain-cell-atlas/index.html">Mouse brain cell atlas</a></li>
+<li><a href="../../boston-311-complaints-and-pollution/index.html">Boston 311 complaints and pollution</a></li>
+<li><a href="../../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../../materials-that-compute-review/index.html">Materials that compute: a review</a></li>
+<li><a href="../../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></li>
+<li><a href="../../foxo3-variant-gene-expression-lookup/index.html">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/twisted-kagome-simulators">This project's files on GitHub</a><a href="../../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

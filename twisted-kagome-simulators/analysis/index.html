@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/kagome-checks.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>Claim checks for the twisted kagome simulators | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What separate code found when it retested every claim on the two twisted kagome pages, including what failed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../../index.html">Small experiments</a><a href="../index.html">Twisted kagome simulators</a><a href="../../index.html#projects">All projects</a><a href="../../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>What the checks found</h1>
+<p>The full technical notes behind the two kagome pages. Each claim is tested by a second, separate method, and the failures are listed with the rest.</p>
+<div class="go"><a href="../twisted-kagome-weyl-hyperlattice.html">Open the lattice page</a><a href="../twisted-kagome-moire-bands.html">Open the bands page</a></div></div></div>
+<div class="part doc"><ul class="toc"><li><a href="#current-page-model">Current page model</a></li><li><a href="#first-model">First model</a></li><li><a href="#lattice-page-what-the-materials-do-and-do-not-reproduce">Lattice page: what the materials do and do not reproduce</a></li><li><a href="#magic-angle-bench-what-it-does-and-does-not-reproduce">Magic-angle bench: what it does and does not reproduce</a></li><li><a href="#charge-density-wave-what-the-solve-finds">Charge density wave: what the solve finds</a></li><li><a href="#the-wave-against-the-fractional-chern-insulator">The wave against the fractional Chern insulator</a></li><li><a href="#electrons-free-to-mix-spins-and-valleys">Electrons free to mix spins and valleys</a></li><li><a href="#would-a-magnetic-field-help-the-fractional-chern-insulator">Would a magnetic field help the fractional Chern insulator?</a></li><li><a href="#what-is-the-background-charge-counted-from">What is the background charge counted from?</a></li><li><a href="#our-settings-against-parker-et-al">Our settings against Parker et al.</a></li><li><a href="#twisted-mote₂-which-zero-field-results-survive-a-change-of-patch">Twisted MoTe₂: which zero-field results survive a change of patch?</a></li></ul><h2 id="current-page-model">Current page model</h2>
+<p>Both pages now use the published hopping form t⊥·exp(−γ(r−d)/d) in the 3D distance, twisted about a
+hexagon centre (<code>MoireParams.page()</code>). <code>MoireParams()</code> still gives the first model, so the table
+further down reproduces.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>What it checks</th>
+<th>Last result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check_moire_physics.py</code></td>
+<td>moiré page: bands, relaxation, Chern numbers, mean field, ARPES and STM, each against a separate method</td>
+<td>bands 2e-14 t over 12 solves; relaxed positions to 1e-5 a; Chern numbers equal a 40×40 mesh and the Kubo total; Mielke's moment to 5e-9; mean-field energy 3e-12 from a different start</td>
+</tr>
+<tr>
+<td><code>check_magic_bench.py</code></td>
+<td>moiré page's magic-angle bench: strain, extra sheets, hBN, gating, kagome Dirac cones, each against a separate method</td>
+<td>energies 5e-15 eV; Dirac shift under stretch to 0.2% of tight binding; 3 and 4 sheets match the √2 and golden-ratio rule; Chern ±1 equals Kubo; gating equals brute force</td>
+</tr>
+<tr>
+<td><code>check_charge_wave.py</code></td>
+<td>moiré page's charge density wave solve, against one density matrix of all 36 momenta that allows any pattern</td>
+<td>energies to 3e-5 meV, wave to 1e-5 electrons, density at the AA spots to 1e-4; random starts reach the same √3 × √3 wave and never beat it</td>
+</tr>
+<tr>
+<td><code>check_fractional_rival.py</code></td>
+<td>moiré page's exact test of the wave against the fractional Chern insulator, rebuilt from density waves with ARPACK, plus operators on all 4096 states of a small patch</td>
+<td>ten lowest levels of the small patch to 1e-12 meV; 21 cells: levels to 4e-10 meV, entanglement levels to 1e-9, both verdicts the same; band equals the mean-field solve with empty flat bands to 3e-6 meV</td>
+</tr>
+<tr>
+<td><code>check_mixed_copies.py</code></td>
+<td>moiré page's test with electrons free to share two spins and two valleys, rebuilt from total-charge waves with a fine on extra spin</td>
+<td>all nine shares at ε = 10 and 40: costs to 1e-7 meV, charge ripple to 3e-5; aligned levels return when spins are turned, to 1e-12 meV</td>
+</tr>
+<tr>
+<td><code>check_band_in_field.py</code></td>
+<td>flat band in a magnetic field (Landau-level basis), dressed as on the page</td>
+<td>free levels to 1e-10, exact identity for the overlaps to 1e-6 eV, state counts P±1, zero-field limit to 0.1 meV</td>
+</tr>
+<tr>
+<td><code>check_charge_background.py</code></td>
+<td>dressed flat band when the background charge is counted from a half-full pair, two separate sheets or empty bands, rebuilt from full density matrices; the page's verdict for each</td>
+<td>energies to 1e-6 meV, overlaps to 1e-6, verdicts as in the table below</td>
+</tr>
+<tr>
+<td><code>check_parker_settings.py</code></td>
+<td>the exact solve at the settings of Parker et al. (arXiv 2112.13837), on patches where the wave fits and where it cannot; their top band in a field</td>
+<td>widths within 3% of their Fig. 3, holes against electrons to 1e-6 meV, state counts P-1</td>
+</tr>
+<tr>
+<td><code>check_twisted_mote2.py</code></td>
+<td>twisted MoTe₂ without a field: exact solve of the first hole band, five published parameter sets, patches where the tripled wave fits and where it cannot; compiles <code>exact_solve.cpp</code></td>
+<td>operators on every state 4e-13 meV; three published absolute energies to the accuracy of the plot; full band −1.0000. At filling 1/3 the winner depends on the patch, at 2/3 it does not, see below</td>
+</tr>
+<tr>
+<td><code>kagome_graphene_inputs.py</code></td>
+<td>converts published kagome-graphene numbers into the moiré page's inputs; tests that step against the paper's six-orbital model and DFT bands. <code>--shear</code> recomputes the stiffness</td>
+<td>AA splitting 0.85 eV vs 0.83–0.87 in DFT; 9 meV rms at an angle left out of the fit; graphene control 136 N/m vs about 145</td>
+</tr>
+<tr>
+<td><code>check_lattice_physics.py</code></td>
+<td>lattice page: neutron map, Hall conductivity against magnetization, Monte Carlo with electron feedback</td>
+<td>map 6e-14; layer Chern number within 0.003; Monte Carlo within 0.5σ of exact enumeration (N = 15)</td>
+</tr>
+<tr>
+<td><code>material_inputs.py</code></td>
+<td>lattice page: converts published Co₃Sn₂S₂, HoAgGe and FeSn couplings to page units and checks them bond by bond; spin waves against neutron data; the four-orbital Co₃Sn₂S₂ electrons against a separate eight-band model; ordering temperatures from large runs (<code>stack_spins.c</code>)</td>
+<td>bands 8e-6 t; 6 of 6 Weyl nodes; C(kz) on 49 of 49 planes; surface 3e-5 against a 900-cell slab; Hall signal within 2%. Ordering at 135, 9 and 1060 K against 175, 11.6 and 365 K measured</td>
+</tr>
+<tr>
+<td><code>check_free_spins.py</code></td>
+<td>lattice page: spins that point in any direction, against integration over every direction of every spin (3 and 5 spins, each coupling type in turn); temperature read back from torques; vector neutron map</td>
+<td>energy and handedness within 3.7σ, loop phase within 1%; thermometer within 2%; map 1e-14</td>
+</tr>
+<tr>
+<td><code>check_page_claims.py</code></td>
+<td>first model's physics claims under the new model</td>
+<td>see below</td>
+</tr>
+<tr>
+<td><code>check_buckling.py</code></td>
+<td>AA localisation when AA patches are spaced wider</td>
+<td>not robust, see below</td>
+</tr>
+<tr>
+<td><code>check_surface_states.py</code></td>
+<td>Fermi arcs vs a 700-cell slab; net edge modes vs C(kz)</td>
+<td>4e-14; 50 of 50 planes</td>
+</tr>
+<tr>
+<td><code>check_monte_carlo.cjs</code></td>
+<td>page's Monte Carlo vs exact enumeration, all spin couplings on (10 sites)</td>
+<td>within 1.3σ</td>
+</tr>
+<tr>
+<td><code>exact_ising.py</code></td>
+<td>exact Ising curves (Kac–Ward) drawn on the page</td>
+<td>kagome Tc 2.1433, residual entropy 0.5018</td>
+</tr>
+<tr>
+<td><code>validate_weyl_detector.py</code></td>
+<td>Weyl-node detector vs brute-force referee</td>
+<td>44/44</td>
+</tr>
+</tbody>
+</table></div>
+<p>Under the new model:</p>
+<ul>
+<li>The narrowest band falls from 7.0e-4 t (21.8°) to 9.9e-9 t (6.0°), about exp(−1.6 L_M/a). The whole
+  manifold does not collapse: it widens slightly, 0.335 to 0.408 t.</li>
+<li>At rigid spacing the narrowest band prefers AA (×3.5 to ×9.2), including at flux 60° and breathing 0.17.</li>
+<li>With 0.01–0.03 a of extra spacing at AA, the narrowest band is often no longer an AA state. The trend is
+  not monotone, because the AA states sink through the manifold.</li>
+<li>The very flat band near flux 167.5° belonged to the first model. The narrowest there is now 5e-2 t.</li>
+</ul>
+<p>Widths are maxima over a k sample, so they are lower bounds.</p>
+<h2 id="first-model">First model</h2>
+<p><code>kagome_core.py</code> is an independent numpy implementation of both pages' models. It agrees with
+the moiré page's JavaScript solver to 2e-14 on eigenvalues across bias, flux, breathing, slide
+and negative t⊥. <code>check_claims.py</code> re-tests the quantitative claims made about the pages and
+writes <code>claims_report.json</code> (about 30 s; add <code>--quick</code> for a smaller run). Needs numpy only.</p>
+<p>Results from the last run:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Claim</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>m=3 defaults: manifold 0.425 t, 17 gapped pieces, narrowest 4.3e-4 t</td>
+<td>partly holds: width reproduces; denser sampling gives 13 pieces and 4.7e-4 t. Piece counts depend on k sampling</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Narrowest manifold states sit on AA patches</td>
+<td>holds: ×6.8 over an even spread (the page's ×3.4 used a wider window holding 2 states)</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Narrowest width falls ~exponentially with moiré period</td>
+<td>holds: slope −1.11 per a of L_M. The page's 5-k values are lower bounds, 1.1–1.8× too small</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>Flux 60° delocalises the flat states and removes the AA preference</td>
+<td><strong>fails</strong>: AA ×4.4 survives. The earlier ×0.92 came from a stale-energy bug, since fixed</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>(new) AA preference survives breathing δ</td>
+<td>holds (×5.5–6.8), but breathing keeps the monolayer flat band exactly flat, so it does not discriminate</td>
+</tr>
+<tr>
+<td>W1</td>
+<td>Default Weyl block: 2 + 2 nodes at kz = ±2.556, ±0.586</td>
+<td>holds (brute-force 3D scan agrees)</td>
+</tr>
+<tr>
+<td>W2</td>
+<td>The Chern-jump detector finds the nodes</td>
+<td>partly held (37/40). Replaced: the page's detector now verifies gap convergence and Berry charge; 44/44 in <code>validate_weyl_detector.py</code></td>
+</tr>
+<tr>
+<td>S1, S2</td>
+<td>κ twist-lock and γ = 1 spin gauge are pure gauge</td>
+<td>hold, exactly (analytic)</td>
+</tr>
+</tbody>
+</table></div>
+<p>M4 plus M5 shift the interpretation. AA confinement survives flux, which destroys the monolayer
+flat band, so the narrow states are not just compact localised states selected by stacking.
+Moiré-confined bound states in the AA potential fit better, together with the exponential
+width-vs-L_M trend.</p>
+<p>Sign convention: the moiré page uses C = ∫Ω/2π with Ω = ∇×i⟨u|∇u⟩. The lattice page's C(kz) strip, node charges and Hall
+signal share the opposite overall sign (that of Fukui, Hatsugai and Suzuki 2005). Only relative signs carry meaning there.</p>
+<p>Correction: an earlier moiré page said relaxation destroys the flat band on AA. That came from ranking bands by energy, which
+loses a state wherever it crosses another. Followed by its shape, the AA state survives with the old inputs (2e-6 t wide) and the new.</p>
+<h2 id="lattice-page-what-the-materials-do-and-do-not-reproduce">Lattice page: what the materials do and do not reproduce</h2>
+<ul>
+<li>Nothing was tuned to the ordering temperatures. Large periodic samples order at:</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>free spins</th>
+<th>locked spins</th>
+<th>measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Co₃Sn₂S₂</td>
+<td>42 K</td>
+<td>135 K</td>
+<td>175 K</td>
+</tr>
+<tr>
+<td>FeSn</td>
+<td>340 K</td>
+<td>1060 K</td>
+<td>365 K</td>
+</tr>
+<tr>
+<td>HoAgGe</td>
+<td>no √3×√3 order down to 6 K with a pull of 30 meV</td>
+<td>9 K</td>
+<td>11.6 K</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The free-spin figures use classical arrows of length S. Counting S(S+1) instead of S² would raise them by up to 2 times
+  (FeSn, S = 1) and 6 times (Co₃Sn₂S₂, S = 0.185), so the FeSn agreement is partly luck.</li>
+<li>FeSn's 340 K comes from samples of 648 to 10,800 spins: heat capacity peaks at 1.35 to 1.40 units, Binder curves cross
+  near 1.42. Runs of a few hundred sweeps scatter by 10%.</li>
+<li>HoAgGe stays locked on the page. Its √3×√3 order comes back at a pull of about 120 meV, and no measured value was found.</li>
+<li>Tin and sulfur are drawn at their crystal sites (Co₃Sn₂S₂: R-3m, S at z = 0.283, arXiv 2102.07050) but carry no spin. With the
+  sheets twisted by 7° some interlayer tin ends up 2.2 Å from cobalt instead of 2.69 Å, so that twist is not a realistic structure.</li>
+<li>Triangle phases (half the solid angle of three spins) are shown but do not act on the electrons, so the page has no
+  topological Hall effect.</li>
+<li>The Co₃Sn₂S₂ spin waves miss two of the four measured energies by about 20%. Those couplings are the published fit.</li>
+<li>The electron paper leaves the relative sign of its two spin–orbit terms unclear. Opposite signs in the page's convention
+  put the Weyl nodes 62 meV above the Fermi level (first-principles: 60); the other choice gives 22.</li>
+<li>The page drops the spin-flip part of that coupling, which changes the Hall signal by under 1%.</li>
+<li>The Hall signal comes out near 810 Ω⁻¹cm⁻¹ against 1130 measured.</li>
+<li>HoAgGe has two published coupling sets that disagree strongly. The page uses the empirical one plus dipoles (9 K). The
+  first-principles set starts ordering at roughly twice the measured 11.6 K.</li>
+</ul>
+<h2 id="magic-angle-bench-what-it-does-and-does-not-reproduce">Magic-angle bench: what it does and does not reproduce</h2>
+<ul>
+<li>Graphene, with Koshino et al.'s tunnelling (80 / 98 meV), is flattest at 1.08°. Nothing was tuned to get that.</li>
+<li>Kagome graphene has a second kind of flat band. The top flat band narrows steadily with twist, but the Dirac cones at −t
+  have a graphene-like magic angle. The bench puts it at 5.2°. The atom-by-atom solver with relaxation gives group widths of
+  0.299, 0.150, 0.057, 0.010 and 0.020 t at 7.34, 6.01, 5.09, 4.41 and 3.89°, so the flattest allowed angle is 4.41°. Read
+  the bench as good to about a degree for kagome.</li>
+<li>Gaps from gating are mean field, about 20 meV at the graphene magic angle with ε = 10. Transport gaps are far smaller.</li>
+<li>Not modelled: superconductivity, and relaxation under strain. The squeeze law (e per 0.41 Å) comes from the usual two-centre graphene hopping form.</li>
+</ul>
+<h2 id="charge-density-wave-what-the-solve-finds">Charge density wave: what the solve finds</h2>
+<p>Hartree–Fock in the two flat bands with all four spin and valley copies, gates 20 nm away, ε = 10, densities counted from half
+filling. Energies are per moiré cell, against the best state without a wave.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>setting</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.08° on hBN (15 meV), ν = −3⅔</td>
+<td>√3 × √3 wave wins by 0.76 meV on 6×6 momenta, 0.61 on 12×12; gap 8.9 and 9.2 meV; 0.78 electrons in one cell of three, 0.11 in the others</td>
+</tr>
+<tr>
+<td>the same at ε = 20, 40</td>
+<td>wins by 0.31, 0.10 meV</td>
+</tr>
+<tr>
+<td>the same stretched 0.1, 0.2, 0.3%</td>
+<td>wins by 0.28, 0.09, 0.01 meV: a tie at 0.3%</td>
+</tr>
+<tr>
+<td>the same without hBN</td>
+<td>wins by 0.25 to 0.33 meV; the gap shows only on 12×12</td>
+</tr>
+<tr>
+<td>1.16°, ν = 0</td>
+<td>no wave. Valley-mixed order wins by 1.1 meV on 6×6, 0.94 on 12×12, with a gap of 29 meV and even charge</td>
+</tr>
+<tr>
+<td>1.08°, ν = −2</td>
+<td>no wave; every wave put in by hand melts</td>
+</tr>
+</tbody>
+</table></div>
+<p>Limits: mean field overrates order and cannot describe fractional Chern insulators, the main rival at thirds on hBN (tested exactly
+in the next section). Only waves of
+2, 3 and 4 cells are tried. Remote bands are frozen. A gap from a momentum grid is an upper limit.</p>
+<h2 id="the-wave-against-the-fractional-chern-insulator">The wave against the fractional Chern insulator</h2>
+<p>Exact diagonalisation of the lower flat band of one copy, a third full (ν = −3⅔), on hBN. The band includes the charge background of the
+Hartree–Fock solve. Both states have three ground states, so the verdict comes from the particle entanglement spectrum with three electrons
+kept: a clear step after 3·C(N/3, 3) levels means the wave, after the count of patterns with at most one electron in any three
+neighbouring orbitals the Chern insulator (105 and 637 on 21 cells, 252 and 1710 on 27). "Step" is in units of the entanglement level.
+Real settings are 1.08°, ε = 10, hBN 15 meV, w0/w1 = 0.82. Everything in this table counts the background charge from a half-full flat pair.
+The border moves a lot with that choice: see the last section.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>setting</th>
+<th>step, wave</th>
+<th>step, Chern</th>
+<th>gap (meV)</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>real, 18 / 21 / 27 cells</td>
+<td>3.3 / 3.7 / 4.1</td>
+<td>0.02 / 0.00 / 0.00</td>
+<td>2.4 / 3.1 / 3.3</td>
+<td>wave; ripple at its spacing 0.41 / 0.49 / 0.65</td>
+</tr>
+<tr>
+<td>ε = 5, 20, 40</td>
+<td>2.2, 5.0, 5.6</td>
+<td>≤ 0.02</td>
+<td>3.0, 2.1, 1.0</td>
+<td>wave</td>
+</tr>
+<tr>
+<td>1.0°, 1.2°</td>
+<td>3.6, 6.1</td>
+<td>0.00</td>
+<td>2.5, 3.2</td>
+<td>wave</td>
+</tr>
+<tr>
+<td>hBN 5, 30 meV</td>
+<td>1.2, 5.4</td>
+<td>0.00</td>
+<td>0.5, 4.5</td>
+<td>wave, weakly at 5 meV (the two bands come within 1.1 meV)</td>
+</tr>
+<tr>
+<td>stretched 0.2%</td>
+<td>0.01</td>
+<td>0.01</td>
+<td>0.3</td>
+<td>neither is clear</td>
+</tr>
+<tr>
+<td>band width removed</td>
+<td>4.3</td>
+<td>0.00</td>
+<td>3.7</td>
+<td>wave</td>
+</tr>
+<tr>
+<td>w0/w1 = 0.4, 0.35, width removed</td>
+<td>2.6, 1.9</td>
+<td>0.0, 0.4</td>
+<td>0.4, 0.02</td>
+<td>wave</td>
+</tr>
+<tr>
+<td>w0/w1 = 0.3, 0.25, width removed</td>
+<td>0.3, 0.1</td>
+<td>1.3, 1.7</td>
+<td>0.3, 0.4</td>
+<td>Chern insulator</td>
+</tr>
+<tr>
+<td>w0 = 0, width removed</td>
+<td>0.01</td>
+<td>2.5</td>
+<td>0.8</td>
+<td>Chern insulator</td>
+</tr>
+<tr>
+<td>the same on 27 cells</td>
+<td>not run</td>
+<td>not run</td>
+<td>0.8</td>
+<td>Chern insulator: all three ground states share one momentum, which a tripled wave cannot do</td>
+</tr>
+<tr>
+<td>w0 = 0, 5, 10, 15% of the width (16.4 meV)</td>
+<td>0.1, 0.4, 1.6</td>
+<td>1.6, 1.0, 0.1</td>
+<td>0.5, 0.2, 0.1</td>
+<td>border near 2 meV</td>
+</tr>
+<tr>
+<td>w0 = 0, full width</td>
+<td>1.6</td>
+<td>0.00</td>
+<td>1.0</td>
+<td>wave, but only if the electrons are held in one spin and valley: see the next section</td>
+</tr>
+</tbody>
+</table></div>
+<p>Limits: one spin and one valley only (freed in the next section). The upper flat band is left out; on 18 cells with both
+bands kept, the wave's three states stay lowest, 1.6 meV below the zero-momentum sector (the other sectors were not run). 21 cells is
+small, and the 18-cell patch cannot show the Chern insulator even at w0 = 0. No magnetic field: experiments see waves at zero field and
+fractional states from about 5 T (Xie et al., arXiv 2107.10854).</p>
+<h2 id="electrons-free-to-mix-spins-and-valleys">Electrons free to mix spins and valleys</h2>
+<p>Exact diagonalisation with N/3 electrons shared in every way between the four copies (two spins, two valleys), lower flat band of each.
+Repulsion keeps the number in each copy and the spin of each valley fixed, so every share is solved separately. Numbers are the lowest energy
+with one electron moved to the other valley / with one or more spins turned, in meV above the state with all electrons in one copy.
+Negative means that mixing wins. Real settings are 1.08°, ε = 10, hBN 15 meV, w0/w1 = 0.82.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>setting</th>
+<th>cells</th>
+<th>other valley</th>
+<th>spins turned</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>real</td>
+<td>12 / 15 / 18 / 21</td>
+<td>0.38 / 0.39 / 0.32 / 0.55</td>
+<td>0.54 / 0.53 / 0.36 / 0.63</td>
+<td>stay together</td>
+</tr>
+<tr>
+<td>ε = 5, 20</td>
+<td>15</td>
+<td>1.17, 0.10</td>
+<td>2.04, 0.12</td>
+<td>stay together</td>
+</tr>
+<tr>
+<td>ε = 40</td>
+<td>12 / 15 / 21</td>
+<td>0.02 / 0.02 / 0.02</td>
+<td>0.04 / 0.03 / 0.04</td>
+<td>too close; on 12 cells all four copies filled alike lies 0.04 below</td>
+</tr>
+<tr>
+<td>1.0°, 1.2°</td>
+<td>15</td>
+<td>0.43, 0.46</td>
+<td>0.59, 0.70</td>
+<td>stay together</td>
+</tr>
+<tr>
+<td>hBN 30 meV</td>
+<td>15</td>
+<td>0.16</td>
+<td>0.19</td>
+<td>stay together</td>
+</tr>
+<tr>
+<td>stretched 0.2%</td>
+<td>12 / 15 / 18</td>
+<td>−0.03 / −0.08 / 0.14</td>
+<td>0.69 / 0.36 / not run</td>
+<td>open</td>
+</tr>
+<tr>
+<td>w0/w1 = 0.75, 0.7, 0.65, 0.6, 0.5</td>
+<td>15</td>
+<td>0.16, 0.02, −0.07, −0.14, −0.15</td>
+<td>0.27, 0.12, 0.02, −0.16, −0.27</td>
+<td>changes near 0.7 on this patch</td>
+</tr>
+<tr>
+<td>w0/w1 = 0.4</td>
+<td>12 / 15 / 18 / 21</td>
+<td>0.17 / −0.08 / −0.22 / 0.20</td>
+<td>−0.28 / −0.22 / −0.75 / 0.16</td>
+<td>open: the patches disagree</td>
+</tr>
+<tr>
+<td>w0 = 0, full width</td>
+<td>12 / 15 / 18</td>
+<td>0.01 / 0.03 / −0.12</td>
+<td>−0.28 / −0.18 / −0.38</td>
+<td>mixes on small patches</td>
+</tr>
+<tr>
+<td>w0 = 0, width removed (Chern insulator)</td>
+<td>15 / 21</td>
+<td>0.73 / 1.06</td>
+<td>0.20 / 0.24</td>
+<td>stay together</td>
+</tr>
+</tbody>
+</table></div>
+<p>On 15 cells at real settings the charge ripple at the wave's spacing is 0.31 to 0.33 for every share, so the wave does not depend on how
+spins and valleys are arranged. Rearranging the charge costs 2.5 meV, about five times more than moving an electron between copies.</p>
+<p>Limits: on 12, 15 and 18 cells every share that matters was solved, on 21 at w0/w1 = 0.82 and 0.4 only one
+electron moved, any number of spins turned in one valley, and 4 + 3 electrons in the two valleys with aligned spins (1.07 and 0.44 above).
+Shares that turn spins and use both valleys at once are untested there. Mixed states with more moved
+can be lower than the numbers above (at w0/w1 = 0.4 the best share on 15 cells gains 0.42, on 12 cells 0.52). Only 12 and 21 cells have the
+three-fold symmetry of the lattice. The upper flat band is left out, and no state that mixes the valleys coherently beyond fixed numbers in
+each is excluded or singled out: such a state lies in the sectors with electrons in both valleys.</p>
+<h2 id="would-a-magnetic-field-help-the-fractional-chern-insulator">Would a magnetic field help the fractional Chern insulator?</h2>
+<p>Cheap check only: how the lower flat band changes in a field, not a many-electron solve in a field. Real settings, 12 × 12 mesh. The trace
+number is 1 for an ideal band; ripple is the band's own density at the first moiré harmonic. The two directions of the field
+are the two valleys. Reproduce with <code>check_band_in_field.py 12x1</code>, <code>6x2</code>, <code>4x3</code>, <code>3x4</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>field</th>
+<th>rms width (meV), valley A / B</th>
+<th>trace, A / B</th>
+<th>ripple, A / B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>3.7</td>
+<td>1.56</td>
+<td>0.42</td>
+</tr>
+<tr>
+<td>4.7 T</td>
+<td>1.3 / 10.3</td>
+<td>1.35 / 2.27</td>
+<td>0.43 / 0.38</td>
+</tr>
+<tr>
+<td>7.0 T</td>
+<td>0.8 / 11.8</td>
+<td>1.30 / 2.56</td>
+<td>0.43 / 0.36</td>
+</tr>
+<tr>
+<td>9.3 T</td>
+<td>0.5 / 12.7</td>
+<td>1.25 / 2.80</td>
+<td>0.43 / 0.35</td>
+</tr>
+</tbody>
+</table></div>
+<p>Calibration by exact solve without a field (21 cells, 7 electrons, same band definition, band made perfectly flat):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>w0/w1</th>
+<th>0.82</th>
+<th>0.7</th>
+<th>0.6</th>
+<th>0.5</th>
+<th>0.4</th>
+<th>0.3</th>
+<th>0.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>trace</td>
+<td>1.56</td>
+<td>1.36</td>
+<td>1.24</td>
+<td>1.15</td>
+<td>1.09</td>
+<td>1.05</td>
+<td>1.02</td>
+</tr>
+<tr>
+<td>wave step / Chern step</td>
+<td>6.1 / 0.0</td>
+<td>4.6 / 0.0</td>
+<td>3.7 / 0.0</td>
+<td>2.8 / 0.0</td>
+<td>2.0 / 0.4</td>
+<td>0.2 / 1.5</td>
+<td>0.0 / 2.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the field flattens the band in one valley, but its geometry reaches only what w0/w1 of about 0.6 to 0.7 gives at zero field, where the
+wave wins even when the band is flat for the minority carriers. That argues against a switch near 5 T at w0/w1 = 0.82, but it is not the only way to match
+the band, and the way Parker et al. match it says otherwise (last section). Treat the question as open. Starting from weaker AA tunnelling the trace
+number at 4.7 T is 1.14 (w0/w1 = 0.6), 1.09 (0.5) and 1.05 (0.4) in valley A, with rms widths of 2.4 to 2.7 meV.</p>
+<p>With the background counted from two separate sheets (next section) the outcome is the same but closer. Trace number of the lower band before / after
+dressing at w0/w1 = 0.82, 12 × 12 mesh: 1.56 / 3.31 without a field, 1.35 / 3.02 at 4.7 T in valley A (rms width 0.6 meV after dressing, and a clean gap of
+4.9 meV above it). At zero field w0/w1 = 0.7 already gives 1.36 / 2.52, and there the wave still wins, by 0.7 meV with a perfectly flat band.
+The trace number needs a fine mesh: 4 × 4 points gave 0.97 / 1.53 at 7 T, 8 × 8 gave 1.23 / 2.45.</p>
+<p>Limits: one electron at a time, so this is a forecast. The trace number is a proxy calibrated at zero field. The lower band is defined before
+dressing; at zero field and w0/w1 = 0.82 the dressed band overlaps with it by 82%, and its trace number is 2.64 instead of 1.56
+(2.36 at 4.7 T in valley A). The Chern insulator's density shifts with the field and the wave's does not, which is not included.</p>
+<h2 id="what-is-the-background-charge-counted-from">What is the background charge counted from?</h2>
+<p>The flat band is dressed by electrons the model does not follow one by one. How strongly depends on which state counts as "no extra charge", and the
+literature uses several. Five choices, same exact solve (21 cells, 7 electrons, one copy), real settings except w0/w1:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>counted from</th>
+<th>band width at 0.82 (meV)</th>
+<th>winner at 0.82</th>
+<th>Chern insulator wins, full width</th>
+<th>Chern insulator wins, band made flat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>half-full flat pair (used above)</td>
+<td>32</td>
+<td>wave, gap 3.1</td>
+<td>nowhere down to w0 = 0</td>
+<td>w0/w1 ≤ 0.3</td>
+</tr>
+<tr>
+<td>coupled sheets at neutrality, without hBN</td>
+<td>30</td>
+<td>wave, gap 3.2</td>
+<td>nowhere down to 0</td>
+<td>≤ 0.4, weakly</td>
+</tr>
+<tr>
+<td>the same, with hBN</td>
+<td>50</td>
+<td>wave, gap 3.3</td>
+<td>nowhere down to 0</td>
+<td>≤ 0.3</td>
+</tr>
+<tr>
+<td>two separate sheets</td>
+<td>14</td>
+<td>wave, gap 2.2</td>
+<td>≤ 0.5; unclear at 0.6</td>
+<td>≤ 0.6; unclear at 0.65</td>
+</tr>
+<tr>
+<td>empty flat bands (undressed)</td>
+<td>4</td>
+<td>wave, gap 3.7</td>
+<td>≤ 0.4; unclear at 0.5</td>
+<td>≤ 0.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the wave at realistic AA tunnelling does not depend on the choice, but the border does. The earlier statement that the Chern insulator needs a band squeezed
+to about 2 meV holds only when counting from the half-full pair or from the neutral coupled sheets.</p>
+<p>How firm the two-sheet result is, at w0/w1 = 0.5 and 0.82, full width:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>change</th>
+<th>at 0.5</th>
+<th>at 0.82</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24 cells</td>
+<td>Chern insulator, gap 1.1</td>
+<td>wave, gap 1.7</td>
+</tr>
+<tr>
+<td>plane waves to 4.1 instead of 3.1</td>
+<td>Chern insulator, 1.3</td>
+<td>wave, 2.4</td>
+</tr>
+<tr>
+<td>ε = 5</td>
+<td>Chern insulator, 1.4</td>
+<td>wave, 2.0</td>
+</tr>
+<tr>
+<td>ε = 20</td>
+<td>wave, 0.2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>hBN 5 meV</td>
+<td>Chern insulator, weakly (0.15)</td>
+<td>unclear, 0.01</td>
+</tr>
+<tr>
+<td>hBN 30 meV</td>
+<td>wave, 0.4</td>
+<td>wave, 3.5</td>
+</tr>
+<tr>
+<td>1.0° / 1.2°</td>
+<td>Chern insulator, 0.8 / wave, 1.3</td>
+<td>wave, 1.4 / 3.0</td>
+</tr>
+<tr>
+<td>free spins and valleys, 12 cells</td>
+<td>stay together, by 0.21</td>
+<td>stay together, by 0.51</td>
+</tr>
+<tr>
+<td>free spins and valleys, 15 cells</td>
+<td>stay together, by 0.40</td>
+<td>stay together, by 0.32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Limits: the background is not updated when the electrons rearrange, and the states of the coupled bands are kept fixed. At 0.82 the upper flat band overlaps
+the lower one in energy for every choice but the last, and it is left out. The repulsion in the background is cut at 4 moiré wavevectors.</p>
+<h2 id="our-settings-against-parker-et-al">Our settings against Parker et al.</h2>
+<p>Parker et al., arXiv 2112.13837, study the same competition with DMRG on a cylinder. Section, figure and equation numbers are theirs.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>here</th>
+<th>Parker et al.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>twist angle</td>
+<td>1.08°</td>
+<td>1.06°</td>
+</tr>
+<tr>
+<td>AB tunnelling w1</td>
+<td>97.5 meV</td>
+<td>110 meV</td>
+</tr>
+<tr>
+<td>AA/AB ratio</td>
+<td>0.82</td>
+<td>varied from 0 to 0.8; 0.5 to 0.8 called realistic (Sec. II A)</td>
+</tr>
+<tr>
+<td>hBN mass, one sheet</td>
+<td>15 meV</td>
+<td>30 meV</td>
+</tr>
+<tr>
+<td>ε, gate distance</td>
+<td>10, 200 Å</td>
+<td>10, 250 Å</td>
+</tr>
+<tr>
+<td>background counted from</td>
+<td>half-full flat pair</td>
+<td>the same, "infinite temperature" (App. C, option c)</td>
+</tr>
+<tr>
+<td>filling</td>
+<td>one electron per three cells above empty flat bands</td>
+<td>3 + 2/3, the mirror image</td>
+</tr>
+<tr>
+<td>which width is scaled</td>
+<td>the one seen by the minority carriers</td>
+<td>the one seen above three full flat bands (their λ)</td>
+</tr>
+<tr>
+<td>many-electron method</td>
+<td>exact, 21 cells</td>
+<td>DMRG, endless cylinder 8 cells around</td>
+</tr>
+<tr>
+<td>in a field</td>
+<td>one-electron band only</td>
+<td>one-electron band only; the winner is looked up at zero field (Fig. 7)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Velocity is not given in their text; 2.8 eV hopping was assumed, which reproduces their widths: 22.0, 22.5, 23.9, 26.8, 31.9 and 39.8 meV at ratios 0 to 0.75,
+against 22.4, 22.7, 24.0, 26.8, 32 and 40 read off Fig. 3. In a field, at ratio 0.7: 15.7, 9.1 and 5.7 meV at flux 1/12, 1/6 and 1/4, against about 15, 8 and 4.7 (Fig. 6).
+Their trace violation is 2π (trace number - 1): 2.66 here with a fine step at ratio 0.7, 2.8 there.</p>
+<p><strong>No field.</strong> At the full width both find no Chern insulator at 1.06° for any ratio. With the width scaled down the borders differ, and most of that is the shape of the patch.
+The tripled wave does not fit on 8 cells around, because 8 is not a multiple of 3. On our patches, winner with entanglement steps (wave / Chern):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ratio, λ</th>
+<th>21 cells, wave fits</th>
+<th>21 cells, wave blocked</th>
+<th>their DMRG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.45, 0.25</td>
+<td>Chern, 0.1 / 1.5</td>
+<td>Chern, 0.1 / 3.2</td>
+<td>Chern</td>
+</tr>
+<tr>
+<td>0.6, 0</td>
+<td>wave, 1.6 / 0.0</td>
+<td>unclear</td>
+<td>Chern</td>
+</tr>
+<tr>
+<td>0.6, 0.25</td>
+<td>wave, 2.9 / 0.0</td>
+<td>Chern, 0.0 / 2.3</td>
+<td>Chern</td>
+</tr>
+<tr>
+<td>0.6, 0.5</td>
+<td>wave, 4.0 / 0.0</td>
+<td>unclear</td>
+<td>Chern</td>
+</tr>
+<tr>
+<td>0.75, 0</td>
+<td>wave, 3.2 / 0.0</td>
+<td>unclear</td>
+<td>wave</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 0.6 and 0.25 another size agrees: on 24 cells the wave wins where it fits (2.9 / 0.0), and on a 3 × 8 patch it is gone (0.0 / 0.8, just short of the 0.8 asked for).
+Both states can live on a patch where the wave fits, so that contest is the fair one. Even so, blocking the wave does not give their Chern insulator at λ = 0.5.</p>
+<p><strong>Larger twist.</strong> They find a Chern insulator without a field near 1.17° (Fig. 8). Here, full width, ratios 0.5 and 0.6: wave at 1.17° and 1.20° where it fits
+(steps 1.1 to 1.5), unclear where it is blocked. Not reproduced.</p>
+<p><strong>In a field.</strong> Their recipe finds the zero-field ratio with the same trace number, scales λ to the same width, and looks up the winner. With our solver as the lookup table:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>field</th>
+<th>patch</th>
+<th>0.5</th>
+<th>0.6</th>
+<th>0.7</th>
+<th>0.8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.5 T (flux 1/6)</td>
+<td>fits</td>
+<td>wave</td>
+<td>wave</td>
+<td>wave</td>
+<td>wave</td>
+</tr>
+<tr>
+<td>4.5 T</td>
+<td>blocked</td>
+<td>Chern</td>
+<td>Chern</td>
+<td>Chern</td>
+<td>Chern</td>
+</tr>
+<tr>
+<td>5.4 T (1/5)</td>
+<td>fits</td>
+<td>wave</td>
+<td>wave</td>
+<td>wave, gap 0.1</td>
+<td>Chern, weakly</td>
+</tr>
+<tr>
+<td>6.8 T (1/4)</td>
+<td>fits</td>
+<td>Chern, gap 0.1</td>
+<td>Chern</td>
+<td>Chern</td>
+<td>Chern, weakly</td>
+</tr>
+</tbody>
+</table></div>
+<p>So this recipe puts the switch between about 5 and 7 T on the fair patch, and below 4.5 T on the blocked one. Their own border runs between flux 0.03 and 0.13, about 1 to 3.5 T (Fig. 7e).</p>
+<p><strong>Why the earlier forecast here said no.</strong> The two ends of the band cannot be matched at once. In a field one leftover level per group stays apart from the rest. As the
+minority carriers see it, it lies above the average in the real field and at or below it in the zero-field stand-ins that give a Chern insulator (meV):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>0.6, 5.4 T</th>
+<th>0.8, 5.4 T</th>
+<th>0.5, 6.8 T</th>
+<th>0.6, 6.8 T</th>
+<th>0.7, 6.8 T</th>
+<th>0.8, 6.8 T</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>in the field</td>
+<td>+2.9</td>
+<td>+1.6</td>
+<td>+2.2</td>
+<td>+1.9</td>
+<td>+1.5</td>
+<td>+1.1</td>
+</tr>
+<tr>
+<td>zone centre of the stand-in</td>
+<td>+0.1</td>
+<td>-4.1</td>
+<td>0.0</td>
+<td>-1.1</td>
+<td>-2.9</td>
+<td>-5.1</td>
+</tr>
+<tr>
+<td>recipe's winner</td>
+<td>wave</td>
+<td>Chern</td>
+<td>Chern</td>
+<td>Chern</td>
+<td>Chern</td>
+<td>Chern</td>
+</tr>
+</tbody>
+</table></div>
+<p>Match the minority carriers' band instead and the wave wins: for ratio 0.6 at 5.4 T (stand-in 0.45, width x 0.42) with steps 3.0 / 0.0 and a gap of 2.2 meV. With a band perfectly
+flat for them the wave wins from 0.45 to 0.61 and 0.36 is unclear. Neither stand-in is right, so only a many-electron solve in the field can decide.</p>
+<h2 id="twisted-mote₂-which-zero-field-results-survive-a-change-of-patch">Twisted MoTe₂: which zero-field results survive a change of patch?</h2>
+<p><code>check_twisted_mote2.py</code>. Holes in the first band of one valley, continuum model of Wu et al., bare Coulomb repulsion unless noted, 21 cells, nothing filled underneath
+(so none of the background-charge choices above arise). "Fits" and "blocked" are two compact patches of equal size; only the first can hold the √3 × √3 wave.
+Winner by entanglement count as before (step &gt; 0.8 and twice the other).</p>
+<p><strong>Does the solver reproduce published numbers?</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>here</th>
+<th>published</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lowest energy, 12 cells, 2.5°, ε = 5, gate 50 Å, 1 / 2 / 3 bands (meV)</td>
+<td>−71.75 / −73.77 / −74.24</td>
+<td>−71.7 / −73.7 / −74.2 (arXiv 2309.16548, Fig. 2, read off the plot)</td>
+</tr>
+<tr>
+<td>gap, 27 cells, 1.8°, ε = 10, filling 1/3</td>
+<td>1.99 meV</td>
+<td>about 2 (2304.12261, Fig. 8)</td>
+</tr>
+<tr>
+<td>gap, 27 cells, 2.0°, ε = 10, filling 2/3</td>
+<td>2.01</td>
+<td>about 2.2 (Fig. 8)</td>
+</tr>
+<tr>
+<td>fourth level above the lowest, 27 cells, 2.5°, filling 2/3 / 1/3</td>
+<td>1.25 / 1.37, the latter a wave</td>
+<td>about 1.25 / 1.4, wave (Fig. 7b)</td>
+</tr>
+<tr>
+<td>valleys, 15 cells, ε = 10</td>
+<td>aligned at 2°; at 3.5° aligned at 2/3 (3.2 meV), not at 1/3</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Map</strong> (<code>twisted_mote2_map.json</code>). 240 solves: five parameter sets, 2.0 to 3.9°, ε = 5 and 10, both fillings, both patches.
+- Filling 1/3: 11 of the 60 settings change winner, always wave where it fits and Chern insulator where it is blocked, never the reverse. Four of the five sets have such a window.
+- Filling 2/3: none of 60. Some borderline settings pass the count on one patch only, but the wave never wins.</p>
+<p><strong>At 3.7° with the set fitted at that angle</strong> (Jia et al., arXiv 2311.04958), ε = 10, filling 1/3:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>wave fits</th>
+<th>wave blocked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>21 cells: gap, steps wave / Chern</td>
+<td>0.62 meV, 1.5 / 0.0</td>
+<td>2.07 meV, 0.1 / 2.0</td>
+</tr>
+<tr>
+<td>24 cells</td>
+<td>0.75 meV, 1.4 / 0.0</td>
+<td>1.88 meV, 0.0 / 1.7</td>
+</tr>
+<tr>
+<td>total Chern number of the three states</td>
+<td>0.0000</td>
+<td>−1.0000 (−1/3 each)</td>
+</tr>
+<tr>
+<td>second band, at most 1 / 2 holes in it</td>
+<td>wave, gap 0.96 / 1.02</td>
+<td>gap 2.04 / 1.92, count unclear</td>
+</tr>
+<tr>
+<td>energy per hole, image energy removed</td>
+<td>0</td>
+<td>+0.17 meV</td>
+</tr>
+</tbody>
+</table></div>
+<p>The energy comparison is trusted because the same correction brings the two patches within 0.01 to 0.02 meV where both hold the Chern insulator (2.0, 3.0 and 3.5° in three sets); flipped
+settings differ by 0.17 to 0.68. It is not a clean test close to the border: at 3.7° and ε = 5 both count as Chern insulators and still differ by 0.09. Where the wave fits, both states can live, so that contest is the fair one: the wave wins. As the angle grows it takes over near 3.6° on the fair patch, while the
+blocked one still passes as a Chern insulator at 3.9° (unclear at 4.2°). At ε = 5 the border moves to between 3.7 and 3.9°, and one hole allowed into the second band already removes the
+Chern insulator at 3.7° on the fair patch (step 1.6 to 0.04) but not on the blocked one (1.2, gap 4.2 meV).</p>
+<p><strong>Filling 2/3 at 3.7°.</strong> Total Chern number −2 (−2/3 each) on both patches. How safe it is depends on the parameter set (smallest gap over boundary twists, wave fits):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>set, ε</th>
+<th>wang, 5</th>
+<th>jia, 10</th>
+<th>r39, 5</th>
+<th>reddy, 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gap (meV)</td>
+<td>7.1</td>
+<td>2.2</td>
+<td>1.0</td>
+<td>0.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>At ε = 10 the reddy, r39 and r45 sets give no Chern insulator at this angle.</p>
+<p><strong>What is new here, and what is not.</strong> That a patch must be able to hold the wave is known: Reddy et al. call it essential and choose 27 cells for it; He, Simon and Parameswaran (arXiv 2505.06354) choose cylinders 6 cells around. Aguilar-Méndez and
+Wagner (arXiv 2610.22479) find the wave at 1/3 once further bands are mixed in, on 12 cells where it fits. Not found in the papers read: the same-size comparison, the change of the Chern number, its
+size in degrees and in energy, and that 2/3 is immune.</p>
+<p><strong>Limits.</strong> Patches of 21 and 24 cells; one band except where stated, and at most two holes in the second. Two-band runs use three momenta only. The valley is held
+aligned in the map; at 3.7° (Jia et al., ε = 10) turning one hole costs 1.3 meV at 1/3 where the wave fits, 2.6 where it is blocked (21 cells) and 7.4 at 2/3 (15 cells), in one band. Published
+two-band work finds the alignment at 1/3 much weaker, as does experiment. The wave's gap near its border is small (0.6 meV) and the border itself will move with size. No disorder, no strain, no displacement field.</p></div>
+</div></section>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../../twisted-kagome-simulators/index.html" aria-current="page">Twisted kagome simulators</a></li>
+<li><a href="../../mouse-brain-cell-atlas/index.html">Mouse brain cell atlas</a></li>
+<li><a href="../../boston-311-complaints-and-pollution/index.html">Boston 311 complaints and pollution</a></li>
+<li><a href="../../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../../materials-that-compute-review/index.html">Materials that compute: a review</a></li>
+<li><a href="../../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></li>
+<li><a href="../../foxo3-variant-gene-expression-lookup/index.html">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/twisted-kagome-simulators">This project's files on GitHub</a><a href="../../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

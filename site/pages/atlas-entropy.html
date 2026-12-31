@@ -1,0 +1,26 @@
+title: How mixed the cell types are, and whether age changes it
+description: A number for how mixed each cell's neighborhood is, for 3.7 million mouse brain cells, and the nearest possible test of whether age scrambles it.
+parent: Mouse brain cell atlas | ../index.html
+---
+<section class="band pad"><div class="in">
+<div class="open"><div><h1>How mixed the types are</h1>
+<p>Does a brain get more jumbled as it ages? To find out you first need a way to measure jumble. For each of 3.7 million cells, this looks at its 20 nearest neighbors and scores how many kinds are among them.</p></div>
+<figure><span class="pic" style="background:#fff"><img src="{{r}}front-page-pictures/mouse-brain-slice.webp" width="912" height="600" alt="A slice of mouse brain drawn as blue dots, pale in the hippocampus and dark in the outer cortex"></span><figcaption>One slice. Pale means neighbors of the same kind, dark blue means a thorough mix.</figcaption></figure></div>
+<div class="part"><h2>The measure works</h2>
+<p>Nobody told it any anatomy. It still finds the dentate gyrus the most orderly part of the hippocampus, and the entorhinal cortex the most mixed, as expected.</p>
+<figure>{{entropy_by_subfield()}}<figcaption>Mixing score (Shannon entropy, in nats). Zero would mean that all 20 neighbors are one type.</figcaption></figure></div>
+<div class="part"><h2>Does age scramble it?</h2>
+<p>That can't be tested yet. Every data set with positions comes from a single animal, and the one with 108 mice of two ages has no positions.</p>
+<p>What can be tested is simpler: how varied is the mix of cells in a whole sample? That goes <b>down</b> with age, not up.</p>
+<div class="duo" style="margin-top:30px"><figure><h3>All cells</h3>{{entropy_dots("all cells")}}<figcaption>A clear drop, but mostly because fewer neurons survive the lab step in old samples.</figcaption></figure>
+<figure><h3>Without neurons</h3>{{entropy_dots("non-neuronal only")}}<figcaption>The fair comparison. The drop is small, so call it a hint and not a finding.</figcaption></figure></div>
+<p>Each dot is one brain region from one mouse, scored on exactly 300 cells so that bigger samples get no advantage. The black line is the middle value.</p></div>
+<div class="part prose"><h2>Less varied is not more orderly</h2>
+<p>When rare cell types fade, variety falls even if the tissue is working worse. So a falling score doesn't mean a tidier brain, and it doesn't say what happens to the layout. The two could move in opposite directions.</p>
+<h3>What a real test would take</h3>
+<p>Positions and ages in the same study: at least six animals per age group, and about 15 to catch a small shift comfortably. The measure is ready for it. The <a href="{{blob}}mouse-brain-cell-atlas/cell-mixing-entropy/README.md">technical notes</a> have the numbers.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="{{r}}boston-311-complaints-and-pollution/index.html">The same formula, on a city</a></h3><p>Shannon's measure also scores how mixed the people are in each Boston ZIP code.</p></li>
+<li><h3><a href="../changes-with-age/index.html">Why neurons go missing</a></h3><p>The lab step that spoils the first chart nearly spoiled the aging result too.</p></li>
+</ul></div></section>

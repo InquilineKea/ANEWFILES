@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/atlas-age.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>What changes with age in the mouse brain | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="In old mice, vessel lining cells and border macrophages lose share among non-neurons. Six earlier findings disappeared once one mistake was fixed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../../index.html">Small experiments</a><a href="../index.html">Mouse brain cell atlas</a><a href="../../index.html#projects">All projects</a><a href="../../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>What changes with age</h1>
+<p>Old mice have a smaller share of the cells that line blood vessels. The first pass of this analysis said almost the opposite, and why it was wrong is the best part.</p></div></div>
+<div class="part" style="margin-top:40px"><div class="duo">
+<div><h3>Vessel lining cells</h3><p class="big">10.0% → 7.6%</p><p>of all non-neurons, from young adult to old. About a quarter of their share is gone.</p></div>
+<div><h3>Border macrophages</h3><p class="big">0.52% → 0.31%</p><p>These immune cells patrol the edges of the brain. About 40% of their share is gone.</p></div>
+</div></div>
+<div class="part"><h2>How one missing cell type fooled the first pass</h2>
+<p>Neurons are fragile. When tissue is broken apart for sequencing, fewer of them survive in old samples: 25% of the cells, against 32% in young ones.</p>
+<p>Shares have to add up to 100%. So when neurons drop out, everything else seems to rise, even if not one cell was gained. Six cell types looked as if they grew with age.</p>
+<p>The fix is to leave the neurons out and ask how the rest divide up among themselves.</p>
+<figure><div class="key"><span class="ring">Share of all cells: misleading</span><span>Share of non-neurons: corrected</span></div><div class="bars"><span class="l">Smooth muscle</span><span class="track"><s style="left:55.6%"></s><i style="left:67.0%;width:22.9%"></i><b class="was" style="left:89.9%"></b><b style="left:67.0%"></b></span>
+<span class="l">Pericytes</span><span class="track"><s style="left:55.6%"></s><i style="left:68.6%;width:18.4%"></i><b class="was" style="left:87.0%"></b><b style="left:68.6%"></b></span>
+<span class="l">Astrocytes, lower brain</span><span class="track"><s style="left:55.6%"></s><i style="left:70.5%;width:14.9%"></i><b class="was" style="left:85.4%"></b><b style="left:70.5%"></b></span>
+<span class="l">Oligodendrocyte precursors</span><span class="track"><s style="left:55.6%"></s><i style="left:57.8%;width:27.0%"></i><b class="was" style="left:84.7%"></b><b style="left:57.8%"></b></span>
+<span class="l">Astrocytes, upper brain</span><span class="track"><s style="left:55.6%"></s><i style="left:67.8%;width:13.3%"></i><b class="was" style="left:81.1%"></b><b style="left:67.8%"></b></span>
+<span class="l">Microglia</span><span class="track"><s style="left:55.6%"></s><i style="left:57.3%;width:22.9%"></i><b class="was" style="left:80.2%"></b><b style="left:57.3%"></b></span>
+<span class="l hot">Vessel lining cells</span><span class="track"><s style="left:55.6%"></s><i style="left:34.4%;width:21.7%"></i><b class="was" style="left:56.1%"></b><b style="left:34.4%"></b></span>
+<span class="l hot">Border macrophages</span><span class="track"><s style="left:55.6%"></s><i style="left:6.3%;width:29.1%"></i><b class="was" style="left:35.4%"></b><b style="left:6.3%"></b></span><span></span><span class="ends"><span>Falls with age</span><span>Rises with age</span></span></div><figcaption>Every point moves left once neurons are left out. The six rises are no longer statistically clear, and two real losses, in bold, come out from under them.</figcaption></figure></div>
+<div class="part prose"><h2>What was compared</h2>
+<ul><li><b>58 mice</b>, about 2 months or about 18 months old, with some 786,000 cells between them.</li>
+<li><b>Region by region.</b> Old and young samples cover the same brain areas in different amounts, so each area is compared only with itself.</li>
+<li><b>Checked for other causes.</b> Males and females are balanced, and old samples were sequenced as well as young ones.</li></ul></div>
+<div class="part prose"><h2>How far to trust it</h2>
+<ul><li><b>Vessel cells may be fragile too.</b> If old ones break more easily in the lab, part of the drop is not biology. This data can't rule that out.</li>
+<li><b>Two ages only.</b> Nothing here says when the change starts.</li>
+<li><b>Shares, not counts.</b> It doesn't show that old brains have fewer vessels.</li>
+<li><b>Mouse only.</b> Eighteen months is very roughly a person in their late fifties.</li></ul>
+<p>The <a href="https://github.com/InquilineKea/small-experiments/blob/main/mouse-brain-cell-atlas/changes-with-age/README.md">technical notes</a> keep the withdrawn numbers beside the corrected ones, and the <a href="https://github.com/InquilineKea/small-experiments/blob/main/mouse-brain-cell-atlas/changes-with-age/results_aging_nonneuronal.csv">corrected results</a> are a small table.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="../../human-endothelial-cell-downloader/index.html">Are people the same?</a></h3><p>The downloader gathers human vessel lining cells of every age. It's ready, but hasn't been run.</p></li>
+<li><h3><a href="../cell-types-by-region/index.html">Where those cells sit</a></h3><p>Vessel lining cells drawn at their real positions.</p></li>
+<li><h3><a href="../cell-mixing-entropy/index.html">Does the mix get simpler?</a></h3><p>If rare types fade, the variety of cells should fall too. It does, a little.</p></li>
+</ul></div></section>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../../twisted-kagome-simulators/index.html">Twisted kagome simulators</a></li>
+<li><a href="../../mouse-brain-cell-atlas/index.html" aria-current="page">Mouse brain cell atlas</a></li>
+<li><a href="../../boston-311-complaints-and-pollution/index.html">Boston 311 complaints and pollution</a></li>
+<li><a href="../../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../../materials-that-compute-review/index.html">Materials that compute: a review</a></li>
+<li><a href="../../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></li>
+<li><a href="../../foxo3-variant-gene-expression-lookup/index.html">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas">This project's files on GitHub</a><a href="../../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/atlas-regions.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>Where each cell type sits in the mouse brain | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="3.7 million mouse brain cells with real positions. Neurons lie in thin layers, and vessel lining cells are spread almost at random.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../../index.html">Small experiments</a><a href="../index.html">Mouse brain cell atlas</a><a href="../../index.html#projects">All projects</a><a href="../../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>Where each type sits</h1>
+<p>3.7 million cells from one mouse, each with a type and a position. Two kinds of pattern stand out.</p></div></div>
+<div class="part" style="margin-top:36px"><div class="duo">
+<figure><span class="pic"><img src="../../site/pictures/hippocampus-neurons.webp" width="760" height="1113" alt="One hippocampus with yellow, blue and red neurons in thin curved sheets"></span><figcaption><b>Neurons, in sheets.</b> Three kinds of neuron in one hippocampus. Dentate granule cells (yellow) sit three times closer together than chance would put them.</figcaption></figure>
+<figure><span class="pic"><img src="../../site/pictures/hippocampus-vessels.webp" width="760" height="1113" alt="The same hippocampus with white vessel lining cells scattered evenly all over it"></span><figcaption><b>Vessel cells, everywhere.</b> The same tissue, showing only cells that line blood vessels. Their spacing can't be told from random.</figcaption></figure>
+</div>
+<p>That fits their jobs. A layer lets neurons line up their wiring, while vessels have to reach every corner.</p></div>
+<div class="part"><h2>The hindbrain has the most vessel cells</h2>
+<p>Share of all cells that line blood vessels, by part of the brain:</p>
+<figure><div class="bars"><span class="l hot">Medulla</span><span class="b hot"><i style="width:calc(1.0000 * (100% - 5.2em))"></i>11.3%</span>
+<span class="l hot">Pons</span><span class="b hot"><i style="width:calc(0.8900 * (100% - 5.2em))"></i>10.1%</span>
+<span class="l">Midbrain</span><span class="b"><i style="width:calc(0.7588 * (100% - 5.2em))"></i>8.6%</span>
+<span class="l">Outer cortex</span><span class="b"><i style="width:calc(0.6989 * (100% - 5.2em))"></i>7.9%</span>
+<span class="l">Thalamus</span><span class="b"><i style="width:calc(0.6822 * (100% - 5.2em))"></i>7.7%</span>
+<span class="l">Hippocampus</span><span class="b"><i style="width:calc(0.6454 * (100% - 5.2em))"></i>7.3%</span>
+<span class="l">Olfactory areas</span><span class="b"><i style="width:calc(0.5849 * (100% - 5.2em))"></i>6.6%</span>
+<span class="l">Hypothalamus</span><span class="b"><i style="width:calc(0.5721 * (100% - 5.2em))"></i>6.5%</span>
+<span class="l">Striatum</span><span class="b"><i style="width:calc(0.4779 * (100% - 5.2em))"></i>5.4%</span>
+<span class="l">Cerebellum</span><span class="b"><i style="width:calc(0.4413 * (100% - 5.2em))"></i>5.0%</span></div><figcaption>A share is not a density. The dentate gyrus looks poor in vessels, at 5.8%, largely because it's packed with neurons.</figcaption></figure>
+<figure><span class="pic"><img src="../../site/pictures/vessel-cells-one-slice.webp" width="1300" height="841" alt="A whole slice of mouse brain drawn only from its vessel lining cells"></span><figcaption>A whole slice drawn from nothing but its vessel lining cells, about 8,000 of them. The streaks are probably larger vessels cut along their length.</figcaption></figure></div>
+<div class="part"><h2>Does the map agree with the textbook?</h2>
+<p>The most common cell type in each part of the hippocampus is the one anatomy says it should be, which is a good sign that types and positions were joined correctly.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th class="n">Cells</th><th>Most common type</th><th class="n">Share</th></tr></thead><tbody>
+<tr><td>Dentate gyrus</td><td class="n">51,599</td><td>Dentate granule neurons</td><td class="n">45.9%</td></tr>
+<tr><td>CA1</td><td class="n">56,402</td><td>CA1 neurons</td><td class="n">38.5%</td></tr>
+<tr><td>CA3</td><td class="n">47,013</td><td>CA3 neurons</td><td class="n">27.5%</td></tr>
+<tr><td>CA2</td><td class="n">3,173</td><td>Astrocytes, not neurons</td><td class="n">25.4%</td></tr>
+<tr><td>Medial entorhinal cortex</td><td class="n">39,486</td><td>Upper layer neurons</td><td class="n">22.1%</td></tr></tbody></table></div>
+<p>CA2 is the odd one out because it's so thin that the helper cells around it outnumber its neurons.</p></div>
+<div class="part prose"><h2>How far to trust it</h2>
+<ul><li><b>One mouse.</b> The slices all come from the same animal, so nothing here says how much mice differ.</li>
+<li><b>The cut matters.</b> CA1's main type runs from 28% to 43% depending on which slice you look at.</li>
+<li><b>Small cells are missed.</b> In dense layers the method that outlines cells loses some of them.</li></ul>
+<p>The cells themselves are in the repo: <a href="https://github.com/InquilineKea/small-experiments/blob/main/mouse-brain-cell-atlas/cell-types-by-region/abc_hippocampus.h5ad">304,642 from the hippocampus</a> and <a href="https://github.com/InquilineKea/small-experiments/blob/main/mouse-brain-cell-atlas/cell-types-by-region/abc_endothelial.h5ad">263,210 vessel lining cells</a>. The <a href="https://github.com/InquilineKea/small-experiments/blob/main/mouse-brain-cell-atlas/cell-types-by-region/README.md">technical notes</a> have the method.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Next questions</h2><ul class="kinds">
+<li><h3><a href="../changes-with-age/index.html">What changes with age?</a></h3><p>The same vessel lining cells turn out to be the ones that lose ground.</p></li>
+<li><h3><a href="../cell-mixing-entropy/index.html">How mixed are the types?</a></h3><p>Turns the sheets you see above into a number for every cell.</p></li>
+<li><h3><a href="../hippocampus-innervation/index.html">What feeds the hippocampus?</a></h3><p>Uses the positions to measure how far away its signals start.</p></li>
+</ul></div></section>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../../twisted-kagome-simulators/index.html">Twisted kagome simulators</a></li>
+<li><a href="../../mouse-brain-cell-atlas/index.html" aria-current="page">Mouse brain cell atlas</a></li>
+<li><a href="../../boston-311-complaints-and-pollution/index.html">Boston 311 complaints and pollution</a></li>
+<li><a href="../../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../../materials-that-compute-review/index.html">Materials that compute: a review</a></li>
+<li><a href="../../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></li>
+<li><a href="../../foxo3-variant-gene-expression-lookup/index.html">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas">This project's files on GitHub</a><a href="../../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

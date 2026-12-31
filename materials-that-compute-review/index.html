@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Made by site/build.py from site/pages/materials.html. Edit that file, not this one. -->
+<meta charset="utf-8">
+<title>Materials that compute: a review | Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What holds up in two long ChatGPT threads about lattices that route signals. Drag the phase around a triangle and watch the signal switch sides.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<nav class="bar band" aria-label="Site"><div class="in"><a class="home" href="../index.html">Small experiments</a><a href="../index.html#projects">All projects</a><a href="../index.html#ties">How they connect</a></div></nav>
+<main>
+<section class="band pad"><div class="in">
+<div class="open one"><div><h1>Materials that compute: a review</h1>
+<p>Two long ChatGPT threads imagined lattices that steer signals, and teams of AI agents that search for new ones. About 60% of it holds up. The best idea is small enough to play with.</p></div></div>
+<div class="part" style="margin-top:40px"><h2>A triangle that sends a signal left or right</h2>
+<p>A signal enters at the top. What decides where it leaves is the phase it picks up going once around the loop. Drag it.</p>
+<div class="tri">
+<svg viewBox="0 0 420 372" role="img" aria-labelledby="tl"><title id="tl">A triangle with a signal entering at the top and leaving through three arms, drawn thicker where more of it goes</title>
+<g id="arms" stroke-linecap="round"><path id="p0" d="M210 96V34"/><path id="p1" d="M298 246 352 280"/><path id="p2" d="M122 246 68 280"/></g>
+<path d="M210 96 298 246H122z" fill="none" stroke="var(--ink)" stroke-width="3"/>
+<g fill="var(--bg)" stroke="var(--ink)" stroke-width="3"><circle cx="210" cy="96" r="13"/><circle cx="298" cy="246" r="13"/><circle cx="122" cy="246" r="13"/></g>
+<g id="spin"><path d="M210 158a38 38 0 1 1-33 19" fill="none" stroke="var(--mark)" stroke-width="4" id="arc"/></g>
+<g font-size="21" font-weight="700" fill="var(--ink)" text-anchor="middle"><text id="t0" x="282" y="50">20%</text><text id="t1" x="352" y="328">40%</text><text id="t2" x="68" y="328">40%</text></g>
+<g font-size="16" fill="var(--soft)" text-anchor="middle"><text x="282" y="72">comes back</text><text x="352" y="350">goes right</text><text x="68" y="350">goes left</text><text x="118" y="50">signal in ↓</text></g></svg>
+<div><label for="flux"><span>Phase around the loop</span><output id="fluxout">0°</output></label><input id="flux" type="range" min="-180" max="180" step="1" value="0" list="stops"><datalist id="stops"><option value="-90"><option value="0"><option value="90"></datalist>
+<div class="go" style="margin-top:10px"><button type="button" data-f="-90">−90°</button><button type="button" data-f="0">0°</button><button type="button" data-f="90">+90°</button></div>
+<h3 style="margin-top:26px">Its three energy levels</h3><div class="track" id="levels"><b></b><b></b><b></b></div><div class="ends"><span>−2</span><span>0</span><span>+2</span></div>
+<p class="cap">Compare +90° with −90°. The levels are exactly the same, and the signal goes the opposite way.</p></div></div>
+<p>So a list of energy levels can't tell a left switch from a right one. Neither can any test built only on such a list. That's a real blind spot in how people search for materials, and here it takes three sites to show it.</p>
+<p class="note">Changing the phase on a single link does nothing by itself. Only the total around the loop counts. The device is a known one, called a circulator, so the review suggests it as a test: could a team of agents rediscover it without being told?</p></div>
+<div class="part"><h2>The same math inside a language model</h2>
+<p>Attention, the part of a language model that decides which words look at which, also hides a set of loops. Take two words that look and two words that are looked at. The four scores between them form a loop, and what's left once every row and column average is removed is what the words mean to each other.</p>
+<p>Someone could fairly say that this only renames an old piece of statistics. The review says how to find out: see whether the loops predict anything that simpler scores miss.</p></div>
+<div class="part"><h2>What it got wrong</h2><ul class="kinds">
+<li><h3>The main example was a mirror image</h3><p>The two "different" devices are one device flipped, so equal energy levels were guaranteed.</p></li>
+<li><h3>The diversity score ran backwards</h3><p>Six identical agents scored 5 out of 5 for variety. The review swaps in a measure that gives them 1.</p></li>
+<li><h3>The Weyl point meant the opposite</h3><p>It was used as a picture of two ideas merging. At a real Weyl point, two bands touch and don't mix.</p></li>
+<li><h3>A dozen ideas already had names</h3><p>From circulators to query by committee. Naming them makes the project stronger, because the tools already exist.</p></li>
+</ul></div>
+<div class="part" id="test"><h2>A test that agent teams could fail</h2>
+<p>Does a team of agents beat a single one, and does it matter when they talk? The review sets up five teams with equal budgets:</p>
+<div class="scroll"><table><thead><tr><th>Team</th><th>What it shows</th></tr></thead><tbody>
+<tr><td>One agent with every tool</td><td>Whether splitting the work helps at all</td></tr>
+<tr><td>Five agents who share everything</td><td>What constant agreement costs</td></tr>
+<tr><td>Five agents who never talk</td><td>What isolation costs</td></tr>
+<tr><td>Five agents who talk only when they disagree</td><td>The idea being tested</td></tr>
+<tr><td><b>Five agents who talk just as rarely, at random</b></td><td><b>Whether the reason for talking matters, or only the quiet</b></td></tr></tbody></table></div>
+<p>The last row is the one most such studies leave out. The review gives its own idea about a 40% chance of winning.</p></div>
+<div class="part prose"><h2>Check it</h2><p>Seventeen numerical checks back the claims, and all of them pass. They need only numpy:</p>
+<pre><code>python3 materials-that-compute-review/checks.py</code></pre>
+<p>The <a href="https://github.com/InquilineKea/small-experiments/blob/main/materials-that-compute-review/REPORT.md">full review</a> goes turn by turn, names the earlier work, and lists what it couldn't verify, mostly recent papers.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="../twisted-kagome-simulators/index.html">Twisted kagome simulators</a></h3><p>The same loop phases on a whole lattice. On the lattice page, load "Sheaf with triangle flux".</p></li>
+<li><h3><a href="../science-agent-team-simulator/index.html">Science agent team simulator</a></h3><p>A toy team you can run in your browser.</p></li>
+<li><h3><a href="../chatgpt-elegance-and-aging-review/index.html">Elegance and aging</a></h3><p>The same lesson from biology: decide which differences don't count.</p></li>
+</ul></div></section>
+<style>
+.tri{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px clamp(24px,5vw,64px);align-items:center;margin-top:20px!important}
+.tri svg{width:100%;max-width:520px;margin:auto;overflow:visible}
+.tri label{display:flex;justify-content:space-between;font-weight:700}
+#arms path{stroke:var(--mark)}#spin{transform-origin:210px 196px}
+.tri button{border:2px solid var(--mark);background:none;color:var(--mark);border-radius:99px;padding:7px 18px;font-weight:700}
+.tri button:hover{background:#ffc933;border-color:#ffc933;color:#2b1a02}
+@media(max-width:820px){.tri{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+{
+// Three sites in a ring, coupled to three leads (energy 0, lead width 2), as in checks.py.
+const $=id=>document.getElementById(id),mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const div=(a,b)=>{const n=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/n,(a[1]*b[0]-a[0]*b[1])/n]};
+function route(phi){
+  const e=[-Math.cos(phi),Math.sin(phi)],f=[-Math.cos(phi),-Math.sin(phi)],I=[0,1],m=[-1,0]; // M = i - H
+  const M=[[I,m,e],[m,I,m],[f,m,I]],C=(r,c)=>{const R=[0,1,2].filter(i=>i!==r),K=[0,1,2].filter(i=>i!==c);
+    const d=sub(mul(M[R[0]][K[0]],M[R[1]][K[1]]),mul(M[R[0]][K[1]],M[R[1]][K[0]]));return(r+c)%2?[-d[0],-d[1]]:d};
+  const cof=[0,1,2].map(c=>C(0,c)),det=[0,1,2].reduce((s,c)=>{const t=mul(M[0][c],cof[c]);return[s[0]+t[0],s[1]+t[1]]},[0,0]);
+  return cof.map((c,i)=>{const G=div(c,det),S=[(i===0?1:0)+2*G[1],-2*G[0]];return S[0]*S[0]+S[1]*S[1]});
+}
+function show(){
+  const d=+$('flux').value,phi=d*Math.PI/180,p=route(phi);
+  p.forEach((v,i)=>{$('p'+i).setAttribute('stroke-width',(1+v*40).toFixed(1));$('p'+i).style.opacity=v<.004?.15:1;$('t'+i).textContent=Math.round(v*100)+'%'});
+  $('fluxout').textContent=(d>0?'+':d<0?'−':'')+Math.abs(d)+'°';
+  const L=Math.abs(d)/180*Math.PI*2*38*.8,a=$('arc');a.setAttribute('d',d>=0?'M210 158A38 38 0 1 1 172 196':'M210 158A38 38 0 1 0 248 196');a.setAttribute('stroke-dasharray',L+' 400');
+  const E=[0,1,2].map(k=>2*Math.cos((phi+2*Math.PI*k)/3)).sort((x,y)=>x-y);
+  [...$('levels').children].forEach((b,i)=>b.style.left=(E[i]+2.2)/4.4*100+'%');
+}
+$('flux').oninput=show;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('flux').value=b.dataset.f;show()});show();
+window.routeCheck=route;
+}
+</script>
+</main>
+<footer class="band pad"><div class="in">
+<h2>All the small experiments</h2>
+<ul>
+<li><a href="../twisted-kagome-simulators/index.html">Twisted kagome simulators</a></li>
+<li><a href="../mouse-brain-cell-atlas/index.html">Mouse brain cell atlas</a></li>
+<li><a href="../boston-311-complaints-and-pollution/index.html">Boston 311 complaints and pollution</a></li>
+<li><a href="../brain-age-games/about.html">Brain age games</a></li>
+<li><a href="../biological-age-control-simulator/about.html">Biological age control simulator</a></li>
+<li><a href="../chatgpt-elegance-and-aging-review/index.html">ChatGPT on elegance and aging: a review</a></li>
+<li><a href="../science-agent-team-simulator/index.html">Science agent team simulator</a></li>
+<li><a href="../materials-that-compute-review/index.html" aria-current="page">Materials that compute: a review</a></li>
+<li><a href="../human-endothelial-cell-downloader/index.html">Human endothelial cell downloader</a></li>
+<li><a href="../foxo3-variant-gene-expression-lookup/index.html">FOXO3 variant gene expression lookup</a></li>
+<li><a href="../cr-society-forum-thread/index.html">CR Society forum thread</a></li>
+<li><a href="../github-repository-list/index.html">List of public GitHub repositories</a></li>
+</ul>
+<p><a href="https://github.com/InquilineKea/small-experiments/tree/main/materials-that-compute-review">This project's files on GitHub</a><a href="../index.html">Front page</a><a href="https://thealexkchen.github.io/">More projects</a></p>
+</div></footer>
+</body>
+</html>

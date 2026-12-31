@@ -1,0 +1,27 @@
+title: Boston 311 complaints and pollution
+description: Do complaints about trash, rats and needles follow income, traffic or diversity across Boston? Two maps you can open, and an honest answer from a small sample.
+---
+<section class="band pad"><div class="in">
+<div class="open"><div><h1>Boston 311 complaints and pollution</h1>
+<p>Do complaints about trash, rats and needles follow income, traffic or who lives there? In this sample, nothing lines up clearly.</p>
+<div class="go"><a href="boston_311_map.html">Open the complaint map</a><a href="income_311_map.html">Open the income map</a></div></div>
+<figure><a class="pic" href="boston_311_map.html"><img src="{{r}}front-page-pictures/boston-complaints.webp" width="1100" height="932" alt="Red, purple, blue and gray dots on dark blue that trace the shape of Boston"></a><figcaption>Each dot is one complaint. No map is drawn under them, and they still trace the city.</figcaption></figure></div>
+<div class="part"><h2>What people called about</h2>
+<p>358 complaints to the city's 311 line, nearly all from 16 to 18 April 2024.</p>
+<figure>{{boston_kinds()}}</figure></div>
+<div class="part"><h2>What the complaints follow</h2>
+<p>Each row compares 24 ZIP codes. A dot at the right edge would mean that complaints rise in step, and one in the middle means no link. With only 24 ZIP codes, a link has to pass a dashed line before it stands out from chance.</p>
+<figure>{{boston_links()}}<figcaption>Correlation with the number of complaints. The scale runs from −0.5 to +0.5, and the dashed lines are at 0.40.</figcaption></figure>
+<p>Diverse ZIP codes come closest, but they also have more people. Count complaints per resident, and that link is gone.</p></div>
+<div class="part"><h2>One ZIP code does a lot of the work</h2>
+<p>280 of the complaints fall in these 24 ZIP codes. 02118, the South End, has 49 of them. The next highest, 02114, has 27, and half of all ZIP codes have fewer than 12.</p>
+<figure><div class="ends" style="margin-bottom:4px"><span>Complaints, 0 to 54</span></div>{{boston_scatter()}}</figure></div>
+<div class="part prose"><h2>How far to trust it</h2>
+<ul><li><b>It's three days.</b> A different week could look different.</li>
+<li><b>Complaints aren't conditions.</b> They show who picks up the phone as much as where the trash is.</li>
+<li><b>The pollution comparison isn't shown here.</b> Its figures were typed in as estimates, not downloaded from the EPA, so they need checking first. The air readings come from only two monitors for the whole city.</li></ul>
+<p>The <a href="{{tree}}boston-311-complaints-and-pollution">files and scripts</a> include all of it, with the same warnings.</p></div>
+</div></section>
+<section class="sun band pad"><div class="in"><h2>Where this leads</h2><ul class="kinds">
+<li><h3><a href="{{r}}mouse-brain-cell-atlas/cell-mixing-entropy/index.html">The same formula, on a brain</a></h3><p>Shannon's diversity measure scores the mix of people in a ZIP code here, and the mix of cells in a mouse brain there.</p></li>
+</ul></div></section>
