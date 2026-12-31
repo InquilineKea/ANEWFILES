@@ -23,5 +23,3 @@ Download [`index.html`](index.html) and open it in a browser. It is one file wit
 ## How far to trust it
 
 The age curves are hand-fitted to the shape of published trends and were never calibrated on this app. Treat it as a party game with error bars, not a medical test. Replays get easier, so the first run is the fairest.
-
-From the branch [`claude/zealous-ptolemy-5ta9rh`](https://github.com/InquilineKea/ANEWFILES/tree/claude/zealous-ptolemy-5ta9rh).

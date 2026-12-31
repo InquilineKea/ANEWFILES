@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noggin Island</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -212,6 +217,8 @@ details p{margin-top:8px}
   #tokJump.jump,#blockAnim.hit,#blockAnim.spin,.stim.bad{animation:none}
 }
 </style>
+</head>
+<body>
 
 <div class="app">
   <header class="hud">
@@ -235,6 +242,7 @@ details p{margin-top:8px}
     <div id="msg" aria-live="polite"><b>Hit the dice block!</b> Walk the loop. Each lobe has a game. First stop: tap the Brain Age board in the middle to learn 10 words for later. Play all seven to get your brain age.</div>
     <button class="btn" id="hitBtn" type="button">Hit the block</button>
   </div>
+  <a href="../index.html" style="color:#fff;align-self:center;font-size:15px">All small experiments</a>
 </div>
 
 <div class="overlay" id="overlay" hidden>
@@ -1916,3 +1924,5 @@ function start(data) {
 try { window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); } catch (e) { start({}); }
 })();
 </script>
+</body>
+</html>

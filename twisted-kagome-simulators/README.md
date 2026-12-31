@@ -31,7 +31,7 @@ Run the commands from this folder. The other checks also need scipy, and some ne
 
 ## Where newer work may be
 
-This project is still being worked on in the branch [`claude/nice-cerf-umzz6k`](https://github.com/InquilineKea/ANEWFILES/tree/claude/nice-cerf-umzz6k). This folder is that branch as of 29 December 2026 (commit `dc2b548`).
+This project is still being worked on in the branch [`claude/nice-cerf-umzz6k`](https://github.com/InquilineKea/small-experiments/tree/claude/nice-cerf-umzz6k). This folder is that branch as of 29 December 2026 (commit `dc2b548`).
 To bring later commits in here, run this from the top of the repo:
 
 ```bash

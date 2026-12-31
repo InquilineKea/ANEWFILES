@@ -17,8 +17,8 @@ After editing the core, run `./sync_core.sh` to refresh the copies.
 From an AI-Scientist-v3 checkout (`uv sync`, then build its Docker image as its README says):
 
 ```bash
-agsci doctor /path/to/ANEWFILES/twisted-kagome-simulators/agsci_tasks/kagome_flatband
-agsci run /path/to/ANEWFILES/twisted-kagome-simulators/agsci_tasks/kagome_flatband \
+agsci doctor /path/to/small-experiments/twisted-kagome-simulators/agsci_tasks/kagome_flatband
+agsci run /path/to/small-experiments/twisted-kagome-simulators/agsci_tasks/kagome_flatband \
   investigation.execution.max_idea_cycles=4 \
   ablations.execution.num_replications=1 ablations.execution.max_evals_per_variant=2 \
   posthoc.execution.max_selected_analyses=1

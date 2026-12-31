@@ -32,5 +32,3 @@ Two gaps to know about before you rerun the age or entropy analyses:
 - The scripts also read `cluster_mapping_pivot.csv` and `aging_cluster.csv`. No script here downloads those two.
 
 `cell-mixing-entropy/` borrows its statistics code from `changes-with-age/`, so keep the two side by side.
-
-From the branch [`claude/endothelial-atlas-download-7vk2je`](https://github.com/InquilineKea/ANEWFILES/tree/claude/endothelial-atlas-download-7vk2je).

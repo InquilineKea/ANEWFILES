@@ -25,7 +25,7 @@ cd boston-311-complaints-and-pollution
 python3 boston_income_311.py
 ```
 
-`boston_311_pollution.py` now holds only the download functions. The version that drew the first map and charts is [in the history](https://github.com/InquilineKea/ANEWFILES/blob/80854b6/boston_311_pollution.py).
+`boston_311_pollution.py` now holds only the download functions. The version that drew the first map and charts is [in the history](https://github.com/InquilineKea/small-experiments/blob/80854b6/boston_311_pollution.py).
 `.mcp.json` connects a Claude Code session opened in this folder to Boston's open data server.
 
 ## How far to trust it
@@ -35,5 +35,3 @@ python3 boston_income_311.py
 - The scripts use different population figures, so complaints per 1,000 people don't match between tables.
 - The sample covers about three days, and no comparison with complaints is statistically clear. These are correlations, not causes.
 - In the first set of charts, the panels for building emissions and food inspections came out empty.
-
-From the branch [`claude/explore-boston-data-mcp-UuLpd`](https://github.com/InquilineKea/ANEWFILES/tree/claude/explore-boston-data-mcp-UuLpd).
