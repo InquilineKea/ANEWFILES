@@ -3,7 +3,7 @@
 [Front page](README.md)
 
 Everything in this repo from top to bottom: each project, what is inside it, and what it shows.
-The interactive pages are marked **page**. GitHub shows their code, so download the file and open it in a browser.
+The interactive pages are marked **page**. GitHub shows their code, so to use them, clone the repo and open [`index.html`](index.html) in a browser.
 
 **Contents**
 

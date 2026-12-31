@@ -279,14 +279,15 @@
       "reviewStatus": "documented-or-targeted-review"
     },
     {
-      "name": "ANEWFILES",
+      "name": "small-experiments",
+      "previous_name": "ANEWFILES",
       "description": "to initialize anything",
       "fork": false,
       "visibility": "public",
       "default_branch": "claude/curl-forum-thread-umkeC",
       "pushed": "2026-10-18T00:04:04Z",
       "category": "Interactive mathematics and research collection",
-      "summary": "Branch-based research collection; see the project index for Gramian, Kagome, atlas, and other work.",
+      "summary": "Eleven smaller projects in named folders, from twisted kagome simulators to brain games and a mouse brain cell atlas.",
       "reviewStatus": "documented-or-targeted-review"
     },
     {

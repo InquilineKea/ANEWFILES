@@ -8,18 +8,11 @@ A script that gathers human endothelial cells (the cells that line blood vessels
 >
 > For real data that did download, see the [mouse brain cell atlas](../mouse-brain-cell-atlas/README.md).
 
-From the branch [`claude/endothelial-atlas-download-7vk2je`](https://github.com/InquilineKea/ANEWFILES/tree/claude/endothelial-atlas-download-7vk2je).
-
-## Age-heterogeneous human endothelial cell atlas → h5ad
-
-Tooling to pull a human endothelial-cell montage with maximum **age
-heterogeneity** as `.h5ad`, ready for downstream statistics.
-
-**The download did not run here.** This sandbox has no egress to any data host
-(see [Why nothing was downloaded](#why-nothing-was-downloaded)). What is in
-this directory is the tested machinery to run it on a machine that does have
-network, plus a synthetic file with the identical schema so analysis code can
-be written immediately.
+The aim is the widest possible spread of ages, ready for statistics. The
+download has not been run yet (see
+[Why nothing was downloaded](#why-nothing-was-downloaded)). This folder holds
+the tested code for it, plus a synthetic file with the same layout, so that
+analysis code can be written now.
 
 ## Files
 
@@ -57,8 +50,8 @@ single-cell layer is a *consensus across donors*, so per-donor age does not
 exist in it. Age heterogeneity is not merely low, it is zero by construction.
 
 Tabula Sapiens is the easiest single file and endothelial cells are cleanly
-annotated, but it is adult-only. Since you asked for age heterogeneity
-specifically, that is the axis to optimise, so Census wins. If Census is being
+annotated, but it is adult-only. Age spread is the point of this project, so
+Census wins. If Census is being
 difficult, `--local TabulaSapiens.h5ad` runs the same filtering and age
 annotation over a file you already have.
 
@@ -129,7 +122,7 @@ axis you came for.
 
 ## On "spatial statistics"
 
-Worth deciding before you download. Single-cell Census data is **dissociated**:
+Single-cell Census data is **dissociated**:
 there are no tissue coordinates, and `obsm['spatial']` is deliberately left
 absent on the real object (with a note in `.uns['spatial_note']`). "Spatial
 statistics" on that object means expression-space or organ-level structure
@@ -144,7 +137,7 @@ If you want genuine point patterns *with* age variation, that is a different
 and much narrower dataset — HuBMAP CODEX / Xenium-style imaging, where donor
 age range is far smaller than Census. There is a real trade-off between age
 heterogeneity and true spatial coordinates, and no current human resource
-gives you both at once. Which one is load-bearing for your analysis?
+gives you both at once, so decide first which one your analysis needs.
 
 ## Confidence
 
@@ -161,23 +154,10 @@ gives you both at once. Which one is load-bearing for your analysis?
 
 ## Why nothing was downloaded
 
-Outbound HTTPS from this sandbox goes through a policy-enforcing proxy that
-returned **HTTP 403 on `CONNECT`** for every data host tried:
+The code was written on a machine whose network rules blocked every data host
+tried: `api.cellxgene.cziscience.com`, `datasets.cellxgene.cziscience.com` and
+`www.proteinatlas.org` all returned HTTP 403. No workaround was attempted.
 
-```
-api.cellxgene.cziscience.com      403
-datasets.cellxgene.cziscience.com 403
-www.proteinatlas.org              403
-github.com                        400
-```
-
-403 on CONNECT is an organisation egress-policy denial — the destination is not
-on the allowlist. The proxy documentation is explicit that these must be
-reported rather than retried or routed around, so no workaround was attempted.
-`WebFetch` is subject to the same policy and also returned 403.
-
-PyPI *is* reachable (it is in `no_proxy`), which is why `cellxgene-census`
-could be installed and its API introspected — that is how the signatures above
-were verified rather than guessed. To actually download data, run these scripts
-somewhere with normal network access, or ask an admin to allowlist
-`*.cziscience.com`.
+PyPI was reachable, so `cellxgene-census` could be installed and its functions
+inspected, which is how the API signatures above were checked. To download real
+data, run these scripts on a computer with normal internet access.

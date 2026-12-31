@@ -20,5 +20,3 @@ python3 foxo3-variant-gene-expression-lookup/check_gtex_eqtl.py
 ```
 
 It needs only Python and internet. It overwrites [`gtex_eqtl_results.json`](gtex_eqtl_results.json), the saved answer. If GTEx can't be reached, it still prints "negative result" and saves empty lists, so look for `ERROR` lines before trusting a rerun.
-
-From the branch [`claude/check-gtex-eqtl-variants-em0bA`](https://github.com/InquilineKea/ANEWFILES/tree/claude/check-gtex-eqtl-variants-em0bA).

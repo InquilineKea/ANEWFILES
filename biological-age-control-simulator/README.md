@@ -16,5 +16,3 @@ Download [`index.html`](index.html) and open it in a browser. It is one file wit
 ## How far to trust it
 
 The numbers in the model are plausible, not fitted to patients. Published effect sizes are read into a toy model, not reproduced by it. The page's own "What it is not" section says more.
-
-From the branch [`claude/gramian-interactive-simulation-s90ud9`](https://github.com/InquilineKea/ANEWFILES/tree/claude/gramian-interactive-simulation-s90ud9).

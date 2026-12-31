@@ -1,10 +1,10 @@
 # InquilineKea — public repository catalog
 
-[Back to ANEWFILES](../README.md) · [Machine-readable inventory](repository-catalog.json)
+[All projects](../README.md) · [Machine-readable inventory](repository-catalog.json)
 
 A preliminary navigation layer for **66 public repositories**, inspected on 2026-10-18. Each repository appears once below. Private repositories are excluded.
 
-Categories are provisional discovery aids, especially when a repository has no useful description. “Fork” means GitHub records an upstream parent; it does not mean the fork has no original changes. Maintenance status has not been inferred from push dates. No repository has been renamed, merged, archived, or had its visibility changed by this pass.
+Categories are provisional discovery aids, especially when a repository has no useful description. “Fork” means GitHub records an upstream parent; it does not mean the fork has no original changes. Maintenance status has not been inferred from push dates. No repository was renamed, merged, archived, or had its visibility changed by that pass. One has been renamed since: ANEWFILES became small-experiments on 30 December 2026.
 
 ## Suggested starting points
 
@@ -12,7 +12,7 @@ Categories are provisional discovery aids, especially when a repository has no u
 - [Protein Policy Lab](https://github.com/InquilineKea/protein-policy-lab): interactive protein experiments.
 - [HOMP Anatomy Lab](https://github.com/InquilineKea/homp-anatomy-lab): higher-order message passing visualization.
 - [AgingInAoE2](https://github.com/InquilineKea/AgingInAoE2): behavioral analysis with provenance.
-- [ANEWFILES project index](../README.md): eleven smaller projects, each in its own folder.
+- [Small experiments](../README.md): eleven smaller projects, each in its own folder.
 
 ## Browse by subject
 
@@ -69,7 +69,7 @@ Categories are provisional discovery aids, especially when a repository has no u
 | Repository | Purpose / review note | Provenance |
 |---|---|---|
 | [homp-anatomy-lab](https://github.com/InquilineKea/homp-anatomy-lab) | Interactive higher-order message passing, Hodge operators, and multiscale dynamics. | Standalone repository |
-| [ANEWFILES](https://github.com/InquilineKea/ANEWFILES) | Eleven smaller projects in named folders, from twisted kagome simulators to brain games and a mouse brain cell atlas. | Standalone repository |
+| [small-experiments](https://github.com/InquilineKea/small-experiments) | Eleven smaller projects in named folders, from twisted kagome simulators to brain games and a mouse brain cell atlas. | Standalone repository |
 
 ## Hardware
 
@@ -154,4 +154,4 @@ Categories are provisional discovery aids, especially when a repository has no u
 - Keep this public catalog limited to public information.
 - Update the JSON and this page together when repositories are added or reclassified.
 
-This catalog is documentation, not GitHub topic metadata or a profile README. It is hosted in ANEWFILES because that existing repository can be edited through the current connection.
+This catalog is documentation, not GitHub topic metadata or a profile README. It lives in this repository so that it stays beside the projects it points to.

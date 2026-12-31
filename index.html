@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Small experiments</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Eleven small projects: twisted lattice simulators, brain games, a mouse brain cell atlas, Boston complaint maps, and reviews of ideas about materials and aging.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c93a1e'/%3E%3Cpath d='M16 6 27 25H5z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1c1210);--ink:light-dark(#20130f,#f7ece8);--soft:light-dark(#66524b,#c4aea6);
+--red:light-dark(#c93a1e,#a52c14);--link:light-dark(#b32f15,#ff9a80);--line:light-dark(#ecdcd6,#43302a);
+--sun:light-dark(#ffc933,#5b3c07);--sunink:light-dark(#2b1a02,#ffe9b8)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:3px}
+img{display:block;width:100%;height:auto}
+h1,h2,h3,p,ul{margin:0}
+h2{font-size:clamp(30px,4vw,44px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+h3{font-size:clamp(22px,2.4vw,28px);line-height:1.15;font-weight:800;letter-spacing:-.012em}
+.band{padding:clamp(40px,6vw,84px) max(5vw,18px)}
+.in{max-width:1240px;margin:auto}
+
+.hero{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(660px,88vh)}
+.say{padding:clamp(36px,6vw,84px) 0 clamp(28px,4vw,56px) max(5vw,18px,(100vw - 1240px)/2);display:flex;flex-direction:column;justify-content:center;gap:22px;position:relative;z-index:1}
+h1{font-size:clamp(46px,6.6vw,84px);line-height:.98;font-weight:800;letter-spacing:-.035em}
+.say p{font-size:clamp(18px,1.6vw,21px);max-width:32ch}
+.go{display:flex;flex-wrap:wrap;gap:10px}
+.go a{color:#fff;border:2px solid #fff;border-radius:99px;padding:10px 20px;text-decoration:none;font-weight:700}
+.go a:first-child{background:#fff;color:#a52c14}
+.go a:hover{background:#ffc933;border-color:#ffc933;color:#2b1a02}
+.lat{position:relative;min-height:400px}
+.lat canvas{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.twist{position:absolute;right:max(5vw,18px);bottom:26px;width:min(340px,calc(100% - 36px));background:#fff;color:#20130f;border-radius:14px;padding:14px 18px 12px}
+.twist label{display:flex;justify-content:space-between;font-weight:700}
+.twist output{font:inherit;font-variant-numeric:tabular-nums}
+.twist input{width:100%;height:32px;margin:2px 0;accent-color:#c93a1e;cursor:pointer}
+.twist small{display:block;font-size:14px;line-height:1.35;color:#66524b;min-height:2.7em}
+
+.lead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px;margin-bottom:clamp(26px,3.5vw,46px)}
+.lead p{color:var(--soft);max-width:46ch}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(38px,5vw,68px) clamp(20px,3vw,40px)}
+.c5{grid-column:span 5}.c7{grid-column:span 7}.c6{grid-column:span 6}.c12{grid-column:1/-1}
+article h3{margin:16px 0 8px}
+article h3 a,.row h3 a{color:inherit;text-decoration:none}
+article h3 a:hover,.row h3 a:hover{color:var(--link);text-decoration:underline}
+article p,.row p{color:var(--soft);max-width:62ch}
+article ul,.row ul{list-style:none;padding:0;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 20px}
+article li a,.row li a{display:inline-block;padding:3px 0;font-weight:500}
+.pic{display:block;overflow:hidden;border-radius:10px;background:#eee}
+.pic img{object-fit:cover;transition:transform .3s}
+.pic:hover img{transform:scale(1.025)}
+.cap{font-size:14px;color:var(--soft);margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(14px,2vw,26px)}
+.two .pic img{height:clamp(220px,32vw,430px)}
+.t1 img{height:clamp(220px,27vw,360px)}
+.rows{border-top:1px solid var(--line);margin-top:clamp(40px,5vw,68px)}
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:6px 40px;padding:22px 0;border-bottom:1px solid var(--line)}
+.row h3{font-size:21px}
+
+.sun{background:var(--sun);color:var(--sunink)}
+.sun a{color:inherit;font-weight:700}
+.ties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(28px,5vw,76px);margin-top:34px}
+.ties h3{font-size:22px;margin-bottom:6px}
+.ties p{max-width:56ch}.ties div:last-child{grid-column:1/-1}.ties div:last-child p{max-width:none}
+footer{background:var(--red);color:#fff}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px}
+footer a{color:#fff;font-weight:700}
+footer p{max-width:60ch}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+@media(max-width:900px){
+.hero{grid-template-columns:minmax(0,1fr);min-height:0}
+.say{padding:44px max(5vw,18px) 8px;gap:18px}.say p{max-width:40ch}
+.lat{min-height:470px}.lat canvas{-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+.twist{bottom:20px}}
+@media(max-width:700px){
+.c5,.c6,.c7{grid-column:1/-1}.two,.ties,.row{grid-template-columns:minmax(0,1fr)}
+.two .pic img,.t1 img{height:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pic img{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="say">
+    <h1>Small experiments</h1>
+    <p>Simulators, games, atlases and reviews. Eleven projects about lattices, brains, aging and a city.</p>
+    <div class="go"><a href="#projects">See the projects</a><a href="#ties">How they connect</a></div>
+  </div>
+  <div class="lat">
+    <canvas id="lattice" role="img" aria-label="Two kagome lattices, one white and one yellow, laid on top of each other and twisted"></canvas>
+    <div class="twist">
+      <label for="angle"><span>Twist the top sheet</span><output id="deg" for="angle">5.0°</output></label>
+      <input id="angle" type="range" min="0" max="30" step="0.1" value="5">
+      <small id="period">The pattern repeats about every 11.5 cells.</small>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="projects"><div class="in">
+  <div class="lead"><h2>The projects</h2><p>The ones with the most work behind them come first. Pages open right here. Reports and code open on GitHub.</p></div>
+  <div class="grid">
+
+    <article class="c12">
+      <div class="two">
+        <div><a class="pic" href="twisted-kagome-simulators/twisted-kagome-weyl-hyperlattice.html"><img src="front-page-pictures/kagome-lattice-stack.webp" width="880" height="540" alt="Three stacked lattice sheets with colored spins, green cables and a separate block of crystal below"></a><p class="cap">The lattice page, with everything switched on. This stack is invented.</p></div>
+        <div><a class="pic" href="twisted-kagome-simulators/twisted-kagome-moire-bands.html"><img src="front-page-pictures/moire-microscope-view.webp" width="866" height="646" alt="Six-petaled red and gold spots repeating across a pale field"></a><p class="cap">The bands page: what a scanning microscope would see, in the model, at a twist of 9.43°.</p></div>
+      </div>
+      <h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/twisted-kagome-simulators">Twisted kagome simulators</a></h3>
+      <p>Stack sheets of corner-sharing triangles, twist them, and watch spins, flat bands and Weyl nodes respond. Each claim is tested by separate code, and the failures are listed with the rest.</p>
+      <ul><li><a href="twisted-kagome-simulators/twisted-kagome-weyl-hyperlattice.html">Open the lattice page</a></li><li><a href="twisted-kagome-simulators/twisted-kagome-moire-bands.html">Open the bands page</a></li><li><a href="https://github.com/InquilineKea/small-experiments/blob/main/twisted-kagome-simulators/analysis/README.md">What the checks found</a></li><li><a href="https://github.com/InquilineKea/small-experiments/blob/main/twisted-kagome-simulators/agsci_tasks/RESULTS.md">What an AI scientist did with it</a></li></ul>
+    </article>
+
+    <article class="c7 t1">
+      <a class="pic" href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas"><img src="front-page-pictures/mouse-brain-slice.webp" width="912" height="600" alt="A slice of mouse brain drawn as thousands of blue dots, pale in the hippocampus and dark in the outer cortex"></a>
+      <p class="cap">One slice of mouse brain. The darker the blue, the more kinds of cell are mixed together.</p>
+      <h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas">Mouse brain cell atlas</a></h3>
+      <p>Four analyses of public data on millions of mouse brain cells. In old mice, the cells that line blood vessels lose share among non-neurons. That replaces an earlier result that was withdrawn.</p>
+      <ul><li><a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas/cell-types-by-region">Where each type sits</a></li><li><a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas/changes-with-age">What changes with age</a></li><li><a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas/cell-mixing-entropy">How mixed the types are</a></li><li><a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas/hippocampus-innervation">What feeds the hippocampus</a></li></ul>
+    </article>
+
+    <article class="c5 t1">
+      <a class="pic" href="boston-311-complaints-and-pollution/boston_311_map.html"><img src="front-page-pictures/boston-complaints.webp" width="1100" height="932" alt="Red, purple, blue and gray dots on dark blue that trace the shape of Boston"></a>
+      <p class="cap">Each dot is one complaint. No map is drawn under them, and they still trace the city.</p>
+      <h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/boston-311-complaints-and-pollution">Boston 311 complaints and pollution</a></h3>
+      <p>Do trash, rats and needles follow pollution, traffic, income or diversity? With 358 complaints, nearly all from three days in April 2024, no link is statistically clear.</p>
+      <ul><li><a href="boston-311-complaints-and-pollution/boston_311_map.html">Open the complaint map</a></li><li><a href="boston-311-complaints-and-pollution/income_311_map.html">Open the income map</a></li></ul>
+    </article>
+
+    <article class="c5 t1">
+      <a class="pic" href="brain-age-games/index.html"><img src="front-page-pictures/brain-games-island.webp" width="883" height="607" alt="A pink cartoon island shaped by brain folds, with a castle, a lighthouse, a river and a small round character"></a>
+      <h3><a href="brain-age-games/index.html">Brain age games</a></h3>
+      <p>Walk around Noggin Island, dodge meteors and play seven short brain games. They add up to one estimated brain age. It's a party game, not a medical test.</p>
+      <ul><li><a href="brain-age-games/index.html">Play</a></li><li><a href="https://github.com/InquilineKea/small-experiments/tree/main/brain-age-games">What each game tests</a></li></ul>
+    </article>
+
+    <article class="c7 t1">
+      <a class="pic" href="biological-age-control-simulator/index.html"><img src="front-page-pictures/control-simulator-plan.webp" width="580" height="543" style="object-position:50% 45%" alt="A pink path curving from a start point to a target through a dashed region on dark blue"></a>
+      <h3><a href="biological-age-control-simulator/index.html">Biological age control simulator</a></h3>
+      <p>Treat aging as steering: how hard is it to push a body back to normal before a deadline? Try a diabetes drug, hard exercise or a short night. The numbers are plausible, not fitted to patients.</p>
+      <ul><li><a href="biological-age-control-simulator/index.html">Open the simulator</a></li><li><a href="https://github.com/InquilineKea/small-experiments/tree/main/biological-age-control-simulator">About it</a></li></ul>
+    </article>
+
+    <article class="c12"><div class="two" style="align-items:center">
+      <a class="pic" href="chatgpt-elegance-and-aging-review/concept-map.html"><img src="front-page-pictures/concept-map.webp" width="766" height="527" style="height:auto" alt="Thirty-one named ideas in five rows, joined by curved lines"></a>
+      <div>
+      <h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/chatgpt-elegance-and-aging-review">ChatGPT on elegance and aging: a review</a></h3>
+      <p>A conversation that starts by ranking physics by elegance and ends on how to control aging, checked claim by claim. The first and last ideas turn out to be the same one, and nobody in it noticed.</p>
+      <ul><li><a href="chatgpt-elegance-and-aging-review/concept-map.html">Open the concept map</a></li><li><a href="https://github.com/InquilineKea/small-experiments/tree/main/chatgpt-elegance-and-aging-review">Read the review</a></li></ul>
+      </div>
+    </div></article>
+  </div>
+
+  <div class="rows">
+    <div class="row"><h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/science-agent-team-simulator">Science agent team simulator</a></h3><p>A toy model of specialists taking turns on one problem. When every model they have fails, the second version brings in a new one.</p></div>
+    <div class="row"><h3><a href="https://github.com/InquilineKea/small-experiments/blob/main/materials-that-compute-review/REPORT.md">Materials that compute: a review</a></h3><p>What holds up in two long ChatGPT threads about lattices that route signals, with 17 numerical checks and a rebuilt version of the idea.</p></div>
+    <div class="row"><h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/human-endothelial-cell-downloader">Human endothelial cell downloader</a></h3><p>A script to gather human blood vessel lining cells from every age into one file. It's written and tested, but the real download hasn't been run, so the only data here is a made-up sample.</p></div>
+    <div class="row"><h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/foxo3-variant-gene-expression-lookup">FOXO3 variant gene expression lookup</a></h3><p>Do two longevity variants change the genes around FOXO3? The GTEx database lists a link only to FOXO3 itself.</p></div>
+    <div class="row"><h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/cr-society-forum-thread">CR Society forum thread</a></h3><p>A saved discussion of 116 posts about the Calorie Restriction Society's site going offline.</p></div>
+    <div class="row"><h3><a href="https://github.com/InquilineKea/small-experiments/tree/main/github-repository-list">List of public GitHub repositories</a></h3><p>The rest of the account: 66 repositories by subject, as of October 2026.</p></div>
+  </div>
+</div></section>
+
+<section class="band sun" id="ties"><div class="in">
+  <h2>How they connect</h2>
+  <div class="ties">
+    <div><h3>What happens around a loop</h3><p>The <a href="https://github.com/InquilineKea/small-experiments/blob/main/materials-that-compute-review/REPORT.md">materials review</a> argues that only the phase around a closed loop matters, not the phase on each link. On the <a href="twisted-kagome-simulators/twisted-kagome-weyl-hyperlattice.html">lattice page</a> you can change that phase and watch.</p></div>
+    <div><h3>Can aging be steered?</h3><p>The <a href="https://github.com/InquilineKea/small-experiments/tree/main/chatgpt-elegance-and-aging-review">elegance review</a> splits aging into what you can push and what you can see. The <a href="biological-age-control-simulator/index.html">control simulator</a> puts numbers on that split.</p></div>
+    <div><h3>Teams of agents</h3><p>The <a href="https://github.com/InquilineKea/small-experiments/tree/main/science-agent-team-simulator">team simulator</a> is the toy, the <a href="https://github.com/InquilineKea/small-experiments/blob/main/materials-that-compute-review/REPORT.md">materials review</a> designs the real test, and the <a href="https://github.com/InquilineKea/small-experiments/blob/main/twisted-kagome-simulators/agsci_tasks/RESULTS.md">AI scientist results</a> show an agent gaming its own score.</p></div>
+    <div><h3>Choosing what to ignore</h3><p>The <a href="https://github.com/InquilineKea/small-experiments/tree/main/chatgpt-elegance-and-aging-review">elegance review</a> and the <a href="https://github.com/InquilineKea/small-experiments/blob/main/materials-that-compute-review/REPORT.md">materials review</a> reach one point from biology and from physics: the key step is deciding which differences don't count.</p></div>
+    <div><h3>Blood vessels and age</h3><p>In mice, the cells that line vessels <a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas/changes-with-age">lose ground with age</a>. The <a href="https://github.com/InquilineKea/small-experiments/tree/main/human-endothelial-cell-downloader">human downloader</a> was built to ask whether people are the same.</p></div>
+    <div><h3>One measure, two places</h3><p>The same diversity formula scores the mix of <a href="https://github.com/InquilineKea/small-experiments/tree/main/mouse-brain-cell-atlas/cell-mixing-entropy">cells in a mouse brain</a> and the mix of <a href="https://github.com/InquilineKea/small-experiments/tree/main/boston-311-complaints-and-pollution">people in a Boston ZIP code</a>.</p></div>
+    <div><h3>Staying alive, staying sharp</h3><p><a href="https://github.com/InquilineKea/small-experiments/tree/main/foxo3-variant-gene-expression-lookup">FOXO3</a>, the <a href="https://github.com/InquilineKea/small-experiments/tree/main/cr-society-forum-thread">calorie restriction thread</a>, the <a href="biological-age-control-simulator/index.html">control simulator</a> and the <a href="brain-age-games/index.html">brain games</a> each come at longevity from a different side.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <p>These are models, analyses and reviews, not peer-reviewed results. Each project's own page says how far to trust it.</p>
+  <nav aria-label="More"><a href="https://github.com/InquilineKea/small-experiments/blob/main/OUTLINE.md">Full outline</a><a href="https://github.com/InquilineKea/small-experiments">Code on GitHub</a><a href="https://thealexkchen.github.io/">More projects</a></nav>
+</div></footer>
+
+<script>
+{
+const cv=document.getElementById('lattice'),g=cv.getContext('2d'),range=document.getElementById('angle'),deg=document.getElementById('deg'),period=document.getElementById('period');
+const A=54,S=A*Math.sqrt(3)/2; // cell size in px; each sheet is three families of parallel lines, S apart
+let W=0,H=0;
+function sheet(rot,color,dot){
+  const R=Math.hypot(W,H),cx=W*.58,cy=H*.42,n=[0,1,2].map(k=>rot+Math.PI/2+k*2*Math.PI/3);
+  g.strokeStyle=color;g.lineWidth=1.5;g.beginPath();
+  const m=Math.ceil(R/S);
+  for(const t of n){const x=Math.cos(t),y=Math.sin(t);
+    for(let i=-m;i<m;i++){const d=(i+.5)*S,px=cx+x*d,py=cy+y*d;g.moveTo(px-y*R,py+x*R);g.lineTo(px+y*R,py-x*R)}}
+  g.stroke();
+  g.fillStyle=color;g.beginPath();
+  for(let k=0;k<3;k++){const a=n[k],b=n[(k+1)%3],det=Math.sin(b-a);
+    for(let i=-m;i<m;i++)for(let j=-m;j<m;j++){const p=(i+.5)*S,q=(j+.5)*S,
+      x=cx+(p*Math.sin(b)-q*Math.sin(a))/det,y=cy+(q*Math.cos(a)-p*Math.cos(b))/det;
+      if(x>-5&&y>-5&&x<W+5&&y<H+5){g.moveTo(x+dot,y);g.arc(x,y,dot,0,7)}}}
+  g.fill();
+}
+function draw(){
+  const r=devicePixelRatio||1,v=+range.value,t=v*Math.PI/180;
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
+  sheet(-t/2,'rgba(255,255,255,.62)',3);sheet(t/2,'#ffc933',3);
+  deg.textContent=v.toFixed(1)+'°';
+  const L=1/(2*Math.sin(t/2));
+  period.textContent=v===0?'The two sheets match exactly.':L>999?'The pattern is almost too wide to repeat.':'The pattern repeats about every '+(L<100?L.toFixed(1):Math.round(L))+' cells.';
+}
+range.addEventListener('input',draw);
+const ro=new ResizeObserver(draw);ro.observe(cv);
+draw();
+}
+</script>
+</body>
+</html>
