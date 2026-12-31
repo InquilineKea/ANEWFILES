@@ -1,0 +1,5 @@
+<!doctype html><title>check</title><body style="margin:0;background:#999"><script>
+(async()=>{const [p,w]=decodeURIComponent(location.hash.slice(1)).split('|');const b='https://raw.githubusercontent.com/InquilineKea/small-experiments/98ea681f86d175066c94f346e8e6fcdf68c09e7f/';
+let t=await(await fetch(b+p)).text();t=t.replace(/<head>|<meta charset="utf-8">/i,m=>m+'<base href="'+b+p+'"><script>onerror=(m,u,l)=>{parent.document.title="ERR "+m+" "+l}<\/script>');
+const f=document.createElement('iframe');f.style.cssText='border:0;display:block;margin:auto;background:#fff;height:100vh;width:'+(w||'100%');f.src=URL.createObjectURL(new Blob([t],{type:'text/html'}));document.body.append(f)})();
+</script>
