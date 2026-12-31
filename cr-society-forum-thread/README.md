@@ -1,6 +1,6 @@
 # CR Society forum thread
 
-[All projects](../README.md)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/cr-society-forum-thread/)
 
 A saved copy of one public discussion from the rapamycin.news forum, "Crsociety.org has been down for a few months": 116 posts, June 2024 to January 2026, about the Calorie Restriction Society's site going offline.
 

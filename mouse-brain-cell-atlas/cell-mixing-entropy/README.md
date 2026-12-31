@@ -1,6 +1,6 @@
 # Does spatial entropy increase with age?
 
-[Mouse brain cell atlas](../README.md) · [All projects](../../README.md)
+[Mouse brain cell atlas](../README.md) · [All projects](../../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/mouse-brain-cell-atlas/cell-mixing-entropy/)
 
 **The direct question cannot be tested with any dataset reachable here, and
 the closest testable relative points the opposite way.**

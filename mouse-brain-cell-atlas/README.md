@@ -1,6 +1,6 @@
 # Mouse brain cell atlas
 
-[All projects](../README.md)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/mouse-brain-cell-atlas/)
 
 Four analyses of the Allen Brain Cell Atlas, which is public data on millions of single mouse brain cells. Each has its own folder, with a report, the code, the results and the figures.
 

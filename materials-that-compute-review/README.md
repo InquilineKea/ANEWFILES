@@ -1,6 +1,6 @@
 # Materials that compute: a review
 
-[All projects](../README.md)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/materials-that-compute-review/)
 
 A critical review of two ChatGPT conversations about lattices that route signals, and about using a swarm of AI agents to search for new ones. It says what holds up, what is only metaphor and what was already known, then rebuilds the idea into something a hackathon team could finish.
 

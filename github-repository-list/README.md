@@ -1,6 +1,6 @@
 # InquilineKea — public repository catalog
 
-[All projects](../README.md) · [Machine-readable inventory](repository-catalog.json)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/github-repository-list/) · [Machine-readable inventory](repository-catalog.json)
 
 A preliminary navigation layer for **66 public repositories**, inspected on 2026-10-18. Each repository appears once below. Private repositories are excluded.
 

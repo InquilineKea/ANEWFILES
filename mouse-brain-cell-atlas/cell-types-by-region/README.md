@@ -1,6 +1,6 @@
 # Real spatial data + cell-type frequencies (Allen Brain Cell Atlas)
 
-[Mouse brain cell atlas](../README.md) · [All projects](../../README.md)
+[Mouse brain cell atlas](../README.md) · [All projects](../../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/mouse-brain-cell-atlas/cell-types-by-region/)
 
 This is the follow-up to [the human endothelial cell downloader](../../human-endothelial-cell-downloader/README.md), and it supersedes that file's
 central claim that **nothing could be downloaded**. Something could.

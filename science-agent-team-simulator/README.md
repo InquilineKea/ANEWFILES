@@ -1,6 +1,6 @@
 # Science agent team simulator
 
-[All projects](../README.md)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/science-agent-team-simulator/)
 
 A toy model of a team of science agents, each with its own way of seeing a problem, and five rules for choosing whose turn it is. No real AI agents run in it.
 

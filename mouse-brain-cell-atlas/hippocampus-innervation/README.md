@@ -1,6 +1,6 @@
 # FTU innervation
 
-[Mouse brain cell atlas](../README.md) · [All projects](../../README.md)
+[Mouse brain cell atlas](../README.md) · [All projects](../../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/mouse-brain-cell-atlas/hippocampus-innervation/)
 
 ## Scope, and the honest limit up front
 

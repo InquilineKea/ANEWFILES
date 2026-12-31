@@ -1,6 +1,6 @@
 # FOXO3 variant gene expression lookup
 
-[All projects](../README.md)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/foxo3-variant-gene-expression-lookup/)
 
 Do two variants in the longevity gene FOXO3 (rs2802292 and rs4945816) also change how active its neighbors are? The script asks the public GTEx database, which links variants to gene activity in human tissues.
 

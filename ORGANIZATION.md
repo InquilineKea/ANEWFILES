@@ -8,6 +8,20 @@ The repo was called ANEWFILES until 30 December 2026. Old links to it still lead
 
 At the top level, `index.html` is the web front page, `front-page-pictures/` holds its pictures (all taken from the projects), and `.nojekyll` tells GitHub Pages to serve the files as they are.
 
+## The website
+
+[The site](https://inquilinekea.github.io/small-experiments/) is served from `main`, so a push there updates it within a few minutes.
+
+Each project's page sits in its own folder, as `index.html`, or as `about.html` where `index.html` is the game or simulator itself. These pages are written in `site/pages/` and put together by a script, so edit them there and then run:
+
+```bash
+python3 -m pip install numpy markdown
+python3 site/build.py          # writes the pages
+python3 site/check_links.py    # looks for broken links
+```
+
+Three pages are made from files elsewhere in the repo: the kagome claim checks, the AI-Scientist results and the repository list. Run the script again after those files change. The front page, `index.html` at the top level, is edited by hand.
+
 ## Old names and new names
 
 | Was | Now | Source branch | As it was |
@@ -42,6 +56,8 @@ The kagome project is still being worked on in its own branch. Bring later work 
 git fetch origin
 git merge -X subtree=twisted-kagome-simulators origin/claude/nice-cerf-umzz6k
 ```
+
+Then run `python3 site/build.py`, because the page with the claim checks is made from that project's notes.
 
 The atlas branch was split across several folders, so later work there needs to be moved by hand.
 

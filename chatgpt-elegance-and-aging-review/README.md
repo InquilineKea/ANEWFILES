@@ -1,13 +1,13 @@
 # ChatGPT on elegance and aging: a review
 
-[All projects](../README.md)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/chatgpt-elegance-and-aging-review/)
 
 An evaluation, explanation and ontology of a 9-turn ChatGPT conversation, titled "MOST ELEGNT LONGEVITY RESEARCH?", that goes from *ranking astrophysics by elegance* to *finding the dynamical axes of aging with an agent swarm*.
 
 **Connects to:** the [biological age control simulator](../biological-age-control-simulator/README.md), which puts numbers on what can be pushed and what can be measured.
 
 - Source conversation: <https://chatgpt.com/share/6ad2a18d-21dc-83e9-992c-aa99d06f411b> (extracted text in [`source-transcript.md`](source-transcript.md))
-- Interactive concept map: [`concept-map.html`](concept-map.html). Download it and open it in a browser.
+- Interactive concept map: [open it on the web](https://inquilinekea.github.io/small-experiments/chatgpt-elegance-and-aging-review/concept-map.html), or download [`concept-map.html`](concept-map.html).
 - Written 2026-10-16. Confidence flags are inline. **"Can't verify"** means the source was after my knowledge or behind a host the sandbox couldn't reach (aging-us.com and the Penn BE faculty site were both blocked).
 
 **TL;DR.** The first half is mostly aesthetic theatre with decimal points. The last two turns are genuinely good and quietly take back a lot of the first half. Nobody in the conversation noticed that the closing idea ("two histories are the same state iff they respond the same to admissible interventions") and the opening idea ("topology's characteristic act is choosing the right equivalence relation") are **the same idea**. That link connects Fedichev, Gootenberg, Tang/Chatterjee and the swarm proposal through one piece of classical control theory, the **Kalman decomposition**.

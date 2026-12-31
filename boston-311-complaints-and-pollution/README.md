@@ -1,6 +1,6 @@
 # Boston 311 complaints and pollution
 
-[All projects](../README.md)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/boston-311-complaints-and-pollution/)
 
 Do complaints to Boston's 311 line (trash, dead animals, needles, rodents, dumping, graffiti) follow pollution, traffic, income or racial diversity from one ZIP code to the next?
 The complaint sample is 358 requests, nearly all of them from 16 to 18 April 2024.
@@ -16,7 +16,7 @@ The complaint sample is 358 requests, nearly all of them from 16 to 18 April 202
 
 ## Open or run it
 
-Download either HTML map and open it in a browser. The maps load their background from the internet.
+Open the [complaint map](https://inquilinekea.github.io/small-experiments/boston-311-complaints-and-pollution/boston_311_map.html) or the [income map](https://inquilinekea.github.io/small-experiments/boston-311-complaints-and-pollution/income_311_map.html) on the web, or download either HTML file. The maps load their background from the internet.
 
 The scripts need `numpy pandas scipy matplotlib requests`, and `folium` for the interactive map. Run them from inside this folder:
 

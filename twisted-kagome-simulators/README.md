@@ -1,6 +1,6 @@
 # Twisted kagome simulators
 
-[All projects](../README.md)
+[All projects](../README.md) · [On the web](https://inquilinekea.github.io/small-experiments/twisted-kagome-simulators/)
 
 Two interactive 3D physics pages about the kagome lattice (corner-sharing triangles), and the code that checks what they claim.
 
@@ -13,7 +13,8 @@ Two interactive 3D physics pages about the kagome lattice (corner-sharing triang
 
 ## Open it
 
-Download this folder (or clone the repo) and open either HTML file in a browser. Keep `gl3d.js` beside them, because both pages load it.
+On the web: the [lattice page](https://inquilinekea.github.io/small-experiments/twisted-kagome-simulators/twisted-kagome-weyl-hyperlattice.html) and the [bands page](https://inquilinekea.github.io/small-experiments/twisted-kagome-simulators/twisted-kagome-moire-bands.html).
+To run them on your own computer, download this folder and open either HTML file in a browser. Keep `gl3d.js` beside them, because both pages load it.
 For single files that work alone, run `python3 build_pages.py`, which writes them to `dist/`.
 
 ## Check it
