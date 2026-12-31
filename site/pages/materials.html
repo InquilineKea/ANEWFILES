@@ -17,13 +17,13 @@ description: What holds up in two long ChatGPT threads about lattices that route
 <div><label for="flux"><span>Phase around the loop</span><output id="fluxout">0°</output></label><input id="flux" type="range" min="-180" max="180" step="1" value="0" list="stops"><datalist id="stops"><option value="-90"><option value="0"><option value="90"></datalist>
 <div class="go" style="margin-top:10px"><button type="button" data-f="-90">−90°</button><button type="button" data-f="0">0°</button><button type="button" data-f="90">+90°</button></div>
 <h3 style="margin-top:26px">Its three energy levels</h3><div class="track" id="levels"><b></b><b></b><b></b></div><div class="ends"><span>−2</span><span>0</span><span>+2</span></div>
-<p class="cap">Compare +90° with −90°. The levels are exactly the same, and the signal goes the opposite way.</p></div></div>
+<p class="cap">At 0° two of the three sit on the same spot. Now compare +90° with −90°. The levels are exactly the same, and the signal goes the opposite way.</p></div></div>
 <p>So a list of energy levels can't tell a left switch from a right one. Neither can any test built only on such a list. That's a real blind spot in how people search for materials, and here it takes three sites to show it.</p>
 <p class="note">Changing the phase on a single link does nothing by itself. Only the total around the loop counts. The device is a known one, called a circulator, so the review suggests it as a test: could a team of agents rediscover it without being told?</p></div>
 <div class="part"><h2>The same math inside a language model</h2>
-<p>Attention, the part of a language model that decides which words look at which, also hides a set of loops. Take two words that look and two words that are looked at. The four scores between them form a loop, and what's left once every row and column average is removed is what the words mean to each other.</p>
+<p>Attention, the part of a language model that decides which words look at which, also hides a set of loops. Take two words that look and two words that are looked at. The four scores between them form a loop, and what's left once every row and column average is removed is how strongly particular words single each other out.</p>
 <p>Someone could fairly say that this only renames an old piece of statistics. The review says how to find out: see whether the loops predict anything that simpler scores miss.</p></div>
-<div class="part"><h2>What it got wrong</h2><ul class="kinds">
+<div class="part"><h2>What it got wrong</h2><ul class="kinds by2">
 <li><h3>The main example was a mirror image</h3><p>The two "different" devices are one device flipped, so equal energy levels were guaranteed.</p></li>
 <li><h3>The diversity score ran backwards</h3><p>Six identical agents scored 5 out of 5 for variety. The review swaps in a measure that gives them 1.</p></li>
 <li><h3>The Weyl point meant the opposite</h3><p>It was used as a picture of two ideas merging. At a real Weyl point, two bands touch and don't mix.</p></li>
@@ -37,7 +37,7 @@ description: What holds up in two long ChatGPT threads about lattices that route
 <tr><td>Five agents who never talk</td><td>What isolation costs</td></tr>
 <tr><td>Five agents who talk only when they disagree</td><td>The idea being tested</td></tr>
 <tr><td><b>Five agents who talk just as rarely, at random</b></td><td><b>Whether the reason for talking matters, or only the quiet</b></td></tr></tbody></table></div>
-<p>The last row is the one most such studies leave out. The review gives its own idea about a 40% chance of winning.</p></div>
+<p>The last row is the one that the original plan left out. The review gives its own idea about a 40% chance of winning.</p></div>
 <div class="part prose"><h2>Check it</h2><p>Seventeen numerical checks back the claims, and all of them pass. They need only numpy:</p>
 <pre><code>python3 materials-that-compute-review/checks.py</code></pre>
 <p>The <a href="{{blob}}materials-that-compute-review/REPORT.md">full review</a> goes turn by turn, names the earlier work, and lists what it couldn't verify, mostly recent papers.</p></div>
