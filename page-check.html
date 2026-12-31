@@ -1,5 +1,5 @@
 <!doctype html><title>check</title><body style="margin:0;background:#999"><script>
-(async()=>{const [p,w]=decodeURIComponent(location.hash.slice(1)).split('|');const b='https://raw.githubusercontent.com/InquilineKea/small-experiments/7daf80e34e9db84fa41f73ae3c0420fc6f9513ab/';
+(async()=>{try{const [p,w]=decodeURIComponent(location.hash.slice(1)).split('|');const b='https://raw.githubusercontent.com/InquilineKea/small-experiments/7daf80e34e9db84fa41f73ae3c0420fc6f9513ab/';
 let t=await(await fetch(b+p)).text();const L='<',S=L+'script>onerror=(m,u,l)=>{parent.document.title="ERR "+m+" "+l}'+L+'/script>';t=t.replace(/<head>/i,m=>m+L+'base href="'+b+p+'">'+S);
-const f=document.createElement('iframe');f.style.cssText='border:0;display:block;margin:auto;background:#fff;height:100vh;width:'+(w||'100%');f.src=URL.createObjectURL(new Blob([t],{type:'text/html'}));document.body.append(f)})();
+const f=document.createElement('iframe');f.title='page';f.style.cssText='border:0;display:block;margin:auto;background:#fff;height:100vh;width:'+(w||'100%');document.body.append(f);f.srcdoc=t;}catch(e){document.body.textContent=String(e)+location.hash}})();
 </script>
